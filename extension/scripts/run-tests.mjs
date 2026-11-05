@@ -8,6 +8,8 @@
 //
 // Dependency-free on purpose: this runs before any test, on every OS.
 
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -40,4 +42,4 @@ const result = spawnSync(process.execPath, ["--test", ...extra, ...files], {
   stdio: "inherit",
 });
 
-process.exit(result.status ?? 1);
+process.exit(result.status ?? 1);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
