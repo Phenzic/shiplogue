@@ -10,8 +10,7 @@
 
 ## Current release (2026-12-02)
 
-- Extension: **0.1.15** published (Marketplace, Open VSX, GitHub release). Source
-  has post-0.1.15 fixes queued for the next cut.
+- Extension: **0.1.16** cut (Marketplace, Open VSX, GitHub release).
 - Agent: **0.3.2** published on npm and as GitHub release `agent-v0.3.2`.
 - Claude plugin: **0.3.2** installable from the GitHub-hosted marketplace; not
   submitted to Anthropic's official directory (needs a paid Claude plan).

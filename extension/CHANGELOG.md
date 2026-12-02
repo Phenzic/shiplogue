@@ -3,6 +3,20 @@
 All notable changes to this project will be documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.16] — 2026-12-02
+
+### Fixed
+
+- Stand-up preview and drafting now accept Markdown section headings such as
+  `## Yesterday` and `## Today`, normalizing them to the canonical format.
+- Drafts generated with Markdown headings no longer lose Yesterday content or
+  treat the whole draft as the headline.
+
+### Changed
+
+- Stand-up prompt rules/template now come from the shared core used by the
+  extension and the Shiplogue Agent, keeping their output rules in sync.
+
 ## [0.1.15] — 2026-11-18
 
 ### Added

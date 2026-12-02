@@ -2,14 +2,14 @@
 
 This is the release checklist for the extension and the Shiplogue Agent/plugin.
 
-## 1. Extension 0.1.15
+## 1. Extension 0.1.16
 
-**Published:** Marketplace, Open VSX, and GitHub release `v0.1.15`.
+**Cut:** Marketplace, Open VSX, and GitHub release `v0.1.16`.
 
-- `extension/package.json` — `0.1.15`
-- `extension/CHANGELOG.md` — `[0.1.15]`
-- `RELEASE_NOTES_0.1.15.md`
-- `extension/shiplogue-0.1.15.vsix`
+- `extension/package.json` — `0.1.16`
+- `extension/CHANGELOG.md` — `[0.1.16]`
+- `RELEASE_NOTES_0.1.16.md`
+- `extension/shiplogue-0.1.16.vsix`
 - checks: `npm test` = **263 pass / 0 fail / 10 skipped**, `tsc` clean.
 
 ### Publish with GitHub Actions (recommended)
@@ -17,20 +17,20 @@ This is the release checklist for the extension and the Shiplogue Agent/plugin.
 1. Commit and push:
    ```bash
    git add extension/package.json extension/package-lock.json \
-     extension/CHANGELOG.md RELEASE_NOTES_0.1.15.md
-   git commit -m "release: 0.1.15"
+     extension/CHANGELOG.md RELEASE_NOTES_0.1.16.md
+   git commit -m "release: 0.1.16"
    git push origin main
-   git push origin v0.1.15     # tag is already created locally
+   git push origin v0.1.16     # tag is already created locally
    ```
 2. GitHub → **Actions** → **Publish to Visual Studio Marketplace** → **Run workflow** on `main`.
-3. The workflow builds its own VSIX (the local `extension/shiplogue-0.1.15.vsix`
+3. The workflow builds its own VSIX (the local `extension/shiplogue-0.1.16.vsix`
 is gitignored and only for manual testing). It:
    - runs tests,
    - publishes to the VS Code Marketplace via OIDC,
    - packages and publishes to Open VSX with `OVSX_TOKEN`,
-   - creates the GitHub release from `RELEASE_NOTES_0.1.15.md`.
+   - creates the GitHub release from `RELEASE_NOTES_0.1.16.md`.
 
-The `v0.1.15` tag is already created locally; pushing it anchors the GitHub
+The `v0.1.16` tag is already created locally; pushing it anchors the GitHub
 release to this commit. The workflow creates the GitHub release from the notes.
 
 ### Manual fallback
@@ -38,10 +38,10 @@ release to this commit. The workflow creates the GitHub release from the notes.
 ```bash
 cd extension
 npx --yes @vscode/vsce@4.1.0 publish
-npx --yes ovsx publish shiplogue-0.1.15.vsix -p "$OVSX_TOKEN"
+npx --yes ovsx publish shiplogue-0.1.16.vsix -p "$OVSX_TOKEN"
 ```
 
-Then create the GitHub release and attach `extension/shiplogue-0.1.15.vsix`.
+Then create the GitHub release and attach `extension/shiplogue-0.1.16.vsix`.
 
 ## 2. Shiplogue Agent + Claude Code plugin
 
@@ -163,7 +163,7 @@ args = ["mcp"]
 
 ## 3. Release order
 
-1. Extension `0.1.15` (Marketplace + Open VSX + GitHub release).
+1. Extension `0.1.16` (Marketplace + Open VSX + GitHub release).
 2. npm `@phenzic/shiplogue-agent` `0.3.2`.
 3. Claude plugin version alignment + public repo.
 4. Antigravity plugin validation/install.
