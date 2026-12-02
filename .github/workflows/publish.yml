@@ -55,5 +55,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" shiplogue.vsix --clobber
           else
-            gh release create "$TAG" shiplogue.vsix --title "Release v${VERSION}" --notes-file "../RELEASE_NOTES_${VERSION}.md"
+            gh release create "$TAG" shiplogue.vsix --title "Shiplogue Extensions v${VERSION}" --notes-file "../RELEASE_NOTES_${VERSION}.md"
           fi
