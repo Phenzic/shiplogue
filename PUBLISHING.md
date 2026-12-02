@@ -4,7 +4,7 @@ This is the release checklist for the extension and the Shiplogue Agent/plugin.
 
 ## 1. Extension 0.1.15
 
-Version, changelog, release notes, and VSIX are already prepared:
+**Published:** Marketplace, Open VSX, and GitHub release `v0.1.15`.
 
 - `extension/package.json` — `0.1.15`
 - `extension/CHANGELOG.md` — `[0.1.15]`
@@ -45,19 +45,18 @@ Then create the GitHub release and attach `extension/shiplogue-0.1.15.vsix`.
 
 ## 2. Shiplogue Agent + Claude Code plugin
 
-The plugin is **validation-ready**, but the npm package is not published yet.
+**Published:** npm `@phenzic/shiplogue-agent@0.3.2` and GitHub release
+`agent-v0.3.2`.
 
-### Current blockers
+### Remaining publication work
 
-- npm is not authenticated on this machine (`npm whoami` fails).
-- The `@phenzic` npm scope does not resolve (404); create/claim it first.
-- `plugins/shiplogue/.mcp.json` runs `shiplogue mcp`, so users need the global
-  binary on `PATH` (or switch it to `npx`).
+- Claude official directory: requires a paid Claude plan; not submitted yet.
+- Antigravity Marketplace: submit the partner form; plugin is strict-valid.
+- Cursor Marketplace: needs a `.cursor-plugin/plugin.json` (or Agent Plugin
+  `plugin.json` + `mcp.json`) package.
+- Codex/OpenAI directory: needs the OpenAI plugin package layout.
 - Agent cloud endpoints (`/api/v1/agent/reports`, `/events`, `/summary-settings`)
   still need cloud confirmation.
-
-Already prepared: agent/plugin version **0.3.2**, `private` removed, and
-`publishConfig.access` set to `public`.
 
 ### Publish the agent package with GitHub Actions (recommended)
 
