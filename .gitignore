@@ -24,5 +24,9 @@ marketing/
 /extension/IMPLEMENTATION_PLAN_4.md
 /extension/TEST_REPORT.md
 /extension/ARCHITECTURE.md
-/extension/MANUAL_QA.md
+# Internal development planning — local only
+/PUBLISHING.md
+/CLAUDE_DIRECTORY_SUBMISSION.md
 /AGENT_CLOUD_CONTRACT.md
+/extension/DEBUG_NOTES.md
+/extension/MANUAL_QA.md
