@@ -115,6 +115,6 @@ jobs:
           else
             gh release create "$TAG" release/*.tgz \
               --title "Shiplogue Agent v${VERSION}" \
-              --notes-file "../AGENT_RELEASE_NOTES_${VERSION}.md" \
+              --notes-file "../releases/AGENT_RELEASE_NOTES_${VERSION}.md" \
               --latest=false
           fi
