@@ -8,12 +8,17 @@
   Shiplogue Agent package), but the rule above applies to the extension release
   ladder.
 
-## Current release
+## Current release (2026-12-02)
 
-- Extension: **0.1.15** prepared (version, changelog, release notes, VSIX).
-- Agent: **0.3.2** prepared; **0.3.1** published on npm.
-- Claude plugin: validated, not publicly published; see `PUBLISHING.md`.
-- Cloud agent contract: `AGENT_CLOUD_CONTRACT.md`.
+- Extension: **0.1.15** published (Marketplace, Open VSX, GitHub release). Source
+  has post-0.1.15 fixes queued for the next cut.
+- Agent: **0.3.2** published on npm and as GitHub release `agent-v0.3.2`.
+- Claude plugin: **0.3.2** installable from the GitHub-hosted marketplace; not
+  submitted to Anthropic's official directory (needs a paid Claude plan).
+- Antigravity plugin: **0.3.2**, strict-valid and ready for partner submission;
+  not listed yet.
+- Cursor/Codex: hooks + local MCP/config only; marketplace packages not built.
+- Cloud agent contract: `AGENT_CLOUD_CONTRACT.md`; cloud endpoints still pending.
 
 ## Reminder
 
