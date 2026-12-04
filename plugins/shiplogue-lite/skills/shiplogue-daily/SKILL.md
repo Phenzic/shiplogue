@@ -12,13 +12,13 @@ No extra model setup is needed; write the stand-up with this session's model.
 
 1. Read activity:
    ```bash
-   npx -y @phenzic/shiplogue-agent@0.3.3 activity --json --repo "$PWD" --lookback 24
+   npx -y @phenzic/shiplogue-agent@0.3.3 activity --json --repo . --lookback 24
    ```
 2. Write the stand-up from **only** that activity. Use the Write tool to save it
    to `/tmp/shiplogue-standup.md`.
 3. Save it:
    ```bash
-   npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md --repo "$PWD"
+   npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md --repo .
    ```
 4. Show the saved Markdown. The CLI prints the draft path and quality score.
 5. Optionally sync through the CLI:
@@ -50,6 +50,6 @@ No extra model setup is needed; write the stand-up with this session's model.
 
 ## Guardrails
 
-- Activity is local. Do not print raw environment values.
+- Activity is local. Do not print raw system values.
 - No automatic capture: this edition only sees git and IDE/extension prompt stores.
 - Cloud sync/posting is handled by the CLI, not by this skill.
