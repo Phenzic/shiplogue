@@ -1,8 +1,92 @@
 # Shiplogue
 
-**Your daily stand-up, drafted from the work you've already done.**
+**Daily stand-up drafts from the work you actually did — across Claude Code, Cursor, Codex, and your editor.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Phenzic/shiplogue?style=social)](https://github.com/Phenzic/shiplogue)
+
+If Shiplogue saves you time, **[star the repo](https://github.com/Phenzic/shiplogue)** — it helps other developers find it.
+
+## Start here
+
+| You use | Install | What you get |
+| --- | --- | --- |
+| **Claude Code** | Claude Directory: **Shiplogue Lite** *(submission pending)* | One skill, local CLI, no hooks or MCP |
+| **Claude Code + hooks/MCP** | `claude plugin marketplace add Phenzic/shiplogue` → `claude plugin install shiplogue@shiplogue` | Automatic capture + MCP tools |
+| **VS Code / Cursor** | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=phenzic.shiplogue) · [Open VSX](https://open-vsx.org/extension/phenzic/shiplogue) | Panel, history, cloud review/send |
+| **Cursor / Codex hooks** | `npm install -g @phenzic/shiplogue-agent` → `shiplogue hooks install --agent cursor` | Hook capture + CLI |
+
+### Claude Code — directory-safe
+
+```bash
+claude plugin marketplace add Phenzic/shiplogue
+claude plugin install shiplogue-lite@shiplogue
+```
+
+Then:
+
+```text
+/shplogue-lite:daily
+```
+
+No hooks, no local MCP server, no model key. Uses the CLI through Bash.
+
+### Claude Code — full plugin
+
+```bash
+claude plugin marketplace add Phenzic/shiplogue
+claude plugin install shiplogue@shiplogue
+```
+
+Then:
+
+```text
+/shplogue:daily
+```
+
+This is the recommended version for automatic Claude session/tool capture and MCP tools.
+
+### VS Code / Cursor extension
+
+1. Install from the Marketplace or Open VSX.
+2. Open the Command Palette (`Cmd/Ctrl + Shift + P`).
+3. Run **Shiplogue: Generate Today's Update**.
+4. Review, copy, or send.
+
+## What it does
+
+- Reads the commits, saved files, GitHub activity, and AI sessions that make up your day.
+- Writes the first draft of your stand-up in your voice.
+- Verifies file paths and issue/PR numbers before saving.
+- Keeps raw activity local by default.
+- Optionally syncs to Shiplogue Cloud and posts to Slack, Discord, or Teams.
+
+## See the output
+
+An illustrative generated draft:
+
+```markdown
+Hey team, here's what I worked on today:
+
+**Yesterday**
+- Shipped the Claude Directory-safe plugin and kept cloud sync working through the CLI.
+- Fixed release packaging so the full plugin stays on the published agent version.
+
+**Today**
+### Validate the directory submission [feature]
+Check the listing, install it in a clean Claude profile, and run the daily skill.
+  - plugins/shiplogue-lite
+  - plugins/shiplogue-lite/.claude-plugin/plugin.json
+
+**Next**
+- Add a Cloud connect flow *(inferred)*
+- Record a 20-second demo
+
+**Blockers**
+- None
+```
+
+<!-- Replace this with a 20-second GIF: messy git history → generated stand-up → copy. -->
 
 ## Downloads
 
@@ -11,50 +95,12 @@
 | **VS Code / Cursor extension** | [`0.1.16`](https://github.com/Phenzic/shiplogue/releases/tag/v0.1.16) | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=phenzic.shiplogue) · [Open VSX](https://open-vsx.org/extension/phenzic/shiplogue) |
 | **Shiplogue Agent** | [`0.3.3`](https://github.com/Phenzic/shiplogue/releases/tag/agent-v0.3.3) | [npm](https://www.npmjs.com/package/@phenzic/shiplogue-agent) · [GitHub release](https://github.com/Phenzic/shiplogue/releases/tag/agent-v0.3.3) |
 | **Claude Code plugin (full)** | [`0.3.2`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue) | `claude plugin marketplace add Phenzic/shiplogue` |
-| **Claude Code plugin (directory-safe)** | [`0.3.3`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue-lite) | Claude Directory / `shiplogue-lite@shiplogue` |
+| **Claude Code plugin (directory-safe)** | [`0.3.3`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue-lite) | Claude Directory *(pending review)* / `shiplogue-lite@shiplogue` |
 | **Antigravity plugin** | [`0.3.2`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue-antigravity) | `agy plugin install ./plugins/shiplogue-antigravity` |
 
 Each package has its own GitHub release. GitHub only allows one release to carry
 the **Latest** badge, so the extension release keeps it; the agent release is
 tagged `agent-v*` and is linked above.
-
-Shiplogue is a local-first extension for VS Code-compatible editors. It watches the
-commits, saved files, GitHub activity and AI sessions that make up your day, then
-asks a model to write the first draft of your stand-up. Review it, copy it, or
-optionally sync it and post it to Slack, Discord or Teams. Your code and prompts
-stay on your machine; the local core is MIT open source.
-
-It runs with your own [Ollama](https://ollama.com), your own API key for
-Anthropic, OpenAI, Google Gemini, or any OpenAI-compatible endpoint (DeepSeek,
-Kimi, OpenRouter, Groq, LM Studio…), or — planned for the paid plan — the hosted
-Shiplogue provider. **No model is bundled with the extension.** Local use needs no
-Shiplogue account and no telemetry.
-
-<!-- Replace this block with docs/screenshot.png or a short GIF once captured. 
-> **Screenshot/GIF placeholder** — open the Stand-up panel, generate a draft, and
-> replace this block with the capture.
--->
-
-> **Current build vs planned.** This README describes the current development
-> tree. Today (0.1.16): local Ollama or your own API key, manual review.
-> Planned: the hosted Shiplogue provider and paid plans. Pricing below is a
-> proposal — no paid tier or hosted service exists yet.
-
-## Install and run
-
-Install Shiplogue from your editor's Extensions view, or install the VSIX from
-the latest release.
-
-1. Open the Command Palette with `Cmd + Shift + P` (macOS) or `Ctrl + Shift + P`
-   (Windows / Linux).
-2. Pick a model:
-   - **Ollama** — install [Ollama](https://ollama.com) and run `ollama pull llama3.2`.
-   - **Your own key** — run `Shiplogue: Set API Key`.
-3. Open a project with today's work.
-4. Run `Shiplogue: Generate Today's Update`.
-5. Review and copy the draft.
-
-Every `Shiplogue:` command is available from the Command Palette.
 
 ## Why
 
@@ -67,6 +113,16 @@ box.
 It is local-first by design, not by accident: raw activity stays on your machine
 and the default Ollama backend runs there. The hosted Shiplogue provider is an
 opt-in upgrade for people who want a stronger summary, not a requirement.
+
+## How it's different
+
+| | Shiplogue | A typical stand-up skill |
+| --- | --- | --- |
+| **Inputs** | Git, IDE saves, GitHub, Claude/Cursor/Codex sessions | Usually git or one agent |
+| **Hosts** | Claude Code, Cursor, Codex, VS Code-family editors | Usually one host |
+| **Model** | Your existing model; no extra key in Claude | Often an API key or hosted model |
+| **Storage** | Local by default; cloud optional | Varies; often hosted |
+| **Output** | Grounded draft + review/posting | Often a prompt template |
 
 ## Who it's for
 
@@ -344,6 +400,10 @@ current local-data policy.
 - Team/hosted dashboard features.
 
 These are directions, not commitments. Pricing and packaging remain proposals.
+
+## Star the repo
+
+If Shiplogue saved you time, **[give it a star](https://github.com/Phenzic/shiplogue)**. Stars help other developers find it, and they are the clearest signal that the project is worth continuing.
 
 ## Contributing
 
