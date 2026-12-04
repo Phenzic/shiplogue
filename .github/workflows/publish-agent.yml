@@ -46,11 +46,11 @@ jobs:
       - name: Check package and plugin versions match
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          PLUGIN_VERSION="$(node -p "require('../plugins/shiplogue/.claude-plugin/plugin.json').version")"
+          PLUGIN_VERSION="$(node -p "require('../plugins/shiplogue-lite/.claude-plugin/plugin.json').version")"
           echo "Agent version:  $VERSION"
-          echo "Plugin version: $PLUGIN_VERSION"
+          echo "Lite plugin:    $PLUGIN_VERSION"
           if [ "$VERSION" != "$PLUGIN_VERSION" ]; then
-            echo "::error::agent/package.json and plugin.json versions must match"
+            echo "::error::agent/package.json and shiplogue-lite plugin versions must match"
             exit 1
           fi
 
