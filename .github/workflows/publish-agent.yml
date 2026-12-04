@@ -95,7 +95,16 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          npm view "@phenzic/shiplogue-agent@${VERSION}" version
+          # npm accepts a publish before the registry serves it. Poll instead of
+          # failing the release on the immediate 404.
+          for i in $(seq 1 60); do
+            if npm view "@phenzic/shiplogue-agent@${VERSION}" version; then
+              exit 0
+            fi
+            echo "npm has not served ${VERSION} yet (${i}/60); waiting 15s..."
+            sleep 15
+          done
+          echo "::warning::npm accepted ${VERSION}, but the registry is still not serving it after 15 minutes."
 
       - name: Package release tarball
         if: ${{ !inputs.dry_run }}
