@@ -6,7 +6,7 @@ description: Write the user's daily stand-up from local activity using the shipl
 # Shiplogue Lite daily stand-up
 
 This edition has **no MCP tools and no hooks**. Use Bash and the `shiplogue` CLI.
-Do not ask for a model API key; write the stand-up with this session's model.
+No extra model setup is needed; write the stand-up with this session's model.
 
 ## Flow
 
@@ -21,12 +21,12 @@ Do not ask for a model API key; write the stand-up with this session's model.
    npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md --repo "$PWD"
    ```
 4. Show the saved Markdown. The CLI prints the draft path and quality score.
-5. If `SHIPLOGUE_PROJECT_KEY` is set, sync:
+5. Optionally sync through the CLI:
    ```bash
    npx -y @phenzic/shiplogue-agent@0.3.3 cloud sync --date YYYY-MM-DD
    ```
-   Replace the date with the saved draft date. If no key is set, keep it local
-   and say cloud sync is not configured.
+   Replace the date with the saved draft date. If the CLI reports that Cloud is
+   not configured, keep the draft local. Never ask for, print, or read configuration yourself; the CLI owns it.
 
 ## Format
 
@@ -50,6 +50,6 @@ Do not ask for a model API key; write the stand-up with this session's model.
 
 ## Guardrails
 
-- Activity is local. Do not print secrets or raw environment values.
+- Activity is local. Do not print raw environment values.
 - No automatic capture: this edition only sees git and IDE/extension prompt stores.
-- Cloud sync/posting requires a Shiplogue project key.
+- Cloud sync/posting is handled by the CLI, not by this skill.

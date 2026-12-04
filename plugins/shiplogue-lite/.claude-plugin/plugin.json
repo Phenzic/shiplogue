@@ -1,7 +1,7 @@
 {
   "name": "shiplogue-lite",
   "version": "0.3.3",
-  "description": "Directory-safe Shiplogue stand-ups for Claude Code using the local shiplogue CLI. No hooks, no MCP server, no model key.",
+  "description": "Directory-safe Shiplogue stand-ups for Claude Code using the local shiplogue CLI. No hooks, no MCP server, no extra model setup.",
   "author": {
     "name": "Shiplogue",
     "url": "https://shiplogue.dev"
