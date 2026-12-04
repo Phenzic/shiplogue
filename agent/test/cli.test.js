@@ -44,6 +44,46 @@ test("status prints a human summary", () => {
   assert.match(res.stdout, /Capture: prompts on/);
 });
 
+test("activity --json returns local activity without MCP", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-cli-"));
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-ws-"));
+  const res = run(["activity", "--json", "--repo", workspace, "--no-ide-prompts", "--no-github"], {
+    SHIPLOGUE_HOME: home,
+  });
+  assert.equal(res.status, 0, res.stderr);
+  const payload = JSON.parse(res.stdout);
+  assert.match(payload.text, /Shiplogue activity/);
+  assert.equal(payload.stats.workspaceRoot, workspace);
+});
+
+test("save --file writes a draft without MCP", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-cli-"));
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-ws-"));
+  const draftFile = path.join(home, "incoming.md");
+  fs.writeFileSync(draftFile, [
+    "Hey team, here's what I worked on today:",
+    "",
+    "Shipped a small fix.",
+    "",
+    "**Yesterday**",
+    "- Finished the previous task",
+    "**Today**",
+    "",
+    "### Test the CLI [test]",
+    "Verified the CLI save path.",
+    "**Next**",
+    "- None",
+    "**Blockers**",
+    "- None",
+  ].join("\n"));
+  const res = run(["save", "--file", draftFile, "--date", "2026-12-03", "--repo", workspace], {
+    SHIPLOGUE_HOME: home,
+    SHIPLOGUE_IDE_PROMPTS: "0",
+  });
+  assert.equal(res.status, 0, res.stderr);
+  assert.ok(fs.existsSync(path.join(home, "agent", "drafts", "2026-12-03.md")));
+});
+
 test("unknown commands exit non-zero with the available command list", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-cli-"));
   const res = run(["nope"], { SHIPLOGUE_HOME: home });
