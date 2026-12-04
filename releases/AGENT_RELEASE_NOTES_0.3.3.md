@@ -13,7 +13,6 @@
 
 ## Changed
 
-- Claude/Antigravity npx pins moved to `@phenzic/shiplogue-agent@0.3.3`.
 - The directory-safe skill explicitly runs the CLI for save and cloud sync.
 
 ## Notes
