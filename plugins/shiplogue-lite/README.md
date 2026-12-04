@@ -10,11 +10,13 @@ npx -y @phenzic/shiplogue-agent@0.3.3 activity --json --repo "$PWD"
 npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md
 ```
 
-Cloud sync uses the same project key as the full plugin:
+Cloud sync is handled by the CLI when the user has already configured it:
 
 ```bash
 npx -y @phenzic/shiplogue-agent@0.3.3 cloud sync --date YYYY-MM-DD
 ```
+
+The CLI owns its own configuration; this plugin does not read it.
 
 ## What is different from the full plugin
 
