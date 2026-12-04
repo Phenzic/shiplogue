@@ -9,9 +9,10 @@
 | Product | Latest | Install |
 | --- | --- | --- |
 | **VS Code / Cursor extension** | [`0.1.16`](https://github.com/Phenzic/shiplogue/releases/tag/v0.1.16) | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=phenzic.shiplogue) · [Open VSX](https://open-vsx.org/extension/phenzic/shiplogue) |
-| **Shiplogue Agent** | [`0.3.2`](https://github.com/Phenzic/shiplogue/releases/tag/agent-v0.3.2) | [npm](https://www.npmjs.com/package/@phenzic/shiplogue-agent) · [GitHub release](https://github.com/Phenzic/shiplogue/releases/tag/agent-v0.3.2) |
-| **Claude Code plugin** | [`0.3.2`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue) | `claude plugin marketplace add Phenzic/shiplogue` |
-| **Antigravity plugin** | [`0.3.2`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue-antigravity) | `agy plugin install ./plugins/shiplogue-antigravity` |
+| **Shiplogue Agent** | [`0.3.3`](https://github.com/Phenzic/shiplogue/releases/tag/agent-v0.3.3) | [npm](https://www.npmjs.com/package/@phenzic/shiplogue-agent) · [GitHub release](https://github.com/Phenzic/shiplogue/releases/tag/agent-v0.3.3) |
+| **Claude Code plugin (full)** | [`0.3.3`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue) | `claude plugin marketplace add Phenzic/shiplogue` |
+| **Claude Code plugin (directory-safe)** | [`0.3.3`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue-lite) | Claude Directory / `shiplogue-lite@shiplogue` |
+| **Antigravity plugin** | [`0.3.3`](https://github.com/Phenzic/shiplogue/tree/main/plugins/shiplogue-antigravity) | `agy plugin install ./plugins/shiplogue-antigravity` |
 
 Each package has its own GitHub release. GitHub only allows one release to carry
 the **Latest** badge, so the extension release keeps it; the agent release is

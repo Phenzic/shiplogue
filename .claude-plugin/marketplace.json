@@ -14,6 +14,16 @@
       "category": "productivity",
       "source": "./plugins/shiplogue",
       "homepage": "https://shiplogue.dev"
+    },
+    {
+      "name": "shiplogue-lite",
+      "description": "Directory-safe Shiplogue stand-ups for Claude Code using the local CLI. No hooks or local MCP.",
+      "author": {
+        "name": "Shiplogue"
+      },
+      "category": "productivity",
+      "source": "./plugins/shiplogue-lite",
+      "homepage": "https://shiplogue.dev"
     }
   ],
   "metadata": {

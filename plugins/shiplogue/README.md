@@ -9,12 +9,12 @@ needed for cloud sync/posting.
 
 **Claude Code and Antigravity** use `npx` and need **no global install** and no
 manual build. The plugin config runs
-`npx -y @phenzic/shiplogue-agent@0.3.2 mcp`, so the agent is fetched on first use.
+`npx -y @phenzic/shiplogue-agent@0.3.3 mcp`, so the agent is fetched on first use.
 
 **Cursor/Codex hooks** need the CLI on `PATH`:
 
 ```bash
-npm install -g @phenzic/shiplogue-agent@0.3.2
+npm install -g @phenzic/shiplogue-agent@0.3.3
 shiplogue status
 ```
 

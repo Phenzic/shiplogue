@@ -20,7 +20,7 @@ import { HookAgent } from "./hooks/normalize";
 import { eventsFor, installHooks } from "./hooks/install";
 import { agentVersion } from "./version";
 import { currentAgentStatus } from "./status";
-import { renderStandup } from "./mcp/tools";
+import { getActivity, renderStandup, saveStandup } from "./mcp/tools";
 import { latestDraftDate, listDrafts } from "./drafts/store";
 import { runMcp } from "./mcp/run";
 import { cloudStatus, postAgentDraft, syncAgentActivity, syncAgentDraft } from "./cloud";
@@ -199,6 +199,50 @@ function render(args: string[], json: boolean): void {
   process.stdout.write(`${rendered.markdown}\n`);
 }
 
+
+async function activity(args: string[], json: boolean): Promise<void> {
+  const lookback = Number(flag(args, "--lookback") ?? flag(args, "--lookback-hours") ?? 24);
+  const result = await getActivity({
+    lookbackHours: Number.isFinite(lookback) ? lookback : 24,
+    repoPath: flag(args, "--repo") ?? flag(args, "--repo-path"),
+    includeGitHub: !args.includes("--no-github"),
+    includeIdePrompts: !args.includes("--no-ide-prompts"),
+    detail: (flag(args, "--detail") as "concise" | "standard" | "elaborate") ?? "standard",
+  });
+  if (json) {
+    process.stdout.write(`${JSON.stringify({ text: result.text, stats: result.stats }, null, 2)}\n`);
+    return;
+  }
+  process.stdout.write(`${result.text}\n`);
+}
+
+async function save(args: string[], json: boolean): Promise<void> {
+  const file = flag(args, "--file") ?? flag(args, "-f");
+  const markdown = file ? fs.readFileSync(path.resolve(file), "utf8") : await readStdin();
+  if (!markdown.trim()) throw new Error("save requires --file <path> or Markdown on stdin");
+  const lookback = Number(flag(args, "--lookback") ?? 24);
+  const result = await saveStandup({
+    markdown,
+    date: flag(args, "--date"),
+    source: flag(args, "--source") ?? "cli",
+    repoPath: flag(args, "--repo") ?? flag(args, "--repo-path"),
+    lookbackHours: Number.isFinite(lookback) ? lookback : 24,
+  });
+  if (json) {
+    process.stdout.write(JSON.stringify({
+      draft: {
+        date: result.draft.date,
+        revision: result.draft.revision,
+        path: `${result.draft.date}.md`,
+      },
+      quality: result.final.quality,
+      warnings: result.final.warnings,
+    }, null, 2) + "\n");
+    return;
+  }
+  process.stdout.write(`${result.text}\n`);
+}
+
 function drafts(args: string[], json: boolean): void {
   const limit = Number(flag(args, "--limit") ?? 14) || 14;
   const records = listDrafts(limit).map((draft) => ({
@@ -269,6 +313,12 @@ async function main(): Promise<void> {
       case "mcp":
         runMcp();
         break;
+      case "activity":
+        await activity(args, json);
+        break;
+      case "save":
+        await save(args, json);
+        break;
       case "render":
         render(args, json);
         break;
@@ -284,7 +334,7 @@ async function main(): Promise<void> {
       default:
         process.stderr.write(
           `Unknown command: ${cmd}\n` +
-            "Available: status, init, hook, hooks install|uninstall, mcp, render, drafts\n",
+            "Available: status, init, hook, hooks install|uninstall, mcp, activity, save, render, drafts, cloud\n",
         );
         process.exitCode = 1;
     }
