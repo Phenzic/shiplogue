@@ -40,3 +40,7 @@ Then run:
 ```text
 /shplogue-lite:daily
 ```
+
+## Privacy
+
+Privacy policy: https://shiplogue.dev/privacy
