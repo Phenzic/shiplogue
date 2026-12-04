@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Phenzic/shiplogue?style=social)](https://github.com/Phenzic/shiplogue)
 
-If Shiplogue saves you time, **[star the repo](https://github.com/Phenzic/shiplogue)** — it helps other developers find it.
+If Shiplogue saves you time, **[star ⭐ the repo](https://github.com/Phenzic/shiplogue)** — it helps other developers find it.
 
 ## Start here
 
@@ -126,7 +126,7 @@ opt-in upgrade for people who want a stronger summary, not a requirement.
 
 ## Who it's for
 
-- Developers, docs engineers and indie hackers who write a daily update.
+- Developers, technical writers, docs engineers, and indie hackers who write a daily update.
 - VS Code, Cursor, Antigravity or another VS Code-compatible editor user who
   wants the draft to reflect real IDE activity.
 - Privacy-conscious individuals and teams who want local inference by default.
@@ -135,6 +135,25 @@ opt-in upgrade for people who want a stronger summary, not a requirement.
 
 **Not yet for:** JetBrains, Zed, Neovim or Sublime users (separate adapters would
 be needed); teams that want a hosted multi-person dashboard.
+
+## Works with Open VSX
+
+The extension is published on [Open VSX](https://open-vsx.org/extension/phenzic/shiplogue), the vendor-neutral registry used by VS Code-compatible editors. Search **Shiplogue** in the Extensions view, or install with the editor's CLI where available.
+
+| Editor | Notes |
+| --- | --- |
+| <img src="https://cdn.simpleicons.org/vscodium" width="16" height="16" alt=""> **VSCodium** | `codium --install-extension phenzic.shiplogue` |
+| <img src="https://cdn.simpleicons.org/cursor" width="16" height="16" alt=""> **Cursor** | Extensions view |
+| <img src="https://cdn.simpleicons.org/windsurf" width="16" height="16" alt=""> **Windsurf** | Extensions view |
+| <img src="https://cdn.simpleicons.org/google" width="16" height="16" alt=""> **Google Antigravity** | Extensions view |
+| **AWS Kiro** | Extensions view |
+| **IBM Bob** | Extensions view |
+| <img src="https://cdn.simpleicons.org/gitpod" width="16" height="16" alt=""> **Ona (formerly Gitpod)** | Extensions view |
+| **Eclipse Theia** | Extensions view |
+| <img src="https://cdn.simpleicons.org/eclipseche" width="16" height="16" alt=""> **Eclipse Che** | Extensions view |
+| <img src="https://cdn.simpleicons.org/coder" width="16" height="16" alt=""> **code-server (Coder)** | `code-server --install-extension phenzic.shiplogue` |
+
+Open VSX is used by these and other VS Code-compatible tools; the exact extension surface can vary by fork. Icons are shown where a public brand icon exists.
 
 ## Model options
 
