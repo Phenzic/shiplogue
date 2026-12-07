@@ -9,7 +9,7 @@ daily stand-up. Local by default. Cloud sync optional.
 > This is the agent/CLI side of Shiplogue. The VS Code/Cursor extension is at
 > [github.com/Phenzic/shiplogue/tree/main/extension](https://github.com/Phenzic/shiplogue/tree/main/extension).
 
-![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/main/docs/demo.gif)
+![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/media/demo.gif)
 
 ## Install
 
