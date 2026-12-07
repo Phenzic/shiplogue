@@ -36,3 +36,42 @@
 - Opened/reviewed/updated PR and issue capture
 - Multiple repositories per Cloud project key
 - Windsurf, Copilot, and DeepSeek Harness integrations
+
+## Open work
+
+### Verify
+
+- [ ] Extension 0.1.16 in a clean real host (VS Code, Cursor, and Windows); `extension/MANUAL_QA.md` predates 0.1.16.
+- [ ] Ollama E2E suite (`SHIPLOGUE_E2E=1`).
+- [ ] Cursor real-database suite (`CURSOR_REAL_DB=1`).
+- [ ] Full Claude plugin 0.3.2 in a clean profile.
+- [ ] Lite plugin 0.3.3 after Claude Directory approval.
+- [ ] Antigravity plugin install and runtime.
+- [ ] Cloud sync/post with a real project key, conflict handling, retry, and multiple repositories.
+- [ ] Redaction of shell command metadata before cloud event sync.
+- [ ] Windows hook installation (the `npx.cmd` path).
+- [ ] Migrate `shiplogue.github.token` from plaintext settings to SecretStorage.
+- [ ] Remove MCP-only `save_standup` wording from `shiplogue activity` output.
+
+### Build
+
+- [ ] A2 watcher/daemon with scheduled generation.
+- [ ] A5 CLI: `standup`, `preview`, `post`, `sync`, `config`.
+- [ ] A6 extension bridge for agent events.
+- [ ] A7 completion: auto-sync, conflict handling, offline queue.
+- [ ] A8 auto-post with confirmation and retry.
+- [ ] `shiplogue cloud connect`.
+- [ ] Opened, reviewed, and updated PR/issue capture.
+- [ ] Multiple repositories per Cloud project key.
+- [ ] Windsurf, GitHub Copilot, and DeepSeek Harness agent plugins.
+- [ ] Linear integration.
+- [ ] Cursor and Codex marketplace packages.
+- [ ] Align full Claude plugin and Antigravity plugin with agent 0.3.3.
+
+### Publish
+
+- [ ] Claude Directory approval and publish for `shiplogue-lite`.
+- [ ] Antigravity partner marketplace submission.
+- [ ] XERJ Corpus Hub PR.
+- [ ] Claim/update the claudemarketplaces.com listing.
+- [ ] Demo GIF, launch posts, and `good first issue` labels.
