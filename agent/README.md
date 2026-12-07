@@ -2,13 +2,15 @@
 
 Local, agent-native stand-up worker for AI coding agents.
 
+![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/main/docs/demo.gif)
+
 This package is the **agent** side of Shiplogue. The VS Code/Cursor extension lives
-in `../extension`; the shared plan is in `../IMPLEMENTATION_PLAN_5.md` and
-`../ARCHITECTURE.md`.
+in `../extension`; see the [main README](../README.md) and [STATUS.md](../STATUS.md).
 
 ## Current state
 
 - Local config, state, redacted/deduped JSONL event store, and `shiplogue status`.
+- CLI `activity` and `save` for hook-free/Claude-lite flows.
 - Hook capture for Claude Code, Cursor Agent, and Codex (`shiplogue hook`).
 - MCP stdio server (`shiplogue mcp`) with `get_activity`, `save_standup`,
   `render_standup`, `revise_standup`, `get_agent_status`, resources, and the

@@ -19,7 +19,7 @@ No typing. No remembering. Specific claims are checked against captured activity
 > Local-first · MIT open-source core · Works with VS Code, Cursor, Claude Code,
 > Codex, Windsurf, and other Open VSX editors
 
-<!-- Add a 20-second GIF here: messy git history → generated stand-up → review. -->
+![Shiplogue demo](docs/demo.gif)
 
 ---
 
