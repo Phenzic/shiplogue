@@ -131,7 +131,7 @@ and never includes stand-up content. Settings:
 | --- | --- | --- |
 | Ollama | Install Ollama and pull a model | Your local Ollama server |
 | BYOK | **Shiplogue: Set API Key** | The provider you choose |
-| Shiplogue hosted (planned) | Opt-in account | Hosted Shiplogue API |
+| Shiplogue Cloud (Pro) | Opt-in account | Shiplogue Cloud; raw diffs are not retained |
 
 - API keys are stored with VS Code SecretStorage (OS keychain), never in settings
   or logs.
