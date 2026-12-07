@@ -3,6 +3,8 @@
 //
 //   npm run sync:skill
 //   npm run check:skill   # CI/release gate: fails if the file is stale
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -61,4 +63,4 @@ if (check) {
     writeFileSync(skill.path, contentFor(skill.name));
     console.log(`Wrote ${skill.path}`);
   }
-}
+};                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                

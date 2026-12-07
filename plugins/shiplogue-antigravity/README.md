@@ -3,7 +3,7 @@
 Write today's stand-up from local Antigravity, Claude Code, Cursor, and Codex
 activity using the agent's own model.
 
-![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/main/docs/demo.gif)
+![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/media/demo.gif)
 
 ## Install
 

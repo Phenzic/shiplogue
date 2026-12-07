@@ -12,7 +12,7 @@ and your AI chat context — into a review-ready stand-up. It runs locally with
 Ollama or your own API key. Cloud sync is optional: share the reviewed draft, or
 send it to Slack, Discord or Teams on a schedule.
 
-![Shiplogue demo](images/demo.gif)
+![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/media/demo.gif)
 
 ## Install
 

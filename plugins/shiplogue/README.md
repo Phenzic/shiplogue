@@ -5,7 +5,7 @@ activity. The stand-up is written by the **agent's own model**; no model API key
 BYOK key, or local model is required. A Shiplogue Cloud project key is only
 needed for cloud sync/posting.
 
-![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/main/docs/demo.gif)
+![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/media/demo.gif)
 
 ## Installation
 
