@@ -12,7 +12,27 @@ and your AI chat context — into a review-ready stand-up. It runs locally with
 Ollama or your own API key. Cloud sync is optional: share the reviewed draft, or
 send it to Slack, Discord or Teams on a schedule.
 
-![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/main/docs/demo.gif)
+![Shiplogue demo](images/demo.gif)
+
+## Install
+
+- **VS Code:** search for **Shiplogue** in Extensions, or run
+  `code --install-extension phenzic.shiplogue`.
+- **Open VSX:** [open-vsx.org/extension/phenzic/shiplogue](https://open-vsx.org/extension/phenzic/shiplogue).
+- **Cursor / Antigravity:** search for **Shiplogue**; if it is not in the gallery,
+  download the VSIX from either listing and use **Install from VSIX**.
+
+## Quick start
+
+1. Install Shiplogue from your editor's Extensions view.
+2. Open a project with today's work.
+3. Open the Command Palette with `Cmd + Shift + P` (macOS) or `Ctrl + Shift + P`
+   (Windows / Linux), then choose a model:
+   - **Ollama** — install [Ollama](https://ollama.com), run `ollama pull llama3.2`,
+     then select `Shiplogue: Set API Key` and choose Ollama.
+   - **Your own key** — run `Shiplogue: Set API Key`, pick a provider and model.
+4. Run `Shiplogue: Generate Today's Update`, or press `Cmd+Shift+'` / `Ctrl+Shift+'`.
+5. Review and edit the draft, then **Copy**.
 
 ## Commands
 
@@ -65,26 +85,6 @@ The local core is open source under MIT. The built-in format is fixed; optional 
 
 AI chat context is read only from Cursor, Copilot and Antigravity stores. Other
 editors use git, file and GitHub activity.
-
-## Install
-
-- **VS Code:** search for **Shiplogue** in Extensions, or run
-  `code --install-extension phenzic.shiplogue`.
-- **Open VSX:** [open-vsx.org/extension/phenzic/shiplogue](https://open-vsx.org/extension/phenzic/shiplogue).
-- **Cursor / Antigravity:** search for **Shiplogue**; if it is not in the gallery,
-  download the VSIX from either listing and use **Install from VSIX**.
-
-## Quick start
-
-1. Install Shiplogue from your editor's Extensions view.
-2. Open a project with today's work.
-3. Open the Command Palette with `Cmd + Shift + P` (macOS) or `Ctrl + Shift + P`
-   (Windows / Linux), then choose a model:
-   - **Ollama** — install [Ollama](https://ollama.com), run `ollama pull llama3.2`,
-     then select `Shiplogue: Set API Key` and choose Ollama.
-   - **Your own key** — run `Shiplogue: Set API Key`, pick a provider and model.
-4. Run `Shiplogue: Generate Today's Update`, or press `Cmd+Shift+'` / `Ctrl+Shift+'`.
-5. Review and edit the draft, then **Copy**.
 
 ## Cloud sync (optional)
 
@@ -161,6 +161,12 @@ Full details: [PRIVACY.md](https://github.com/Phenzic/shiplogue/blob/main/extens
 | `shiplogue.history.maxEntries` | `50` | Max drafts in the local history log |
 | `shiplogue.feedback.enabled` | `true` | Allow the once-per-version feedback/star prompt |
 | `shiplogue.feedback.promptAfter` | `3` | Successful drafts before the feedback prompt |
+
+Two telemetry defaults are intentionally different: **install presence**
+(`shiplogue.installTelemetry.enabled`, default `true`) sends one anonymous
+install ID + version per release; **product telemetry**
+(`shiplogue.telemetry.enabled`, default `false`) is opt-in and only runs while a
+Cloud key exists.
 
 All settings are in the editor's Settings UI under **Shiplogue**.
 
