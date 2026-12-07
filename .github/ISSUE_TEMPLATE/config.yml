@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/Phenzic/shiplogue/blob/main/CONTRIBUTING.md
+    about: Development setup, tests, and pull-request expectations.
+  - name: Security report
+    url: https://github.com/Phenzic/shiplogue/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
