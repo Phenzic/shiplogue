@@ -83,6 +83,21 @@ Then open the Command Palette and run **Shiplogue: Generate Today's Update**.
 
 ---
 
+## Capture by surface
+
+**Capture depends on how you install Shiplogue.** The VS Code/Cursor extension
+captures **Cursor prompts only** today. Claude Code prompt/session capture
+requires the **full Claude plugin hooks**. The lite plugin has no hooks.
+
+| Surface | Captures | Does not capture |
+|---|---|---|
+| **VS Code / Cursor extension** | Git, file saves, GitHub activity, Cursor prompts | Claude Code/Codex sessions, Windsurf/Copilot prompts |
+| **Full Claude plugin** | Git/files via MCP, Claude Code session/tool events | Cursor/Codex sessions unless their hooks are installed separately |
+| **Claude lite plugin** | Git/files/GitHub/Cursor prompts via CLI | Any hook-based session capture |
+| **Antigravity plugin** | Git/files via CLI/MCP | Hook-based session capture |
+
+This is the main reason to choose the full plugin over the lite edition.
+
 ## What it captures
 
 With the extension or the full Claude plugin installed:
@@ -90,7 +105,7 @@ With the extension or the full Claude plugin installed:
 - **Git commits** — message, files changed, diff summary
 - **File saves** — meaningful edits, not every keystroke
 - **GitHub activity** — merged PRs you authored and closed issues assigned to you
-- **AI-agent sessions** — Claude Code, Cursor, and Codex via hooks; Antigravity via its plugin
+- **AI-agent sessions** — Claude Code, Cursor Agent, and Codex via hooks (full plugin/agent); Antigravity via its plugin
 
 Planned, not current: opened/reviewed PRs, broader issue activity, and
 opened/closed PRs beyond the authored/assigned cases above.
@@ -228,7 +243,26 @@ The open-source core is free forever. [Shiplogue Cloud](https://shiplogue.dev) a
 
 ---
 
+## Who it's for
+
+- Developers, technical writers, docs engineers, and indie hackers who write a
+  daily update.
+- VS Code, Cursor, Antigravity, or another Open VSX editor user who wants the
+  draft to reflect real IDE activity.
+- Privacy-conscious individuals and teams who want local inference by default.
+- Teams that post a stand-up and want the draft written for them.
+
+**Not yet for:** JetBrains, Zed, Neovim, or Sublime users; teams that want a
+hosted multi-person dashboard; or anyone expecting automatic Claude Code prompt
+capture from the extension alone.
+
 ## Roadmap
+
+**Recently shipped:** extension 0.1.16, agent 0.3.3, lite plugin 0.3.3, Open VSX
+0.1.16.
+
+**Next:** Cloud connect, opened/reviewed/updated PR and issue capture, multiple
+repositories per Cloud key, Windsurf/Copilot/DeepSeek Harness agents, and Linear.
 
 - [ ] Read opened, reviewed, and updated PRs and issues
 - [ ] Multiple repositories per Shiplogue Cloud project key
