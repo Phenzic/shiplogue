@@ -1,7 +1,6 @@
 # Shiplogue
 
 <img src="extension/images/icon.png" width="72" alt="Shiplogue logo">
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/phenzic/shiplogue?style=social)](https://github.com/phenzic/shiplogue)
 [![Website](https://img.shields.io/badge/website-shiplogue.dev-black)](https://shiplogue.dev)
