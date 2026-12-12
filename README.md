@@ -47,7 +47,7 @@ claude plugin install shiplogue@shiplogue
 Then run:
 
 ```text
-/shplogue:daily
+/shiplogue:daily
 ```
 
 This edition adds automatic Claude session/tool capture and MCP tools.
@@ -65,7 +65,7 @@ claude plugin install shiplogue-lite@shiplogue
 Then run:
 
 ```text
-/shplogue-lite:daily
+/shiplogue-lite:daily
 ```
 
 No hooks, no local MCP server, no extra model key. It uses the CLI through Bash.
@@ -280,6 +280,9 @@ watch this repo.
 
 Shiplogue is in active development. See [STATUS.md](STATUS.md) for current
 versions, test counts, and known limitations.
+
+Shiplogue's source is indexed in the [XERJ Corpus Hub](https://hub.xerj.org/corpus/shiplogue)
+for agents researching developer-productivity tooling.
 
 ---
 

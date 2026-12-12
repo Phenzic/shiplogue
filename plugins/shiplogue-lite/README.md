@@ -38,7 +38,7 @@ claude plugin install shiplogue-lite@shiplogue
 Then run:
 
 ```text
-/shplogue-lite:daily
+/shiplogue-lite:daily
 ```
 
 ## Privacy
