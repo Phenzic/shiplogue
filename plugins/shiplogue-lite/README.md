@@ -2,8 +2,6 @@
 
 A directory-safe Shiplogue plugin for Claude Code.
 
-![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/media/demo.gif)
-
 This edition has **no command hooks and no local MCP server**. It uses the
 `shiplogue` CLI through Claude Code's Bash tool:
 
