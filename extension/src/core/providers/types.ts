@@ -19,6 +19,18 @@ export const PROVIDER_SHORT_LABELS: Record<ActiveProviderType, string> = {
   "openai-compatible": "OpenAI-compatible",
 };
 
+// Canonical form of an OpenAI-compatible base URL: no surrounding whitespace,
+// no trailing slashes, and a pasted `/chat/completions` endpoint reduced to its
+// base. Used both to build requests and to decide whether two URLs name the
+// same endpoint (and so may share a stored key).
+export function normalizeBaseUrl(url: string | undefined): string {
+  return String(url ?? "")
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/chat\/completions$/, "")
+    .replace(/\/+$/, "");
+}
+
 export interface ProviderConfig {
   type: ActiveProviderType;
   model: string;

@@ -5,12 +5,14 @@ import {
   ProviderConfig,
   ProviderError,
   adapterFor,
+  normalizeBaseUrl,
   redactSecrets,
 } from "../core/providers";
 import { cfg } from "../config";
 import {
   deleteProviderKey,
   getProviderKey,
+  getProviderKeyEndpoint,
   secretStorageAvailable,
   storeProviderKey,
 } from "../model/secrets";
@@ -97,16 +99,12 @@ export const COMPATIBLE_PRESETS: EndpointPreset[] = [
   { label: "Custom URL", requiresKey: false },
 ];
 
-function normalizeUrl(url: string | undefined): string {
-  return (url || "").trim().replace(/\/+$/, "");
-}
-
 async function pickPreset(): Promise<EndpointPreset | undefined> {
-  const current = normalizeUrl(cfg().providerBaseUrl);
+  const current = normalizeBaseUrl(cfg().providerBaseUrl);
   const items = COMPATIBLE_PRESETS.map((preset) => ({
     label: preset.label,
     description:
-      preset.baseUrl && normalizeUrl(preset.baseUrl) === current
+      preset.baseUrl && normalizeBaseUrl(preset.baseUrl) === current
         ? `${preset.baseUrl} — currently configured`
         : preset.baseUrl,
     preset,
@@ -135,9 +133,17 @@ export async function setProviderKey(): Promise<void> {
     return;
   }
   const label = labelOf(type);
+  const previousType = cfg().providerType;
+  const previousUrl = normalizeBaseUrl(cfg().providerBaseUrl);
   // Replacing a key is optional: an existing key is kept if the field is left
   // blank, so re-running this command to change models doesn't force a re-paste.
   let existingKey = await getProviderKey(type);
+
+  // `provider.baseUrl` is shared: for a native provider it is a proxy override,
+  // for openai-compatible it is the endpoint. A URL left over from a compatible
+  // setup must never become the native provider's endpoint, or its key would be
+  // sent there.
+  const dropStaleUrl = type !== "openai-compatible" && previousType === "openai-compatible";
 
   let baseUrl: string | undefined;
   let keyRequired = type !== "openai-compatible";
@@ -147,21 +153,23 @@ export async function setProviderKey(): Promise<void> {
       return;
     }
     keyRequired = preset.requiresKey;
-    const existing = cfg().providerBaseUrl;
     const raw = await vscode.window.showInputBox({
       title: `Shiplogue: ${preset.label} base URL`,
       prompt: "Base URL of the OpenAI-compatible API (for example http://localhost:1234/v1).",
-      value: preset.baseUrl || existing || "http://localhost:1234/v1",
+      value: preset.baseUrl || cfg().providerBaseUrl || "http://localhost:1234/v1",
       ignoreFocusOut: true,
       validateInput: (v) => (/^https?:\/\/\S+$/i.test(v.trim()) ? undefined : "Enter an http(s) URL."),
     });
     if (!raw) {
       return;
     }
-    baseUrl = normalizeUrl(raw);
-    // All compatible endpoints share one keychain slot. A key saved for one
-    // host must not be silently reused (and sent) to a different host.
-    if (existingKey && existing && normalizeUrl(existing) !== baseUrl) {
+    baseUrl = normalizeBaseUrl(raw);
+    // All compatible endpoints share one keychain slot. Only offer to keep a
+    // key that is known to belong to this endpoint: either bound to it, or an
+    // older unbound key whose configured URL is this one.
+    const bound = await getProviderKeyEndpoint(type);
+    const keyEndpoint = bound ? normalizeBaseUrl(bound) : previousUrl;
+    if (existingKey && keyEndpoint !== baseUrl) {
       existingKey = undefined;
     }
   }
@@ -194,29 +202,39 @@ export async function setProviderKey(): Promise<void> {
     return;
   }
   const trimmedKey = key.trim();
+  const apiKey = trimmedKey || existingKey || undefined;
+
+  // Discovery uses the candidate key in memory; nothing is persisted until the
+  // user has finished or deliberately stopped at the model step.
+  const config: ProviderConfig = {
+    type,
+    model: cfg().providerModel,
+    apiKey,
+    baseUrl: baseUrl || (dropStaleUrl ? undefined : cfg().providerBaseUrl) || undefined,
+    maxOutputTokens: cfg().providerMaxOutputTokens,
+  };
+  const model = await pickModel(config);
 
   if (trimmedKey) {
-    await storeProviderKey(type, trimmedKey);
+    await storeProviderKey(type, trimmedKey, baseUrl);
   } else if (!existingKey) {
     // Keyless endpoint, or a key stored for a different endpoint: remove it so
     // it isn't sent to this one.
     await deleteProviderKey(type);
   }
+  await setConfigValue("provider.type", type);
+  if (baseUrl) {
+    await setConfigValue("provider.baseUrl", baseUrl);
+  } else if (dropStaleUrl) {
+    await setConfigValue("provider.baseUrl", "");
+  }
 
-  const config: ProviderConfig = {
-    type,
-    model: cfg().providerModel,
-    apiKey: trimmedKey || existingKey || undefined,
-    baseUrl: baseUrl || cfg().providerBaseUrl || undefined,
-    maxOutputTokens: cfg().providerMaxOutputTokens,
-  };
-  const model = await pickModel(config);
   if (!model) {
-    // The key is stored; keep the provider type so a later run only asks for
-    // the model. The endpoint is saved too, since its key may have changed.
-    await setConfigValue("provider.type", type);
-    if (baseUrl) {
-      await setConfigValue("provider.baseUrl", baseUrl);
+    // Keep the key and endpoint so a later run only asks for the model. If the
+    // provider or endpoint changed, the previous model id belongs to something
+    // else: clear it so the half-finished setup isn't treated as configured.
+    if (type !== previousType || (baseUrl !== undefined && baseUrl !== previousUrl)) {
+      await setConfigValue("provider.model", "");
     }
     void vscode.window.showInformationMessage(
       `Shiplogue: ${label} key saved, but no model chosen yet. Run "Shiplogue: Set API Key" again to finish.`,
@@ -224,10 +242,6 @@ export async function setProviderKey(): Promise<void> {
     return;
   }
 
-  await setConfigValue("provider.type", type);
-  if (baseUrl) {
-    await setConfigValue("provider.baseUrl", baseUrl);
-  }
   await setConfigValue("provider.model", model);
   await setConfigValue("model.backend", "provider");
 

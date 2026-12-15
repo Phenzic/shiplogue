@@ -3,10 +3,11 @@ import {
   ActiveProviderType,
   PROVIDER_SHORT_LABELS,
   ProviderConfig,
+  normalizeBaseUrl,
 } from "../core/providers";
 import { OllamaBackend } from "./ollama";
 import { ProviderBackend } from "./providerBackend";
-import { getProviderKey } from "./secrets";
+import { getProviderKey, getProviderKeyEndpoint } from "./secrets";
 import { BackendError, ModelBackend } from "./types";
 
 export type BackendSetting = "auto" | "provider" | "ollama";
@@ -32,7 +33,13 @@ export async function loadProviderConfig(): Promise<ProviderConfig | undefined> 
     if (!c.providerBaseUrl) {
       return undefined;
     }
-    const apiKey = await getProviderKey(type);
+    // A key bound to another endpoint is withheld. Keys saved before binding
+    // existed have no endpoint and keep working with the configured URL.
+    const bound = await getProviderKeyEndpoint(type);
+    const apiKey =
+      !bound || normalizeBaseUrl(bound) === normalizeBaseUrl(c.providerBaseUrl)
+        ? await getProviderKey(type)
+        : undefined;
     return {
       type,
       model: c.providerModel,

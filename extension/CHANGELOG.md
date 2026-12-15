@@ -13,8 +13,13 @@ All notable changes to this project will be documented here. Format follows
 
 ### Fixed
 
-- A key stored for one OpenAI-compatible endpoint is no longer reused for (and
-  sent to) a different host when the base URL changes.
+- An OpenAI-compatible key is now bound to the endpoint it was entered for and
+  is never sent to a different base URL (equivalent spellings such as a trailing
+  slash or a pasted `/chat/completions` still match).
+- Switching from an OpenAI-compatible endpoint to Anthropic, OpenAI or Google no
+  longer keeps the old base URL as that provider's endpoint.
+- Stopping **Set API Key** at the model step after changing provider or endpoint
+  no longer leaves the previous model id active against the new endpoint.
 
 ## [0.1.16] — 2026-12-02
 
