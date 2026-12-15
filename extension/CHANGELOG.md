@@ -3,6 +3,19 @@
 All notable changes to this project will be documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Shiplogue: Set API Key** now offers endpoint presets for OpenAI-compatible
+  providers (OpenRouter, Groq, LM Studio, or a custom URL). Picking one pre-fills
+  the base URL, and hosted presets require a key.
+
+### Fixed
+
+- A key stored for one OpenAI-compatible endpoint is no longer reused for (and
+  sent to) a different host when the base URL changes.
+
 ## [0.1.16] — 2026-12-02
 
 ### Fixed

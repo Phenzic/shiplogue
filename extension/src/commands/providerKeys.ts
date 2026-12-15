@@ -81,6 +81,42 @@ async function pickModel(config: ProviderConfig): Promise<string | undefined> {
   return typed?.trim() || undefined;
 }
 
+// Well-known OpenAI-compatible endpoints. Picking one pre-fills the base URL
+// (still editable, e.g. for a non-default LM Studio port); "Custom" keeps the
+// previous free-form flow.
+interface EndpointPreset {
+  label: string;
+  baseUrl?: string;
+  requiresKey: boolean;
+}
+
+export const COMPATIBLE_PRESETS: EndpointPreset[] = [
+  { label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", requiresKey: true },
+  { label: "Groq", baseUrl: "https://api.groq.com/openai/v1", requiresKey: true },
+  { label: "LM Studio (local)", baseUrl: "http://localhost:1234/v1", requiresKey: false },
+  { label: "Custom URL", requiresKey: false },
+];
+
+function normalizeUrl(url: string | undefined): string {
+  return (url || "").trim().replace(/\/+$/, "");
+}
+
+async function pickPreset(): Promise<EndpointPreset | undefined> {
+  const current = normalizeUrl(cfg().providerBaseUrl);
+  const items = COMPATIBLE_PRESETS.map((preset) => ({
+    label: preset.label,
+    description:
+      preset.baseUrl && normalizeUrl(preset.baseUrl) === current
+        ? `${preset.baseUrl} — currently configured`
+        : preset.baseUrl,
+    preset,
+  }));
+  const picked = (await vscode.window.showQuickPick(items, {
+    placeHolder: "Which OpenAI-compatible endpoint?",
+  })) as { preset: EndpointPreset } | undefined;
+  return picked?.preset;
+}
+
 async function setConfigValue(key: string, value: string): Promise<void> {
   await vscode.workspace
     .getConfiguration("shiplogue")
@@ -101,28 +137,39 @@ export async function setProviderKey(): Promise<void> {
   const label = labelOf(type);
   // Replacing a key is optional: an existing key is kept if the field is left
   // blank, so re-running this command to change models doesn't force a re-paste.
-  const existingKey = await getProviderKey(type);
+  let existingKey = await getProviderKey(type);
 
   let baseUrl: string | undefined;
+  let keyRequired = type !== "openai-compatible";
   if (type === "openai-compatible") {
+    const preset = await pickPreset();
+    if (!preset) {
+      return;
+    }
+    keyRequired = preset.requiresKey;
     const existing = cfg().providerBaseUrl;
     const raw = await vscode.window.showInputBox({
-      title: "Shiplogue: endpoint base URL",
+      title: `Shiplogue: ${preset.label} base URL`,
       prompt: "Base URL of the OpenAI-compatible API (for example http://localhost:1234/v1).",
-      value: existing || "http://localhost:1234/v1",
+      value: preset.baseUrl || existing || "http://localhost:1234/v1",
       ignoreFocusOut: true,
       validateInput: (v) => (/^https?:\/\/\S+$/i.test(v.trim()) ? undefined : "Enter an http(s) URL."),
     });
     if (!raw) {
       return;
     }
-    baseUrl = raw.trim().replace(/\/+$/, "");
+    baseUrl = normalizeUrl(raw);
+    // All compatible endpoints share one keychain slot. A key saved for one
+    // host must not be silently reused (and sent) to a different host.
+    if (existingKey && existing && normalizeUrl(existing) !== baseUrl) {
+      existingKey = undefined;
+    }
   }
 
   const key = await vscode.window.showInputBox({
     title: `Shiplogue: ${label} API key`,
     prompt:
-      type === "openai-compatible"
+      !keyRequired && !existingKey
         ? "API key, if the endpoint needs one. Stored in the OS keychain, never in settings."
         : existingKey
           ? `A ${label} key is already stored. Paste a new one, or leave blank to keep it.`
@@ -131,7 +178,7 @@ export async function setProviderKey(): Promise<void> {
     ignoreFocusOut: true,
     validateInput: (v) => {
       const trimmed = v.trim();
-      if (!trimmed && type !== "openai-compatible" && !existingKey) {
+      if (!trimmed && keyRequired && !existingKey) {
         return "A key is required for this provider.";
       }
       if (/\s/.test(trimmed)) {
@@ -151,7 +198,8 @@ export async function setProviderKey(): Promise<void> {
   if (trimmedKey) {
     await storeProviderKey(type, trimmedKey);
   } else if (!existingKey) {
-    // No key was ever stored for a keyless endpoint: nothing to remove.
+    // Keyless endpoint, or a key stored for a different endpoint: remove it so
+    // it isn't sent to this one.
     await deleteProviderKey(type);
   }
 
@@ -165,8 +213,11 @@ export async function setProviderKey(): Promise<void> {
   const model = await pickModel(config);
   if (!model) {
     // The key is stored; keep the provider type so a later run only asks for
-    // the model.
+    // the model. The endpoint is saved too, since its key may have changed.
     await setConfigValue("provider.type", type);
+    if (baseUrl) {
+      await setConfigValue("provider.baseUrl", baseUrl);
+    }
     void vscode.window.showInformationMessage(
       `Shiplogue: ${label} key saved, but no model chosen yet. Run "Shiplogue: Set API Key" again to finish.`,
     );
