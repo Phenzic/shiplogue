@@ -14,6 +14,7 @@ quality feedback and editor compatibility reports.
 - **Test another editor** — VS Code-compatible forks are a target, but only some
   have been exercised in a real host.
 - **Improve docs, tests or the extension** — see the checklist below.
+- **Release work** — read [RELEASING.md](RELEASING.md).
 - **Suggest a model** for the planned bundled quantized backend (size, license,
   quality on stand-up prompts).
 
