@@ -70,6 +70,17 @@ Then run:
 
 No hooks, no local MCP server, no extra model key. It uses the CLI through Bash.
 
+### Cursor plugin (submission pending)
+
+From the Cursor Marketplace once approved. To test locally:
+
+```bash
+mkdir -p ~/.cursor/plugins/local
+cp -R plugins/shiplogue-cursor ~/.cursor/plugins/local/shiplogue
+```
+
+Then run `/daily`.
+
 ### VS Code / Cursor extension
 
 Search **Shiplogue** in the VS Code Marketplace or Open VSX, or install from:
