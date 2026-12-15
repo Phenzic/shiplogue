@@ -1,5 +1,5 @@
 ---
-name: daily
+name: shiplogue-daily
 description: Write the user's daily Shiplogue stand-up from local agent activity, using this model. No model API key is required.
 ---
 

@@ -79,7 +79,7 @@ mkdir -p ~/.cursor/plugins/local
 cp -R plugins/shiplogue-cursor ~/.cursor/plugins/local/shiplogue
 ```
 
-Then open the slash menu and choose the Shiplogue Daily skill.
+Then open the slash menu and run `/shiplogue-daily`.
 
 ### VS Code / Cursor extension
 
