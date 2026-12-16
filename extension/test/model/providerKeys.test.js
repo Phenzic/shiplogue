@@ -42,6 +42,15 @@ function providerItem(type, label) {
   return { label, type };
 }
 
+const { COMPATIBLE_PRESETS } = require("../../out/commands/providerKeys");
+
+function presetItem(label) {
+  const preset = COMPATIBLE_PRESETS.find((p) => p.label === label);
+  return { label, preset };
+}
+
+const COMPAT_KEY = "shiplogue.provider.openai-compatible.apiKey";
+
 test("Set API Key stores the key, discovers models and switches the backend", async () => {
   const secrets = memorySecrets();
   const server = await startServer(() => ({
@@ -133,6 +142,7 @@ test("an OpenAI-compatible endpoint asks for a URL and allows an empty key", asy
   try {
     stub.quickPickAnswers.push(
       providerItem("openai-compatible", "OpenAI-compatible"),
+      presetItem("Custom URL"),
       "local-model",
     );
     stub.inputAnswers.push(`${server.url}/`, "");
@@ -147,6 +157,238 @@ test("an OpenAI-compatible endpoint asks for a URL and allows an empty key", asy
     assert.equal(server.requests[0].url, "/models");
   } finally {
     await server.close();
+  }
+});
+
+test("the OpenRouter preset pre-fills its URL and requires a key", async () => {
+  memorySecrets();
+  stub.quickPickAnswers.push(
+    providerItem("openai-compatible", "OpenAI-compatible"),
+    presetItem("OpenRouter"),
+  );
+  stub.inputAnswers.push("https://openrouter.ai/api/v1", undefined);
+
+  await setProviderKey();
+
+  const [urlBox, keyBox] = stub.inputBoxes;
+  assert.equal(urlBox.value, "https://openrouter.ai/api/v1");
+  assert.equal(typeof keyBox.validateInput(""), "string");
+  assert.equal(keyBox.validateInput("sk-or-v1-abc"), undefined);
+});
+
+test("presets are offered in order and the configured one is marked", async () => {
+  memorySecrets();
+  stub.setConfig({ "shiplogue.provider.baseUrl": "https://openrouter.ai/api/v1/" });
+  stub.quickPickAnswers.push(providerItem("openai-compatible", "OpenAI-compatible"), undefined);
+
+  await setProviderKey();
+
+  const items = stub.quickPicks.at(-1).items;
+  assert.deepEqual(
+    items.map((i) => i.label),
+    ["OpenRouter", "Groq", "LM Studio (local)", "Custom URL"],
+  );
+  assert.match(items[0].description, /currently configured/);
+  assert.equal(stub.inputBoxes.length, 0);
+});
+
+test("a key saved for one endpoint is not reused for a different host", async () => {
+  const secrets = memorySecrets();
+  await secrets.store(COMPAT_KEY, "sk-or-old");
+  const server = await startServer(() => ({ body: { data: [{ id: "local-model" }] } }));
+  try {
+    stub.setConfig({ "shiplogue.provider.baseUrl": "https://openrouter.ai/api/v1" });
+    stub.quickPickAnswers.push(
+      providerItem("openai-compatible", "OpenAI-compatible"),
+      presetItem("Custom URL"),
+      "local-model",
+    );
+    stub.inputAnswers.push(server.url, "");
+
+    await setProviderKey();
+
+    assert.equal(secrets.values.has(COMPAT_KEY), false);
+    assert.equal(server.requests[0].headers.authorization, undefined);
+    assert.equal(stub.config["shiplogue.provider.baseUrl"], server.url);
+  } finally {
+    await server.close();
+  }
+});
+
+const { loadProviderConfig } = require("../../out/model/registry");
+const COMPAT_ENDPOINT = "shiplogue.provider.openai-compatible.endpoint";
+
+test("a new key is bound to the endpoint it was entered for", async () => {
+  const secrets = memorySecrets();
+  const server = await startServer(() => ({ body: { data: [{ id: "m" }] } }));
+  try {
+    stub.quickPickAnswers.push(
+      providerItem("openai-compatible", "OpenAI-compatible"),
+      presetItem("Custom URL"),
+      "m",
+    );
+    stub.inputAnswers.push(`${server.url}/`, "sk-new");
+
+    await setProviderKey();
+
+    assert.equal(secrets.values.get(COMPAT_KEY), "sk-new");
+    assert.equal(secrets.values.get(COMPAT_ENDPOINT), server.url);
+    assert.equal(server.requests[0].headers.authorization, "Bearer sk-new");
+  } finally {
+    await server.close();
+  }
+});
+
+test("at runtime a compatible key is withheld from an endpoint it isn't bound to", async () => {
+  const secrets = memorySecrets();
+  await secrets.store(COMPAT_KEY, "sk-or-key");
+  await secrets.store(COMPAT_ENDPOINT, "https://openrouter.ai/api/v1");
+  stub.setConfig({
+    "shiplogue.provider.type": "openai-compatible",
+    "shiplogue.provider.model": "m",
+    "shiplogue.provider.baseUrl": "http://localhost:1234/v1",
+  });
+  assert.equal((await loadProviderConfig()).apiKey, undefined);
+
+  // Equivalent spellings of the bound URL still get the key.
+  stub.setConfig({
+    "shiplogue.provider.type": "openai-compatible",
+    "shiplogue.provider.model": "m",
+    "shiplogue.provider.baseUrl": "https://openrouter.ai/api/v1/chat/completions",
+  });
+  assert.equal((await loadProviderConfig()).apiKey, "sk-or-key");
+});
+
+test("an unbound key with no configured URL is not reused for a new endpoint", async () => {
+  const secrets = memorySecrets();
+  await secrets.store(COMPAT_KEY, "sk-orphan");
+  const server = await startServer(() => ({ body: { data: [{ id: "m" }] } }));
+  try {
+    stub.setConfig({ "shiplogue.provider.type": "openai-compatible" });
+    stub.quickPickAnswers.push(
+      providerItem("openai-compatible", "OpenAI-compatible"),
+      presetItem("Custom URL"),
+      "m",
+    );
+    stub.inputAnswers.push(server.url, "");
+
+    await setProviderKey();
+
+    assert.equal(server.requests[0].headers.authorization, undefined);
+    assert.equal(secrets.values.has(COMPAT_KEY), false);
+  } finally {
+    await server.close();
+  }
+});
+
+test("re-running with an equivalent URL keeps the key and changes only the model", async () => {
+  const secrets = memorySecrets();
+  const server = await startServer(() => ({ body: { data: [{ id: "m2" }] } }));
+  try {
+    await secrets.store(COMPAT_KEY, "sk-kept");
+    await secrets.store(COMPAT_ENDPOINT, server.url);
+    stub.setConfig({
+      "shiplogue.provider.type": "openai-compatible",
+      "shiplogue.provider.model": "m1",
+      "shiplogue.provider.baseUrl": `${server.url}/`,
+    });
+    stub.quickPickAnswers.push(
+      providerItem("openai-compatible", "OpenAI-compatible"),
+      presetItem("Custom URL"),
+      "m2",
+    );
+    stub.inputAnswers.push(`${server.url}/chat/completions`, "");
+
+    await setProviderKey();
+
+    assert.equal(server.requests[0].headers.authorization, "Bearer sk-kept");
+    assert.equal(secrets.values.get(COMPAT_KEY), "sk-kept");
+    assert.equal(stub.config["shiplogue.provider.model"], "m2");
+    assert.equal(stub.config["shiplogue.provider.baseUrl"], server.url);
+  } finally {
+    await server.close();
+  }
+});
+
+test("cancelling the model pick after an endpoint change clears the old model", async () => {
+  const secrets = memorySecrets();
+  const server = await startServer(() => ({ body: { data: [{ id: "m" }] } }));
+  try {
+    stub.setConfig({
+      "shiplogue.provider.type": "openai-compatible",
+      "shiplogue.provider.model": "old-model",
+      "shiplogue.provider.baseUrl": "https://openrouter.ai/api/v1",
+    });
+    stub.quickPickAnswers.push(
+      providerItem("openai-compatible", "OpenAI-compatible"),
+      presetItem("Custom URL"),
+      undefined,
+    );
+    stub.inputAnswers.push(server.url, "sk-new");
+
+    await setProviderKey();
+
+    assert.equal(stub.config["shiplogue.provider.model"], "");
+    assert.equal(stub.config["shiplogue.provider.baseUrl"], server.url);
+    assert.equal(secrets.values.get(COMPAT_ENDPOINT), server.url);
+    assert.equal(await loadProviderConfig(), undefined);
+  } finally {
+    await server.close();
+  }
+});
+
+test("cancelling at the URL or key step leaves the existing setup untouched", async () => {
+  const secrets = memorySecrets();
+  await secrets.store(COMPAT_KEY, "sk-or");
+  await secrets.store(COMPAT_ENDPOINT, "https://openrouter.ai/api/v1");
+  const before = {
+    "shiplogue.provider.type": "openai-compatible",
+    "shiplogue.provider.model": "m",
+    "shiplogue.provider.baseUrl": "https://openrouter.ai/api/v1",
+  };
+  for (const inputs of [[undefined], ["http://localhost:9/v1", undefined]]) {
+    stub.reset();
+    stub.setConfig({ ...before });
+    stub.quickPickAnswers.push(
+      providerItem("openai-compatible", "OpenAI-compatible"),
+      presetItem("Custom URL"),
+    );
+    stub.inputAnswers.push(...inputs);
+
+    await setProviderKey();
+
+    assert.deepEqual(stub.config, before);
+    assert.equal(secrets.values.get(COMPAT_KEY), "sk-or");
+    assert.equal(secrets.values.get(COMPAT_ENDPOINT), "https://openrouter.ai/api/v1");
+  }
+});
+
+test("switching to a native provider drops the compatible URL so its key isn't sent there", async () => {
+  memorySecrets();
+  const realFetch = globalThis.fetch;
+  const urls = [];
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    return new Response(JSON.stringify({ error: { message: "nope" } }), { status: 401 });
+  };
+  try {
+    stub.setConfig({
+      "shiplogue.provider.type": "openai-compatible",
+      "shiplogue.provider.model": "m",
+      "shiplogue.provider.baseUrl": "https://openrouter.ai/api/v1",
+    });
+    stub.quickPickAnswers.push(providerItem("openai", "OpenAI"));
+    stub.inputAnswers.push("sk-openai", "gpt-manual");
+
+    await setProviderKey();
+
+    assert.ok(urls.length > 0);
+    assert.ok(urls.every((u) => u.startsWith("https://api.openai.com/")), urls.join(","));
+    assert.equal(stub.config["shiplogue.provider.baseUrl"], "");
+    assert.equal(stub.config["shiplogue.provider.type"], "openai");
+    assert.equal((await loadProviderConfig()).baseUrl, undefined);
+  } finally {
+    globalThis.fetch = realFetch;
   }
 });
 

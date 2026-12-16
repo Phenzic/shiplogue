@@ -31,6 +31,7 @@ send it to Slack, Discord or Teams on a schedule.
    - **Ollama** — install [Ollama](https://ollama.com), run `ollama pull llama3.2`,
      then select `Shiplogue: Set API Key` and choose Ollama.
    - **Your own key** — run `Shiplogue: Set API Key`, pick a provider and model.
+     For OpenRouter or Groq, choose **OpenAI-compatible** and pick the preset.
 4. Run `Shiplogue: Generate Today's Update`, or press `Cmd+Shift+'` / `Ctrl+Shift+'`.
 5. Review and edit the draft, then **Copy**.
 

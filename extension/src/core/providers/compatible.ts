@@ -7,21 +7,21 @@ import {
   ProviderRequest,
   ProviderResponse,
   getJson,
+  normalizeBaseUrl,
   postJson,
 } from "./types";
 
 // Covers OpenRouter, Groq, Together, LM Studio, llama.cpp server and any other
 // endpoint that speaks the OpenAI Chat Completions shape.
 function base(cfg: ProviderConfig): string {
-  const raw = (cfg.baseUrl || "").trim().replace(/\/+$/, "");
+  const raw = normalizeBaseUrl(cfg.baseUrl);
   if (!raw) {
     throw new ProviderError(
       "No base URL is configured. Set shiplogue.provider.baseUrl (for example http://localhost:1234/v1).",
       "bad_response",
     );
   }
-  // Tolerate a pasted full endpoint.
-  return raw.replace(/\/chat\/completions$/, "");
+  return raw;
 }
 
 function headers(cfg: ProviderConfig): Record<string, string> {
