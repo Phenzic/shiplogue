@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shiplogue — Cursor Agent</title>
+<link rel="stylesheet" href="../mockups/panel.css">
+<style>
+  body { background: #181818; }
+  .shell { width: 1180px; min-height: 760px; margin: 0; background: var(--bg); border-right: 1px solid #2b2b2b; }
+  .head { padding: 16px 18px 12px; }
+  .head h1 { display: flex; align-items: center; gap: 8px; }
+  .head h1 img { width: 20px; height: 20px; border-radius: 4px; }
+  .agent-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line-soft); background: color-mix(in srgb, var(--fg) 5%, transparent); font-size: 10.5px; color: var(--muted); }
+  .stat b { color: var(--fg-strong); font-weight: 600; }
+  .stat.good { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 28%, transparent); background: var(--ok-soft); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 0; }
+  .main { border-right: 1px solid var(--line-soft); min-width: 0; }
+  .side { padding: 14px 14px 18px; background: var(--chrome); display: flex; flex-direction: column; gap: 10px; }
+  .side-card { border: 1px solid var(--line-soft); border-radius: 8px; padding: 11px 12px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+  .side-title { font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: var(--faint); margin-bottom: 8px; }
+  .kv { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; padding: 4px 0; color: var(--muted); border-bottom: 1px solid var(--line-soft); }
+  .kv:last-child { border-bottom: 0; }
+  .kv b { color: var(--fg-strong); font-weight: 600; }
+  .kv b.good { color: var(--ok); }
+  .costline { margin-top: 10px; padding: 9px 10px; border-radius: 7px; background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 24%, transparent); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+  .costline b { color: var(--ok); font-size: 14px; }
+  .cloud-head { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg-strong); }
+  .dot-on { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+  .cloud-sub { font-size: 10.5px; color: var(--muted); margin: 7px 0 10px; line-height: 1.45; }
+  .cloud-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn.small { padding: 5px 9px; font-size: 11px; }
+  .history-wrap { display: grid; grid-template-columns: 276px minmax(0, 1fr) 286px; min-height: 620px; }
+  .history-side { background: var(--chrome); border-right: 1px solid var(--line-soft); padding: 14px 10px; }
+  .history-side .search { margin-bottom: 12px; }
+  .history-main { padding: 16px 20px; min-width: 0; }
+  .history-main h2 { font-size: 14px; margin: 0 0 4px; color: var(--fg-strong); }
+  .history-main .sub { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+  .hist-item .cost { color: var(--ok); font-size: 10px; }
+  .modal-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.52); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .modal-scrim.on { display: flex; }
+  .modal { width: 390px; background: var(--chrome); border: 1px solid var(--line); border-radius: 11px; padding: 18px; box-shadow: 0 18px 60px rgba(0,0,0,.5); }
+  .modal h3 { margin: 0 0 5px; font-size: 15px; color: var(--fg-strong); }
+  .modal p { margin: 0 0 14px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .field-label { font-size: 10.5px; color: var(--muted); margin-bottom: 5px; }
+  .keyfield { width: 100%; background: var(--input); color: var(--input-fg); border: 1px solid var(--input-line); border-radius: 6px; padding: 8px 9px; font-family: var(--mono); font-size: 11.5px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 14px; }
+  .safe-note { font-size: 10px; color: var(--faint); margin-top: 10px; }
+  .hidden { display: none !important; }
+  .file-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .file { font-family: var(--mono); font-size: 10px; color: var(--muted); background: var(--chip); border-radius: 4px; padding: 3px 5px; }
+  .tag { font-size: 9px; color: var(--accent); background: var(--accent-soft); border-radius: 3px; padding: 1px 4px; vertical-align: 1px; }
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <div class="head">
+    <div class="h-left">
+      <h1><img src="../../extension/images/icon.png" alt=""> Daily stand-up</h1>
+      <div class="meta">
+        <span>Cursor Agent</span><span class="sep">·</span><span>3 sessions</span><span class="sep">·</span><span>18 prompts</span><span class="sep">·</span><span>6 commits</span>
+        <span class="verdict"><svg><use href="#i-shield"/></svg> Verified</span>
+      </div>
+    </div>
+    <div class="h-right">
+      <span class="model-chip"><span class="led"></span>Auto · Claude 4.5</span>
+      <button class="icon-btn" title="History"><svg><use href="#i-clock"/></svg></button>
+      <button class="icon-btn" title="Cloud"><svg><use href="#i-gear"/></svg></button>
+    </div>
+  </div>
+
+  <!-- DRAFT VIEW -->
+  <div id="viewDraft">
+    <div class="tabs-row">
+      <div class="tabs">
+        <button class="tab active"><svg><use href="#i-doc"/></svg>Draft</button>
+        <button class="tab"><svg><use href="#i-clock"/></svg>History</button>
+      </div>
+      <span class="spacer"></span>
+      <div class="seg"><button>Markdown</button><button class="on">Preview</button><button>Plain</button></div>
+    </div>
+    <div class="layout">
+      <div class="main">
+        <div class="body">
+          <div class="verify-strip">
+            <span class="ok"><svg><use href="#i-check"/></svg> 9 claims verified</span>
+            <span class="removed">2 inferred · 1 removed</span>
+            <span class="spacer"></span><a href="#">What was checked?</a>
+          </div>
+          <div class="draft">
+            <p>Hey team, here's what I worked on today:</p>
+            <p>Shipped the Cursor plugin packaging and tightened the stand-up flow for agent users.</p>
+            <div class="section">Done</div>
+            <ul>
+              <li>Added the Cursor plugin package with the daily skill, MCP server, and hooks.</li>
+              <li>Cleaned duplicate slash entries so the plugin exposes one <span class="tag">shiplogue-daily</span> skill.
+                <ul><li>plugins/shiplogue-cursor/skills/shiplogue-daily/SKILL.md</li><li>.cursor-plugin/marketplace.json</li></ul>
+              </li>
+              <li>Verified the plugin template validator and refreshed the local Cursor install.</li>
+            </ul>
+            <div class="section">Next</div>
+            <ul><li><em>(inferred)</em> Test the skill in a clean Cursor session.</li><li>Add Cloud sync and the minimal draft UI.</li></ul>
+            <div class="section">Blockers</div><ul><li>None</li></ul>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary"><svg><use href="#i-copy"/></svg>Copy</button>
+          <button class="btn secondary"><svg><use href="#i-refresh"/></svg>Regenerate</button>
+          <span class="spacer"></span>
+          <span class="select">Detail <select><option>Standard</option></select></span>
+          <span class="select">Tone <select><option>Senior</option></select></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card">
+          <div class="side-title">Agent run</div>
+          <div class="kv"><span>Sessions</span><b>3</b></div>
+          <div class="kv"><span>Prompts</span><b>18</b></div>
+          <div class="kv"><span>Tool calls</span><b>31</b></div>
+          <div class="kv"><span>Commits</span><b>6</b></div>
+          <div class="kv"><span>Files changed</span><b>14</b></div>
+          <div class="kv"><span>Tokens</span><b>12.4k in · 3.4k out</b></div>
+          <div class="costline"><span>Estimated cost</span><b>$0.42</b></div>
+        </div>
+        <div class="side-card">
+          <div class="cloud-head"><span class="dot-on"></span> Cloud connected</div>
+          <div class="cloud-sub">Project: shiplogue-development<br>Draft saved locally · Cloud sync optional</div>
+          <div class="cloud-actions">
+            <button class="btn primary small" onclick="openModal()">Sync to Cloud</button>
+            <button class="btn secondary small" onclick="openModal()">Set Cloud key</button>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-title">Captured</div>
+          <div class="file-list"><span class="file">git</span><span class="file">files</span><span class="file">GitHub</span><span class="file">Cursor hooks</span><span class="file">MCP</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="viewHistory" class="hidden">
+    <div class="tabs-row">
+      <div class="tabs"><button class="tab"><svg><use href="#i-doc"/></svg>Draft</button><button class="tab active"><svg><use href="#i-clock"/></svg>History</button></div>
+      <span class="spacer"></span><div class="seg"><button>Markdown</button><button class="on">Preview</button><button>Plain</button></div>
+    </div>
+    <div class="history-wrap">
+      <div class="history-side">
+        <div class="search"><svg><use href="#i-search"/></svg><input placeholder="Search drafts..."></div>
+        <div class="hist-group">Today</div>
+        <div class="hist-item on"><div class="t">23:25 <span class="when">just now</span></div><div class="m"><span class="dot-s"></span>Draft · 3.4k tok · <span class="cost">$0.42</span></div></div>
+        <div class="hist-item"><div class="t">22:27 <span class="when">58m ago</span></div><div class="m"><span class="dot-s"></span>Draft · 2.8k tok · <span class="cost">$0.31</span></div></div>
+        <div class="hist-group">Yesterday</div>
+        <div class="hist-item"><div class="t">16:03 <span class="when">1d</span></div><div class="m"><span class="dot-s warn"></span>Needs review · 1.9k tok</div></div>
+        <div class="hist-item"><div class="t">09:40 <span class="when">1d</span></div><div class="m"><span class="dot-s"></span>Sent · 4.1k tok · <span class="cost">$0.51</span></div></div>
+      </div>
+      <div class="history-main">
+        <h2>Wednesday, 16 Dec · 23:25</h2>
+        <div class="sub">Cursor Agent · Standard · Senior · 9 claims verified · 3 sessions</div>
+        <div class="draft">
+          <p>Hey team, here's what I worked on today:</p>
+          <div class="section">Done</div>
+          <ul><li>Packaged the Cursor plugin with a daily skill, MCP server, and hooks.</li><li>Cleaned duplicate slash entries and refreshed the local install.</li></ul>
+          <div class="section">Next</div><ul><li><em>(inferred)</em> Test in a clean Cursor session.</li></ul>
+          <div class="section">Blockers</div><ul><li>None</li></ul>
+        </div>
+        <div class="actions" style="border-top:1px solid var(--line-soft);margin:0 -20px -16px;padding:12px 20px;">
+          <button class="btn secondary"><svg><use href="#i-copy"/></svg>Copy</button>
+          <button class="btn secondary">Restore</button><span class="spacer"></span>
+          <button class="btn primary"><svg><use href="#i-send"/></svg>Sync to Cloud</button>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="side-card">
+          <div class="side-title">Selected draft</div>
+          <div class="kv"><span>Date</span><b>16 Dec 2026</b></div>
+          <div class="kv"><span>Status</span><b>Draft</b></div>
+          <div class="kv"><span>Sessions</span><b>3</b></div>
+          <div class="kv"><span>Tokens</span><b>3.4k total</b></div>
+          <div class="kv"><span>Estimated cost</span><b class="good">$0.42</b></div>
+        </div>
+        <div class="side-card">
+          <div class="cloud-head"><span class="dot-on"></span> Cloud connected</div>
+          <div class="cloud-sub">Shiplogue project ready. Sync this selected draft when you want.</div>
+          <div class="cloud-actions"><button class="btn primary small" onclick="openModal()">Sync draft</button><button class="btn secondary small" onclick="openModal()">Set key</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- CLOUD MODAL -->
+  <div class="modal-scrim" id="cloudModal">
+    <div class="modal">
+      <h3>Connect Shiplogue Cloud</h3>
+      <p>Paste your Shiplogue project key. It is stored locally by the agent and never sent to the model.</p>
+      <div class="field-label">Project key</div>
+      <input class="keyfield" type="password" placeholder="shp_proj_••••••••••••" autocomplete="off">
+      <div class="safe-note">Local storage only · mode 0600 · not in the repo or plugin files</div>
+      <div class="modal-actions">
+        <button class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn primary" onclick="closeModal()">Save key</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- icon sprite -->
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+</svg>
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get('view') === 'history') {
+    document.getElementById('viewDraft').classList.add('hidden');
+    document.getElementById('viewHistory').classList.remove('hidden');
+  }
+  if (params.get('modal') === 'cloud') document.getElementById('cloudModal').classList.add('on');
+  function openModal() { document.getElementById('cloudModal').classList.add('on'); }
+  function closeModal() { document.getElementById('cloudModal').classList.remove('on'); }
+</script>
+</body>
+</html>
