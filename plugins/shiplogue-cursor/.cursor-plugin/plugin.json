@@ -1,13 +1,19 @@
 {
   "name": "shiplogue",
   "displayName": "Shiplogue",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Write today's stand-up from local git, IDE, and AI-agent activity using the host model. No model key required; Cloud sync is optional.",
   "author": {
     "name": "Shiplogue",
     "email": "support@shiplogue.dev"
   },
   "license": "MIT",
-  "keywords": ["standup", "stand-up", "cursor", "mcp", "developer-productivity"],
+  "keywords": [
+    "standup",
+    "stand-up",
+    "cursor",
+    "mcp",
+    "developer-productivity"
+  ],
   "logo": "assets/logo.png"
 }
