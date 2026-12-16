@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-05
+**Updated:** 2026-12-12
 
 ## Current releases
 
@@ -19,6 +19,13 @@
 - `claude plugin validate` passes for both Claude plugins
 - Lite plugin installs in a clean Claude profile
 - Open VSX serves extension 0.1.16
+
+## Update behavior
+
+There is no universal auto-update across plugin surfaces. The agent updates via
+npm; each plugin pins an agent version and updates when republished. The
+extension updates through VS Code Marketplace/Open VSX. See the current version
+table above.
 
 ## Current limitations
 
@@ -72,6 +79,6 @@
 
 - [ ] Claude Directory approval and publish for `shiplogue-lite`.
 - [ ] Antigravity partner marketplace submission.
-- [ ] XERJ Corpus Hub PR.
+- [x] XERJ Corpus Hub listing — [corpus PR #3834](https://github.com/xerj-org/xerj/pull/3834), [CLA PR #3835](https://github.com/xerj-org/xerj/pull/3835), live at [hub.xerj.org/corpus/shiplogue](https://hub.xerj.org/corpus/shiplogue).
 - [ ] Claim/update the claudemarketplaces.com listing.
 - [ ] Demo GIF, launch posts, and `good first issue` labels.

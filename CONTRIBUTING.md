@@ -14,11 +14,12 @@ quality feedback and editor compatibility reports.
 - **Test another editor** — VS Code-compatible forks are a target, but only some
   have been exercised in a real host.
 - **Improve docs, tests or the extension** — see the checklist below.
-- **Release work** — read [RELEASING.md](RELEASING.md).
 - **Suggest a model** for the planned bundled quantized backend (size, license,
   quality on stand-up prompts).
 
 ## Before you start
+
+- Do **not** bump package/plugin versions in a PR. Maintainers handle versioning and releases.
 
 - Read the [project README](README.md) and the
   [extension README](extension/README.md).
