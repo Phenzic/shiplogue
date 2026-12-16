@@ -57,6 +57,11 @@ shiplogue cloud post --date 2026-12-07  # post to Slack/Discord/Teams
 | `render_standup` | Renders a stored draft |
 | `revise_standup` | Applies revisions to a draft |
 | `get_agent_status` | Returns current capture state |
+| `list_drafts` | Lists drafts with stats and models |
+| `get_draft` | Returns one draft, metadata, stats, and Cloud status |
+| `sync_standup` | Syncs a draft to Shiplogue Cloud |
+| `get_cloud_status` | Reports Cloud connection and auto-sync state |
+| `set_auto_sync` | Enables/disables auto-sync after save |
 | `shiplogue-daily` | Prompt resource for daily stand-up generation |
 
 ## Privacy

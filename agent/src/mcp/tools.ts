@@ -24,10 +24,13 @@ import {
   finalizeDraft,
   latestDraftDate,
   loadDraft,
+  listDrafts,
   reviseSection,
   saveDraft,
 } from "../drafts/store";
 import { dayKey } from "../events/store";
+import { loadConfig, writeConfig } from "../config";
+import { projectKey, cloudStatus as fetchCloudStatus, syncStandup } from "../cloud";
 
 export interface GetActivityInput {
   lookbackHours?: number;
@@ -127,6 +130,26 @@ export async function saveStandup(input: SaveStandupInput) {
     plainText: final.plainText,
     stats: result.stats,
   });
+  const cloudAttempted = Boolean(loadConfig().autoSync && projectKey());
+  let cloudError: string | undefined;
+  if (cloudAttempted) {
+    try {
+      const synced = await syncStandup(date);
+      const draftResult = synced.draft as { skipped?: unknown } | null;
+      if (draftResult && typeof draftResult === "object" && "skipped" in draftResult) {
+        throw new Error(String(draftResult.skipped));
+      }
+    } catch (error) {
+      cloudError = (error as Error).message;
+    }
+  }
+  const cloudNote = cloudAttempted
+    ? cloudError
+      ? `Cloud auto-sync failed: ${cloudError}. The local draft is saved.`
+      : `Cloud auto-sync: synced ${date}.`
+    : projectKey()
+      ? "Cloud key configured; manual sync is available."
+      : "Cloud sync is optional; no project key is configured.";
   const text = [
     `Saved Shiplogue draft for ${date} (revision ${draft.revision}); ${final.quality.score}/100 editorial score.`,
     draft.markdown,
@@ -136,13 +159,18 @@ export async function saveStandup(input: SaveStandupInput) {
       ? ["", "Show these suggestions to the user. Do not rewrite and save again automatically."]
       : []),
     "",
-    "Cloud sync/posting is disabled until a Shiplogue project key is configured.",
+    cloudNote,
   ].join("\n");
   return {
     text,
     draft,
     final,
     stats: result.stats satisfies ActivityStats,
+    cloud: {
+      attempted: cloudAttempted,
+      synced: cloudAttempted && !cloudError,
+      ...(cloudError ? { error: cloudError } : {}),
+    },
   };
 }
 
@@ -183,6 +211,76 @@ export async function reviseStandup(input: ReviseStandupInput) {
     input.mode ?? "replace",
   );
   return saveStandup({ markdown: revised, date: input.date, source: "agent-revision" });
+}
+
+
+export function listDraftHistory(limit = 20) {
+  return listDrafts(limit).map((draft) => ({
+    date: draft.date,
+    revision: draft.revision,
+    updatedAt: draft.updatedAt,
+    source: draft.source,
+    backend: draft.backend,
+    quality: draft.quality,
+    stats: draft.stats
+      ? {
+          sessions: draft.stats.sessions,
+          prompts: draft.stats.prompts,
+          toolCalls: draft.stats.toolCalls,
+          commits: draft.stats.commits,
+          filesTouched: draft.stats.filesTouched,
+          tokens: draft.stats.tokens,
+          models: draft.stats.models,
+          sources: draft.stats.bySource,
+        }
+      : undefined,
+  }));
+}
+
+export function getDraft(date?: string) {
+  const draft = loadDraft(sanitizeDate(date));
+  if (!draft) throw new Error("No local draft found.");
+  return {
+    date: draft.date,
+    revision: draft.revision,
+    updatedAt: draft.updatedAt,
+    source: draft.source,
+    backend: draft.backend,
+    quality: draft.quality,
+    warnings: draft.warnings,
+    stats: draft.stats,
+    markdown: draft.markdown,
+    plainText: draft.plainText,
+    cloud: {
+      configured: Boolean(projectKey()),
+      autoSync: loadConfig().autoSync,
+    },
+  };
+}
+
+export async function getCloudStatus() {
+  const configured = Boolean(projectKey());
+  const autoSync = loadConfig().autoSync;
+  if (!configured) return { configured, autoSync, status: null };
+  try {
+    return { configured, autoSync, status: await fetchCloudStatus() };
+  } catch (error) {
+    return { configured, autoSync, status: null, error: (error as Error).message };
+  }
+}
+
+export async function syncStandupToCloud(date?: string) {
+  const result = await syncStandup(sanitizeDate(date));
+  const draft = result.draft as { skipped?: unknown } | null;
+  if (draft && typeof draft === "object" && "skipped" in draft) {
+    throw new Error(String(draft.skipped));
+  }
+  return { date: sanitizeDate(date) ?? dayKey(new Date()), ...result };
+}
+
+export function setAutoSync(enabled: boolean) {
+  const config = writeConfig({ autoSync: enabled });
+  return { autoSync: config.autoSync, configured: Boolean(projectKey()) };
 }
 
 export function getAgentStatus() {

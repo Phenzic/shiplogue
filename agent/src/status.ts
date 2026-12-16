@@ -50,7 +50,7 @@ export interface AgentStatus {
   eventsToday: number;
   latestDraft?: string;
   hooks: Record<string, boolean>;
-  cloud: { configured: boolean };
+  cloud: { configured: boolean; autoSync: boolean };
 }
 
 export function currentAgentStatus(workspace = process.cwd()): AgentStatus {
@@ -85,6 +85,7 @@ export function currentAgentStatus(workspace = process.cwd()): AgentStatus {
           process.env.SHIPLOGUE_CLOUD_TOKEN ||
           config.projectKey,
       ),
+      autoSync: config.autoSync,
     },
   };
 }

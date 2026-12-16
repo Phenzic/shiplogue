@@ -39,8 +39,12 @@ async function withHome(fn) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-mcp-home-"));
   const prev = process.env.SHIPLOGUE_HOME;
   const prevIde = process.env.SHIPLOGUE_IDE_PROMPTS;
+  const prevKey = process.env.SHIPLOGUE_PROJECT_KEY;
+  const prevAuto = process.env.SHIPLOGUE_AUTO_SYNC;
   process.env.SHIPLOGUE_HOME = home;
   process.env.SHIPLOGUE_IDE_PROMPTS = "0";
+  delete process.env.SHIPLOGUE_PROJECT_KEY;
+  delete process.env.SHIPLOGUE_AUTO_SYNC;
   try {
     return await fn(home);
   } finally {
@@ -48,6 +52,10 @@ async function withHome(fn) {
     else process.env.SHIPLOGUE_HOME = prev;
     if (prevIde === undefined) delete process.env.SHIPLOGUE_IDE_PROMPTS;
     else process.env.SHIPLOGUE_IDE_PROMPTS = prevIde;
+    if (prevKey === undefined) delete process.env.SHIPLOGUE_PROJECT_KEY;
+    else process.env.SHIPLOGUE_PROJECT_KEY = prevKey;
+    if (prevAuto === undefined) delete process.env.SHIPLOGUE_AUTO_SYNC;
+    else process.env.SHIPLOGUE_AUTO_SYNC = prevAuto;
   }
 }
 
@@ -110,9 +118,14 @@ test("MCP server lists the agent-native tool set and saves a draft", async () =>
       [
         "get_activity",
         "get_agent_status",
+        "get_cloud_status",
+        "get_draft",
+        "list_drafts",
         "render_standup",
         "revise_standup",
         "save_standup",
+        "set_auto_sync",
+        "sync_standup",
       ],
     );
 
@@ -135,6 +148,23 @@ test("MCP server lists the agent-native tool set and saves a draft", async () =>
       arguments: {},
     });
     assert.match(rendered.content[0].text, /MCP coverage/);
+
+    const history = JSON.parse((await client.callTool({ name: "list_drafts", arguments: {} })).content[0].text);
+    assert.equal(history.length, 1);
+    assert.equal(history[0].revision, 1);
+    assert.ok(history[0].stats);
+
+    const detail = JSON.parse((await client.callTool({ name: "get_draft", arguments: {} })).content[0].text);
+    assert.match(detail.markdown, /MCP coverage/);
+    assert.ok(detail.stats);
+    assert.equal(detail.cloud.configured, false);
+
+    const cloud = JSON.parse((await client.callTool({ name: "get_cloud_status", arguments: {} })).content[0].text);
+    assert.equal(cloud.configured, false);
+    assert.equal(cloud.autoSync, false);
+
+    const toggled = JSON.parse((await client.callTool({ name: "set_auto_sync", arguments: { enabled: true } })).content[0].text);
+    assert.equal(toggled.autoSync, true);
 
     const status = await client.callTool({
       name: "get_agent_status",
