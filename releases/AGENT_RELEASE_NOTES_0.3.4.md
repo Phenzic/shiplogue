@@ -20,4 +20,4 @@
 - Cloud sync failures keep the local draft and report the failure.
 - Agent status includes auto-sync state.
 - Cursor and Antigravity plugin pins moved to `0.3.4`.
-- Claude full/lite pins stay on their current versions while the directory appeal is pending.
+- Claude full moved to `0.3.4`; Claude lite stays on `0.3.3` until the directory appeal is resolved.
