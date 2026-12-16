@@ -1,8 +1,6 @@
 // Recursive, dependency-free test discovery for the agent package.
 // Node's built-in runner accepts explicit files; this keeps nested suites
 // (events/, hooks/, mcp/) running without a glob dependency.
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
 import { readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -33,4 +31,4 @@ const result = spawnSync(
   ["--test", "--test-concurrency=1", ...files],
   { stdio: "inherit" },
 );
-process.exit(result.status ?? 1);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+process.exit(result.status ?? 1);
