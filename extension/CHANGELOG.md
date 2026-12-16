@@ -18,6 +18,10 @@ All notable changes to this project will be documented here. Format follows
   slash or a pasted `/chat/completions` still match).
 - Switching from an OpenAI-compatible endpoint to Anthropic, OpenAI or Google no
   longer keeps the old base URL as that provider's endpoint.
+- `shiplogue.provider.baseUrl` is now machine-scoped, so a workspace's
+  `.vscode/settings.json` can no longer redirect provider requests (and the API
+  key sent with them) to another host. Set it in user settings; a value in
+  workspace settings is ignored.
 - Stopping **Set API Key** at the model step after changing provider or endpoint
   no longer leaves the previous model id active against the new endpoint.
 
