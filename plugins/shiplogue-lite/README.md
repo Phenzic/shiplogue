@@ -6,14 +6,14 @@ This edition has **no command hooks and no local MCP server**. It uses the
 `shiplogue` CLI through Claude Code's Bash tool:
 
 ```bash
-npx -y @phenzic/shiplogue-agent@0.3.4 activity --json --repo .
-npx -y @phenzic/shiplogue-agent@0.3.4 save --file /tmp/shiplogue-standup.md
+npx -y @phenzic/shiplogue-agent@0.3.3 activity --json --repo .
+npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md
 ```
 
 Cloud sync is handled by the CLI when the user has already configured it:
 
 ```bash
-npx -y @phenzic/shiplogue-agent@0.3.4 cloud sync --date YYYY-MM-DD
+npx -y @phenzic/shiplogue-agent@0.3.3 cloud sync --date YYYY-MM-DD
 ```
 
 The CLI owns its own configuration; this plugin does not read it.
