@@ -283,6 +283,13 @@ export function setAutoSync(enabled: boolean) {
   return { autoSync: config.autoSync, configured: Boolean(projectKey()) };
 }
 
+export function setCloudKey(key: string) {
+  const trimmed = key.trim();
+  if (!trimmed) throw new Error("Cloud project key is empty.");
+  writeConfig({ projectKey: trimmed });
+  return { connected: true };
+}
+
 export function getAgentStatus() {
   return currentAgentStatus();
 }

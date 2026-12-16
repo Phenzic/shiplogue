@@ -79,7 +79,7 @@ mkdir -p ~/.cursor/plugins/local
 cp -R plugins/shiplogue-cursor ~/.cursor/plugins/local/shiplogue
 ```
 
-Then open the slash menu and run `/shiplogue-daily`.
+Then open the slash menu and run `/shiplogue-daily`. Use `/cloud-connect` to set the Cloud key and sync.
 
 ### VS Code / Cursor extension
 

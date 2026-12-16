@@ -62,6 +62,8 @@ shiplogue cloud post --date 2026-12-07  # post to Slack/Discord/Teams
 | `sync_standup` | Syncs a draft to Shiplogue Cloud |
 | `get_cloud_status` | Reports Cloud connection and auto-sync state |
 | `set_auto_sync` | Enables/disables auto-sync after save |
+| `open_shiplogue_panel` | Opens the MCP App draft/history/Cloud panel |
+| `set_cloud_key` | UI-only: stores the Cloud key locally |
 | `shiplogue-daily` | Prompt resource for daily stand-up generation |
 
 ## Privacy

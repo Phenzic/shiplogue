@@ -36,7 +36,7 @@
   },
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "npm run clean && tsc -p ./",
+    "build": "npm run clean && tsc -p ./ && node scripts/build-ui.mjs",
     "test": "npm run build && node scripts/run-tests.mjs",
     "status": "node dist/agent/src/cli.js status",
     "mcp": "node dist/agent/src/mcp/run.js",
@@ -46,7 +46,9 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@types/node": "^20.0.0",
+    "esbuild": "^0.25.12",
     "typescript": "^5.4.0"
   },
   "dependencies": {

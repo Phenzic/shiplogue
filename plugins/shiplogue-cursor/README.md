@@ -21,7 +21,7 @@ Bash commands.
 ## Use
 
 ```text
-/daily
+/shiplogue-daily
 ```
 
 The flow:
@@ -29,7 +29,10 @@ The flow:
 1. `get_activity` reads local activity.
 2. Cursor's model writes the stand-up.
 3. `save_standup` saves a local draft.
-4. Optional Cloud sync/posting uses a Shiplogue project key, not a model key.
+4. `open_shiplogue_panel` shows the draft, history, Cloud controls, and stats.
+
+Use `/cloud-connect` to open the panel and set the Cloud key. Sync and
+auto-sync use a Shiplogue project key, never a model key.
 
 ## What is captured
 

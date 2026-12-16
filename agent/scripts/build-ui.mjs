@@ -1,0 +1,11 @@
+import { build } from "esbuild";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+const root = path.resolve(import.meta.dirname, "..");
+const bundle = await build({ entryPoints: [path.join(root, "ui/app.ts")], bundle: true, format: "iife", platform: "browser", minify: true, write: false });
+const html = await readFile(path.join(root, "ui/panel.html"), "utf8");
+const out = html.replace("<!--APP_SCRIPT-->", `<script>${bundle.outputFiles[0].text}</script>`);
+const target = path.join(root, "dist/agent/src/mcp/panel.html");
+await mkdir(path.dirname(target), { recursive: true });
+await writeFile(target, out);
+console.log("Built MCP App UI:", path.relative(root, target));
