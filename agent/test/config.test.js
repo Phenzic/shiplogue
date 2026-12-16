@@ -22,6 +22,8 @@ function withHome(fn) {
     "SHIPLOGUE_CAPTURE_READS",
     "SHIPLOGUE_RETENTION_DAYS",
     "SHIPLOGUE_LOOKBACK_HOURS",
+    "SHIPLOGUE_AUTO_SYNC",
+    "SHIPLOGUE_PROJECT_KEY",
   ]) {
     delete process.env[key];
   }
@@ -63,6 +65,28 @@ test("environment wins over file config, file wins over defaults", () => {
     assert.equal(out.capturePrompts, true);
     assert.equal(out.retentionDays, 7);
     assert.equal(out.lookbackHours, DEFAULTS.lookbackHours);
+  });
+});
+
+test("projectKey and autoSync come from env or local config", () => {
+  withHome((home) => {
+    fs.writeFileSync(path.join(home, "config.json"), JSON.stringify({ projectKey: "file_key", autoSync: true }));
+    assert.equal(loadConfig().projectKey, "file_key");
+    assert.equal(loadConfig().autoSync, true);
+    const env = loadConfig({ SHIPLOGUE_PROJECT_KEY: "env_key", SHIPLOGUE_AUTO_SYNC: "0" });
+    assert.equal(env.projectKey, "env_key");
+    assert.equal(env.autoSync, false);
+  });
+});
+
+test("writeConfig can persist and clear the project key", () => {
+  withHome((home) => {
+    writeConfig({ projectKey: "file_key", autoSync: true });
+    assert.equal(loadConfig().projectKey, "file_key");
+    assert.equal(loadConfig().autoSync, true);
+    writeConfig({ projectKey: undefined, autoSync: false });
+    assert.equal(loadConfig().projectKey, undefined);
+    assert.equal(loadConfig().autoSync, false);
   });
 });
 

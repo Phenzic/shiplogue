@@ -60,7 +60,7 @@ test("gatherActivity merges agent events with git activity and stats", async () 
       kind: "prompt",
       actor: "user",
       text: "Add a health endpoint",
-      meta: { input_tokens: 10, output_tokens: 5 },
+      meta: { model: "claude-sonnet", input_tokens: 10, output_tokens: 5 },
     });
     store.append({
       ts: new Date().toISOString(),
@@ -85,6 +85,9 @@ test("gatherActivity merges agent events with git activity and stats", async () 
     assert.equal(result.stats.commits, 1);
     assert.equal(result.stats.tokens.input, 10);
     assert.equal(result.stats.tokens.output, 5);
+    assert.equal(result.stats.models[0].model, "claude-sonnet");
+    assert.equal(result.stats.models[0].sessions, 1);
+    assert.equal(result.stats.models[0].input, 10);
     assert.equal(result.context.cursorPrompts[0].text, "Add a health endpoint");
     assert.equal(result.context.commits[0].subject, "feat: add activity source");
     assert.equal(result.context.agentSessions[0].source, "claude-code");

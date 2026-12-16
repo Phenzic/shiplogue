@@ -30,6 +30,19 @@ export interface ActivityOptions {
   signal?: AbortSignal;
 }
 
+export interface ModelUsage {
+  model: string;
+  events: number;
+  sessions: number;
+  prompts: number;
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+  total: number;
+  costUsd: number;
+}
+
 export interface ActivityStats {
   workspaceRoot: string;
   since: string;
@@ -57,6 +70,7 @@ export interface ActivityStats {
     costUsd: number;
   };
   bySource: Record<string, number>;
+  models: ModelUsage[];
 }
 
 export interface ActivityResult {
@@ -107,6 +121,50 @@ function tokenStats(events: AgentEvent[]): ActivityStats["tokens"] {
   }
   if (out.total === 0) out.total = out.input + out.output;
   return out;
+}
+
+
+function modelStats(events: AgentEvent[]): ModelUsage[] {
+  const byModel = new Map<string, ModelUsage & { sessionIds: Set<string> }>();
+  for (const event of events) {
+    const meta = event.meta ?? {};
+    const raw = meta.model ?? meta.model_id ?? meta.modelId;
+    const model = typeof raw === "string" ? raw.trim() : "";
+    if (!model) continue;
+    let usage = byModel.get(model);
+    if (!usage) {
+      usage = {
+        model,
+        events: 0,
+        sessions: 0,
+        prompts: 0,
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        total: 0,
+        costUsd: 0,
+        sessionIds: new Set<string>(),
+      };
+      byModel.set(model, usage);
+    }
+    usage.events += 1;
+    if (event.kind === "prompt") usage.prompts += 1;
+    if (event.sessionId) usage.sessionIds.add(event.sessionId);
+    usage.input += Number(meta.input_tokens ?? 0) || 0;
+    usage.output += Number(meta.output_tokens ?? 0) || 0;
+    usage.cacheRead += Number(meta.cache_read_tokens ?? 0) || 0;
+    usage.cacheWrite += Number(meta.cache_write_tokens ?? 0) || 0;
+    usage.total += Number(meta.total_tokens ?? 0) || 0;
+    usage.costUsd += Number(meta.cost_usd ?? 0) || 0;
+  }
+  return [...byModel.values()]
+    .map(({ sessionIds, ...usage }) => ({
+      ...usage,
+      sessions: sessionIds.size,
+      total: usage.total || usage.input + usage.output,
+    }))
+    .sort((a, b) => b.events - a.events || a.model.localeCompare(b.model));
 }
 
 function mergePrompts(
@@ -226,6 +284,7 @@ export async function gatherActivity(
     },
     tokens: tokenStats(events),
     bySource,
+    models: modelStats(events),
   };
 
   store.pruneOld(config.retentionDays);

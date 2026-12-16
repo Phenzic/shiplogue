@@ -78,6 +78,9 @@ function statsText(stats: ActivityStats): string {
         .map(([source, count]) => `${source}=${count}`)
         .join(", ") || "none"
     }`,
+    ...(stats.models.length
+      ? [`models: ${stats.models.map((model) => `${model.model} (${model.sessions} sessions, ${model.total} tokens, $${model.costUsd.toFixed(4)})`).join(", ")}`]
+      : []),
   ].join("\n");
 }
 
@@ -122,6 +125,7 @@ export async function saveStandup(input: SaveStandupInput) {
     warnings: final.warnings,
     quality: final.quality,
     plainText: final.plainText,
+    stats: result.stats,
   });
   const text = [
     `Saved Shiplogue draft for ${date} (revision ${draft.revision}); ${final.quality.score}/100 editorial score.`,

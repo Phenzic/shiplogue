@@ -11,6 +11,7 @@ export const DEFAULTS: AgentConfig = {
   captureFileReads: false,
   retentionDays: 14,
   lookbackHours: 24,
+  autoSync: false,
 };
 
 /**
@@ -89,6 +90,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AgentConfig {
       num(env.SHIPLOGUE_LOOKBACK_HOURS) ??
       file.lookbackHours ??
       DEFAULTS.lookbackHours,
+    autoSync:
+      bool(env.SHIPLOGUE_AUTO_SYNC) ??
+      file.autoSync ??
+      DEFAULTS.autoSync,
+    ...((env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey)?.trim()
+      ? { projectKey: (env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey)!.trim() }
+      : {}),
   };
 }
 

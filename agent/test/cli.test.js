@@ -84,6 +84,19 @@ test("save --file writes a draft without MCP", () => {
   assert.ok(fs.existsSync(path.join(home, "agent", "drafts", "2026-12-03.md")));
 });
 
+test("cloud connect stores the key and disconnect removes it", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-cli-"));
+  let res = run(["cloud", "connect", "--key", "test_key"], { SHIPLOGUE_HOME: home });
+  assert.equal(res.status, 0, res.stderr);
+  assert.doesNotMatch(res.stdout, /test_key/);
+  res = run(["status", "--json", "--workspace", home], { SHIPLOGUE_HOME: home });
+  assert.equal(JSON.parse(res.stdout).cloud.configured, true);
+  res = run(["cloud", "disconnect"], { SHIPLOGUE_HOME: home });
+  assert.equal(res.status, 0, res.stderr);
+  res = run(["status", "--json", "--workspace", home], { SHIPLOGUE_HOME: home });
+  assert.equal(JSON.parse(res.stdout).cloud.configured, false);
+});
+
 test("unknown commands exit non-zero with the available command list", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-cli-"));
   const res = run(["nope"], { SHIPLOGUE_HOME: home });

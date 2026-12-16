@@ -73,6 +73,8 @@ export interface AgentConfig {
   captureFileReads: boolean;
   retentionDays: number;
   lookbackHours: number;
+  autoSync: boolean;
+  projectKey?: string;
 }
 
 export interface AgentState {

@@ -87,6 +87,28 @@ test("finalizeDraft removes an invented file path", () => {
   assert.ok(result.warnings.some((warning) => warning.includes("Removed")));
 });
 
+test("saveDraft persists the activity stats snapshot", () => {
+  withHome(() => {
+    const stats = {
+      workspaceRoot: "/tmp/repo",
+      since: "2026-11-07T00:00:00.000Z",
+      until: "2026-11-07T23:59:59.000Z",
+      events: 2, sessions: 1, prompts: 1, responses: 0,
+      toolCalls: 0, shells: 0, fileEdits: 1, fileReads: 0,
+      filesTouched: 1, commits: 1, commitFiles: 1, uncommittedFiles: 0,
+      diff: { additions: 1, deletions: 0 },
+      github: { prs: 0, issues: 0 },
+      tokens: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, total: 15, costUsd: 0.01 },
+      bySource: { "claude-code": 2 },
+      models: [{ model: "claude-sonnet", events: 2, sessions: 1, prompts: 1, input: 10, output: 5, cacheRead: 0, cacheWrite: 0, total: 15, costUsd: 0.01 }],
+    };
+    saveDraft(MARKDOWN, { date: "2026-11-07", source: "claude-code", stats });
+    const loaded = loadDraft("2026-11-07");
+    assert.equal(loaded.stats.tokens.total, 15);
+    assert.equal(loaded.stats.models[0].model, "claude-sonnet");
+  });
+});
+
 test("saveDraft increments revisions and loads the latest draft", () => {
   withHome(() => {
     const first = saveDraft(MARKDOWN, { date: "2026-11-07", source: "claude-code" });

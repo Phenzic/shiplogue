@@ -81,7 +81,9 @@ export function currentAgentStatus(workspace = process.cwd()): AgentStatus {
     hooks: hooksFor(),
     cloud: {
       configured: Boolean(
-        process.env.SHIPLOGUE_PROJECT_KEY || process.env.SHIPLOGUE_CLOUD_TOKEN,
+        process.env.SHIPLOGUE_PROJECT_KEY ||
+          process.env.SHIPLOGUE_CLOUD_TOKEN ||
+          config.projectKey,
       ),
     },
   };

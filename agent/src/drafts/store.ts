@@ -18,6 +18,7 @@ import {
   type StandupQuality,
   type Verification,
 } from "../core";
+import type { ActivityStats } from "../activity";
 import { draftsDir } from "../config";
 import { dayKey } from "../events/store";
 
@@ -29,6 +30,7 @@ export interface DraftMetadata {
   backend?: string;
   warnings?: string[];
   quality?: StandupQuality;
+  stats?: ActivityStats;
 }
 
 export interface DraftRecord extends DraftMetadata {
@@ -130,6 +132,7 @@ export function saveDraft(
     warnings?: string[];
     quality?: StandupQuality;
     plainText?: string;
+    stats?: ActivityStats;
   } = {},
 ): DraftRecord {
   const date = options.date ?? dayKey(new Date());
@@ -146,6 +149,7 @@ export function saveDraft(
     ...(options.backend ? { backend: options.backend } : {}),
     ...(options.warnings?.length ? { warnings: options.warnings } : {}),
     ...(options.quality ? { quality: options.quality } : {}),
+    ...(options.stats ? { stats: options.stats } : {}),
   };
   writeAtomic(metadataPath(date), `${JSON.stringify(metadata, null, 2)}\n`);
   return { ...metadata, markdown, plainText };

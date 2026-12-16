@@ -41,6 +41,8 @@ shiplogue hooks install --agent cursor  # install Cursor Agent hooks
 shiplogue hooks install --agent codex   # install Codex hooks
 shiplogue render --date 2026-12-07      # render a stored draft
 shiplogue drafts                        # list saved drafts
+shiplogue cloud connect                 # local project-key setup
+shiplogue cloud disconnect              # remove the local key
 shiplogue cloud status                  # check Cloud connection
 shiplogue cloud sync --date 2026-12-07  # sync a draft
 shiplogue cloud post --date 2026-12-07  # post to Slack/Discord/Teams

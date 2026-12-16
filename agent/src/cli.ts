@@ -19,6 +19,7 @@ import { hookResponse, runHook } from "./hooks/command";
 import { HookAgent } from "./hooks/normalize";
 import { eventsFor, installHooks } from "./hooks/install";
 import { agentVersion } from "./version";
+import * as readline from "node:readline/promises";
 import { currentAgentStatus } from "./status";
 import { getActivity, renderStandup, saveStandup } from "./mcp/tools";
 import { latestDraftDate, listDrafts } from "./drafts/store";
@@ -273,7 +274,25 @@ function drafts(args: string[], json: boolean): void {
 }
 
 async function cloud(args: string[], json: boolean): Promise<void> {
-  const sub = args.find((a) => a === "status" || a === "sync" || a === "post");
+  const sub = args.find((a) => a === "status" || a === "sync" || a === "post" || a === "connect" || a === "disconnect");
+  if (sub === "connect") {
+    let key = flag(args, "--key") ?? flag(args, "--project-key");
+    if (!key && !process.stdin.isTTY) key = (await readStdin()).trim();
+    if (!key && process.stdin.isTTY) {
+      const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+      key = (await rl.question("Shiplogue project key: ")).trim();
+      rl.close();
+    }
+    if (!key) throw new Error("No project key provided.");
+    writeConfig({ projectKey: key });
+    process.stdout.write(json ? `${JSON.stringify({ connected: true }, null, 2)}\n` : "Cloud project key saved locally.\n");
+    return;
+  }
+  if (sub === "disconnect") {
+    writeConfig({ projectKey: undefined });
+    process.stdout.write(json ? `${JSON.stringify({ connected: false }, null, 2)}\n` : "Cloud project key removed.\n");
+    return;
+  }
   if (sub === "sync") {
     const date = flag(args, "--date") ?? undefined;
     const activity = await syncAgentActivity(date)

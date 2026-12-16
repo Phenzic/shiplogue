@@ -12,7 +12,8 @@ import type { AgentEvent } from "./types";
 const DEFAULT_URL = "https://shiplogue.dev";
 
 export function projectKey(): string | undefined {
-  const key = process.env.SHIPLOGUE_PROJECT_KEY || process.env.SHIPLOGUE_CLOUD_TOKEN;
+  const envKey = process.env.SHIPLOGUE_PROJECT_KEY || process.env.SHIPLOGUE_CLOUD_TOKEN;
+  const key = envKey || loadConfig().projectKey;
   return key?.trim() || undefined;
 }
 
