@@ -24,7 +24,7 @@ import { currentAgentStatus } from "./status";
 import { getActivity, renderStandup, saveStandup } from "./mcp/tools";
 import { latestDraftDate, listDrafts } from "./drafts/store";
 import { runMcp } from "./mcp/run";
-import { cloudStatus, postAgentDraft, syncAgentActivity, syncAgentDraft } from "./cloud";
+import { cloudStatus, postAgentDraft, syncStandup } from "./cloud";
 
 const VERSION = agentVersion();
 const HOOK_AGENTS: HookAgent[] = ["claude", "cursor", "codex"];
@@ -43,7 +43,7 @@ interface StatusInfo {
   };
   sources: { gitCommits24h: number; eventsToday: number };
   hooks: Record<string, boolean>;
-  cloud: { configured: boolean };
+  cloud: { configured: boolean; autoSync: boolean };
   latestDraft?: string;
 }
 
@@ -102,7 +102,7 @@ async function status(args: string[], json: boolean): Promise<void> {
       `Hooks: ${Object.entries(info.hooks)
         .map(([agent, installed]) => `${agent}=${installed ? "on" : "off"}`)
         .join(", ")}`,
-      `Cloud project key: ${info.cloud.configured ? "configured" : "not configured"}`,
+      `Cloud project key: ${info.cloud.configured ? "configured" : "not configured"} · auto-sync: ${info.cloud.autoSync ? "on" : "off"}`,
       ...(info.latestDraft ? [`Latest draft: ${info.latestDraft}`] : []),
       `Store: ${info.paths.events}`,
       `Agent home: ${agentDir()}`,
@@ -295,11 +295,8 @@ async function cloud(args: string[], json: boolean): Promise<void> {
   }
   if (sub === "sync") {
     const date = flag(args, "--date") ?? undefined;
-    const activity = await syncAgentActivity(date)
-    let draft: unknown = null
-    try { draft = await syncAgentDraft(date) } catch (error) { draft = { skipped: (error as Error).message } }
-    const result = { activity, draft }
-    process.stdout.write(json ? `${JSON.stringify(result, null, 2)}\n` : `Synced activity: ${activity.accepted} accepted, ${activity.duplicates} duplicates.\nDraft: ${draft && typeof draft === "object" && "revision" in draft ? `revision ${(draft as { revision: number }).revision}` : "not synced"}.\n`)
+    const result = await syncStandup(date);
+    process.stdout.write(json ? `${JSON.stringify(result, null, 2)}\n` : `Synced activity: ${result.activity.accepted} accepted, ${result.activity.duplicates} duplicates.\nDraft: ${result.draft && typeof result.draft === "object" && "revision" in result.draft ? `revision ${(result.draft as { revision: number }).revision}` : "not synced"}.\n`)
     return
   }
   if (sub === "post") {

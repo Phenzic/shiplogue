@@ -10,6 +10,11 @@ import {
   reviseStandup,
   saveStandup,
   dailyPromptInstructions,
+  listDraftHistory,
+  getDraft,
+  getCloudStatus,
+  syncStandupToCloud,
+  setAutoSync,
 } from "./tools";
 import { agentVersion } from "../version";
 
@@ -70,6 +75,7 @@ export function createServer(version = agentVersion()): McpServer {
           revision: result.draft.revision,
           quality: result.final.quality,
           warnings: result.final.warnings,
+          cloud: result.cloud,
         },
       };
     },
@@ -131,6 +137,74 @@ export function createServer(version = agentVersion()): McpServer {
       annotations: { readOnlyHint: true },
     },
     async () => text(JSON.stringify(getAgentStatus(), null, 2)),
+  );
+
+
+  server.registerTool(
+    "list_drafts",
+    {
+      title: "List saved stand-up drafts",
+      description:
+        "List local drafts with dates, revisions, models, token usage, estimated cost, and sources. Read-only.",
+      inputSchema: z.object({ limit: z.number().int().min(1).max(100).optional() }),
+      annotations: { readOnlyHint: true },
+    },
+    async (args) => text(JSON.stringify(listDraftHistory(args.limit), null, 2)),
+  );
+
+  server.registerTool(
+    "get_draft",
+    {
+      title: "Get a saved stand-up draft",
+      description:
+        "Return a saved draft, its metadata, activity stats, and Cloud connection state. Read-only.",
+      inputSchema: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
+      annotations: { readOnlyHint: true },
+    },
+    async (args) => text(JSON.stringify(getDraft(args.date), null, 2)),
+  );
+
+  server.registerTool(
+    "sync_standup",
+    {
+      title: "Sync a stand-up draft to Shiplogue Cloud",
+      description:
+        "Sync the selected local draft and activity with Shiplogue Cloud using the configured project key. Does not post.",
+      inputSchema: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
+    },
+    async (args) => {
+      const result = await syncStandupToCloud(args.date);
+      return {
+        content: [{ type: "text" as const, text: `Synced ${result.date} to Shiplogue Cloud.` }],
+        structuredContent: result as unknown as Record<string, unknown>,
+      };
+    },
+  );
+
+  server.registerTool(
+    "get_cloud_status",
+    {
+      title: "Get Shiplogue Cloud status",
+      description:
+        "Return whether a project key is configured, whether auto-sync is on, and the Cloud project status. Never returns the key. Read-only.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    async () => text(JSON.stringify(await getCloudStatus(), null, 2)),
+  );
+
+  server.registerTool(
+    "set_auto_sync",
+    {
+      title: "Set Cloud auto-sync",
+      description:
+        "Turn automatic Cloud sync after save_standup on or off. Auto-sync still requires a configured project key.",
+      inputSchema: z.object({ enabled: z.boolean() }),
+    },
+    async (args) => {
+      const result = setAutoSync(args.enabled);
+      return text(JSON.stringify(result, null, 2));
+    },
   );
 
   server.registerResource(

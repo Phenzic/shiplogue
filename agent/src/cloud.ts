@@ -114,6 +114,17 @@ export async function syncAgentDraft(date?: string) {
   return result.report
 }
 
+export async function syncStandup(date?: string) {
+  const activity = await syncAgentActivity(date);
+  let draft: unknown = null;
+  try {
+    draft = await syncAgentDraft(date);
+  } catch (error) {
+    draft = { skipped: (error as Error).message };
+  }
+  return { activity, draft };
+}
+
 export async function compileAgentDraft(date: string) {
   return request<{ report: { id: string; bodyMarkdown: string } }>(`/agent/reports/${encodeURIComponent(date)}/compile`, {
     method: "POST",
