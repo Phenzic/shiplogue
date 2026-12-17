@@ -6,6 +6,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/phenzic/shiplogue?style=social)](https://github.com/phenzic/shiplogue)
 [![Website](https://img.shields.io/badge/website-shiplogue.dev-black)](https://shiplogue.dev)
 [![Version](https://img.shields.io/github/v/release/phenzic/shiplogue)](https://github.com/phenzic/shiplogue/releases)
+[![Discord](https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/Gpx8mGdUX)
 
 **Most stand-up tools ask what you did. Shiplogue already knows.**
 
@@ -18,6 +19,8 @@ No typing. No remembering. Specific claims are checked against captured activity
 
 > Local-first · MIT open-source core · Works with VS Code, Cursor, Claude Code,
 > Codex, Windsurf, and other Open VSX editors
+
+Questions or feedback? Join the [Shiplogue Discord community](https://discord.gg/Gpx8mGdUX).
 
 ![Shiplogue demo](https://raw.githubusercontent.com/Phenzic/shiplogue/media/demo.gif)
 
