@@ -163,9 +163,38 @@ export function verifyGrounding(
   const cleanLines: string[] = [];
 
   for (const line of draft.split("\n")) {
-    // Only bullets make claims; headers/prose pass through untouched.
     if (!/^\s*- /.test(line)) {
-      cleanLines.push(line);
+      // Headers/prose are not path claims, but an unsupported #number is an
+      // invented reference wherever it appears, so check those on all lines.
+      const stripped = line.replace(/https?:\/\/\S+/g, "").replace(/\[[^\]]*\]\([^)]*\)/g, "");
+      const bad: string[] = [];
+      for (const m of stripped.matchAll(/#(\d+)/g)) {
+        const n = Number(m[1]);
+        if (!allowedNums.has(n) && !activityText.includes(`#${n}`)) {
+          bad.push(`#${n}`);
+        }
+      }
+      if (bad.length === 0) {
+        cleanLines.push(line);
+        continue;
+      }
+      removed.push(...bad);
+      let rewritten = line;
+      for (const b of bad) {
+        rewritten = rewritten.split(b).join("");
+      }
+      rewritten = rewritten
+        .replace(/\(\s*,/g, "(")
+        .replace(/,\s*\)/g, ")")
+        .replace(/\(\s*\)/g, "")
+        .replace(/\s{2,}/g, " ")
+        .replace(/\s+([.,:)])/g, "$1")
+        .replace(/\s+(in|to|from|with|and|the|a|an|of|for|about|on|at|into|via)\s*$/i, "")
+        .replace(/[ ,;(]$/, "")
+        .trimEnd();
+      if (rewritten.trim()) {
+        cleanLines.push(rewritten);
+      }
       continue;
     }
     const stripped = line.replace(/https?:\/\/\S+/g, "").replace(/\[[^\]]*\]\([^)]*\)/g, "");
