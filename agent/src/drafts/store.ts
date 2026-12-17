@@ -31,6 +31,8 @@ export interface DraftMetadata {
   warnings?: string[];
   quality?: StandupQuality;
   stats?: ActivityStats;
+  /** Workspace the draft was grounded against, kept even without stats. */
+  workspaceRoot?: string;
 }
 
 export interface DraftRecord extends DraftMetadata {
@@ -133,6 +135,7 @@ export function saveDraft(
     quality?: StandupQuality;
     plainText?: string;
     stats?: ActivityStats;
+    workspaceRoot?: string;
   } = {},
 ): DraftRecord {
   const date = options.date ?? dayKey(new Date());
@@ -150,6 +153,12 @@ export function saveDraft(
     ...(options.warnings?.length ? { warnings: options.warnings } : {}),
     ...(options.quality ? { quality: options.quality } : {}),
     ...(options.stats ? { stats: options.stats } : {}),
+    ...((options.workspaceRoot ?? options.stats?.workspaceRoot ?? previous?.workspaceRoot)
+      ? {
+          workspaceRoot:
+            options.workspaceRoot ?? options.stats?.workspaceRoot ?? previous?.workspaceRoot,
+        }
+      : {}),
   };
   writeAtomic(metadataPath(date), `${JSON.stringify(metadata, null, 2)}\n`);
   return { ...metadata, markdown, plainText };

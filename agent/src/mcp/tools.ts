@@ -46,6 +46,8 @@ export interface SaveStandupInput {
   source?: string;
   lookbackHours?: number;
   repoPath?: string;
+  /** Preserve an existing draft's stats instead of the re-gathered ones. */
+  stats?: ActivityStats;
 }
 
 export interface RenderStandupInput {
@@ -59,6 +61,7 @@ export interface ReviseStandupInput {
   text: string;
   mode?: "replace" | "append";
   date?: string;
+  repoPath?: string;
 }
 
 function sanitizeDate(value: string | undefined): string | undefined {
@@ -122,13 +125,15 @@ export async function saveStandup(input: SaveStandupInput) {
   });
   const final = finalizeDraft(input.markdown, result.context);
   const date = sanitizeDate(input.date) ?? dayKey(new Date());
+  const stats = input.stats ?? result.stats;
   const draft = saveDraft(final.markdown, {
     date,
     source: input.source ?? "agent",
     warnings: final.warnings,
     quality: final.quality,
     plainText: final.plainText,
-    stats: result.stats,
+    stats,
+    workspaceRoot: stats.workspaceRoot,
   });
   const cloudAttempted = Boolean(loadConfig().autoSync && projectKey());
   let cloudError: string | undefined;
@@ -165,7 +170,7 @@ export async function saveStandup(input: SaveStandupInput) {
     text,
     draft,
     final,
-    stats: result.stats satisfies ActivityStats,
+    stats: stats satisfies ActivityStats,
     cloud: {
       attempted: cloudAttempted,
       synced: cloudAttempted && !cloudError,
@@ -200,7 +205,8 @@ export function renderStandup(input: RenderStandupInput = {}) {
 }
 
 export async function reviseStandup(input: ReviseStandupInput) {
-  const base = input.markdown ?? loadDraft(sanitizeDate(input.date))?.markdown;
+  const existing = loadDraft(sanitizeDate(input.date));
+  const base = input.markdown ?? existing?.markdown;
   if (!base) {
     throw new Error("revise_standup requires markdown or an existing draft");
   }
@@ -210,7 +216,37 @@ export async function reviseStandup(input: ReviseStandupInput) {
     input.text,
     input.mode ?? "replace",
   );
-  return saveStandup({ markdown: revised, date: input.date, source: "agent-revision" });
+  if (input.markdown) {
+    // Caller supplied the text explicitly: do not reuse another draft's
+    // workspace or stats for it. Ground where the caller says (repoPath),
+    // or in the current workspace as save_standup normally does.
+    return saveStandup({
+      markdown: revised,
+      date: input.date,
+      source: "agent-revision",
+      repoPath: input.repoPath,
+    });
+  }
+  // Ground against the draft's original workspace, not wherever the
+  // revision happens to run from, and keep the draft's stats. A legacy
+  // draft with no recorded workspace must not silently fall back to cwd:
+  // that would re-ground valid claims against the wrong repo.
+  const workspaceRoot =
+    input.repoPath ?? existing?.workspaceRoot ?? existing?.stats?.workspaceRoot;
+  if (!workspaceRoot) {
+    throw new Error(
+      "revise_standup: this draft has no recorded workspace, so revising " +
+        "would ground it against the current directory. Pass repoPath with " +
+        "the draft's original workspace.",
+    );
+  }
+  return saveStandup({
+    markdown: revised,
+    date: input.date,
+    source: "agent-revision",
+    repoPath: workspaceRoot,
+    stats: existing?.stats,
+  });
 }
 
 
