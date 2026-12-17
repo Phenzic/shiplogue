@@ -286,8 +286,8 @@ test("revise_standup with explicit markdown does not reuse the draft's workspace
         date: saved.draft.date,
       });
       // Explicit text grounds in the caller's workspace, not the old draft's.
-      assert.equal(revised.stats.workspaceRoot, path.resolve(other));
-      assert.equal(revised.draft.stats.workspaceRoot, path.resolve(other));
+      assert.equal(revised.stats.workspaceRoot, fs.realpathSync(other));
+      assert.equal(revised.draft.stats.workspaceRoot, fs.realpathSync(other));
     } finally {
       process.chdir(prevCwd);
     }
