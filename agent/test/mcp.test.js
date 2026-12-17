@@ -185,3 +185,31 @@ test("MCP server lists the agent-native tool set and saves a draft", async () =>
     await client.close();
   });
 });
+
+test("revise_standup grounds against the draft's workspace from another cwd", async () => {
+  const repo = tmpRepo();
+  const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-elsewhere-"));
+  const prevCwd = process.cwd();
+  await withHome(async () => {
+    const { saveStandup, reviseStandup } = require("../dist/agent/src/mcp/tools");
+    const saved = await saveStandup({ markdown: MARKDOWN, repoPath: repo, source: "test" });
+    assert.equal(saved.stats.workspaceRoot, path.resolve(repo));
+    assert.equal(saved.stats.commits, 1);
+
+    process.chdir(elsewhere);
+    try {
+      const revised = await reviseStandup({
+        section: "blockers",
+        text: "- Waiting on review",
+        date: saved.draft.date,
+      });
+      assert.equal(revised.stats.workspaceRoot, path.resolve(repo));
+      assert.equal(revised.stats.commits, saved.stats.commits);
+      assert.equal(revised.draft.stats.workspaceRoot, path.resolve(repo));
+      assert.match(revised.draft.markdown, /Waiting on review/);
+      assert.match(revised.draft.markdown, /MCP coverage/);
+    } finally {
+      process.chdir(prevCwd);
+    }
+  });
+});
