@@ -146,6 +146,7 @@ export function createServer(version = agentVersion()): McpServer {
         text: z.string().min(1),
         mode: z.enum(["replace", "append"]).optional(),
         date: z.string().optional(),
+        repoPath: z.string().optional(),
       }),
     },
     async (args) => {

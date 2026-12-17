@@ -61,6 +61,7 @@ export interface ReviseStandupInput {
   text: string;
   mode?: "replace" | "append";
   date?: string;
+  repoPath?: string;
 }
 
 function sanitizeDate(value: string | undefined): string | undefined {
@@ -132,6 +133,7 @@ export async function saveStandup(input: SaveStandupInput) {
     quality: final.quality,
     plainText: final.plainText,
     stats,
+    workspaceRoot: stats.workspaceRoot,
   });
   const cloudAttempted = Boolean(loadConfig().autoSync && projectKey());
   let cloudError: string | undefined;
@@ -214,13 +216,35 @@ export async function reviseStandup(input: ReviseStandupInput) {
     input.text,
     input.mode ?? "replace",
   );
+  if (input.markdown) {
+    // Caller supplied the text explicitly: do not reuse another draft's
+    // workspace or stats for it. Ground where the caller says (repoPath),
+    // or in the current workspace as save_standup normally does.
+    return saveStandup({
+      markdown: revised,
+      date: input.date,
+      source: "agent-revision",
+      repoPath: input.repoPath,
+    });
+  }
   // Ground against the draft's original workspace, not wherever the
-  // revision happens to run from, and keep the draft's stats.
+  // revision happens to run from, and keep the draft's stats. A legacy
+  // draft with no recorded workspace must not silently fall back to cwd:
+  // that would re-ground valid claims against the wrong repo.
+  const workspaceRoot =
+    input.repoPath ?? existing?.workspaceRoot ?? existing?.stats?.workspaceRoot;
+  if (!workspaceRoot) {
+    throw new Error(
+      "revise_standup: this draft has no recorded workspace, so revising " +
+        "would ground it against the current directory. Pass repoPath with " +
+        "the draft's original workspace.",
+    );
+  }
   return saveStandup({
     markdown: revised,
     date: input.date,
     source: "agent-revision",
-    repoPath: existing?.stats?.workspaceRoot,
+    repoPath: workspaceRoot,
     stats: existing?.stats,
   });
 }
