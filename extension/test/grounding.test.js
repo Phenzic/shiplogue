@@ -59,3 +59,20 @@ test("path/number grounding still removes invented mentions", () => {
   assert.ok(v.violations.some((x) => x.kind === "path"));
   assert.ok(v.violations.some((x) => x.kind === "number"));
 });
+
+test("invented #numbers outside bullets are removed; supported ones survive", () => {
+  const c = ctx({
+    github: [{ kind: "pr", number: 7, title: "Login", url: "https://github.com/a/b/pull/7", repo: "a/b", closedAt: "" }],
+  });
+  const draft = [
+    "Closed #999 today and reviewed #7 with the team.",
+    "",
+    "**Done**",
+    "- Finished the login work for #7",
+  ].join("\n");
+  const v = verifyClaims(draft, c);
+  assert.doesNotMatch(v.cleanDraft, /#999/);
+  assert.match(v.cleanDraft, /reviewed #7/);
+  assert.match(v.cleanDraft, /login work for #7/);
+  assert.ok(v.violations.some((x) => x.kind === "number" && x.text === "#999"));
+});
