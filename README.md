@@ -6,6 +6,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/phenzic/shiplogue?style=social)](https://github.com/phenzic/shiplogue)
 [![Website](https://img.shields.io/badge/website-shiplogue.dev-black)](https://shiplogue.dev)
 [![Version](https://img.shields.io/github/v/release/phenzic/shiplogue)](https://github.com/phenzic/shiplogue/releases)
+[![npm](https://img.shields.io/npm/v/@phenzic/shiplogue-agent?label=npm)](https://www.npmjs.com/package/@phenzic/shiplogue-agent)
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/Gpx8mGdUX)
 
 **Most stand-up tools ask what you did. Shiplogue already knows.**
@@ -83,6 +84,17 @@ cp -R plugins/shiplogue-cursor ~/.cursor/plugins/local/shiplogue
 ```
 
 Then open the slash menu and run `/shiplogue-daily`. Use `/cloud-connect` to set the Cloud key and sync.
+
+### Agent CLI (npm)
+
+The local agent CLI powers the plugins and hooks:
+
+```bash
+npm install -g @phenzic/shiplogue-agent
+shiplogue status
+```
+
+Package: [@phenzic/shiplogue-agent on npm](https://www.npmjs.com/package/@phenzic/shiplogue-agent) — see [agent/README.md](agent/README.md) for commands and MCP setup.
 
 ### VS Code / Cursor extension
 

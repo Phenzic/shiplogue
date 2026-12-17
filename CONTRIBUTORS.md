@@ -11,4 +11,7 @@ not appear there yet.
   endpoint-bound API key handling, and the machine-scoped base URL fix in the
   VS Code/Cursor extension ([PR #8](https://github.com/Phenzic/shiplogue/pull/8)).
 
+- [@Kadafimuamar](https://github.com/Kadafimuamar) — non-bullet `#number`
+  grounding and workspace-safe `revise_standup` ([PR #26](https://github.com/Phenzic/shiplogue/pull/26)).
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
