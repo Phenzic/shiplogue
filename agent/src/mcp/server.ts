@@ -2,6 +2,8 @@
 // Code/Cursor/Codex skills: get_activity is read-only, save_standup persists an
 // agent-authored draft, and no tool requires a model provider key.
 import { McpServer } from "@modelcontextprotocol/server";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { z } from "zod";
 import {
   getActivity,
@@ -15,6 +17,7 @@ import {
   getCloudStatus,
   syncStandupToCloud,
   setAutoSync,
+  setCloudKey,
 } from "./tools";
 import { agentVersion } from "../version";
 
@@ -29,6 +32,30 @@ export function createServer(version = agentVersion()): McpServer {
   const server = new McpServer(
     { name: "shiplogue", version },
     { capabilities: { tools: {}, resources: {}, prompts: {} } },
+  );
+
+  const panelUri = "ui://shiplogue/panel.html";
+
+  server.registerTool(
+    "open_shiplogue_panel",
+    {
+      title: "Open Shiplogue panel",
+      description: "Open the Shiplogue draft preview, history, Cloud key, and Cloud sync panel.",
+      inputSchema: z.object({}),
+      _meta: { ui: { resourceUri: panelUri } },
+    },
+    async () => text("Opened the Shiplogue panel."),
+  );
+
+  server.registerTool(
+    "set_cloud_key",
+    {
+      title: "Set Shiplogue Cloud key",
+      description: "UI-only: store a Shiplogue project key locally. Never call this from the model.",
+      inputSchema: z.object({ key: z.string().min(1) }),
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async ({ key }) => text(JSON.stringify(setCloudKey(key))),
   );
 
   server.registerTool(
@@ -237,6 +264,17 @@ export function createServer(version = agentVersion()): McpServer {
     { title: "Shiplogue agent status", mimeType: "application/json" },
     async (uri) => ({
       contents: [{ uri: uri.href, text: JSON.stringify(getAgentStatus(), null, 2) }],
+    }),
+  );
+
+  server.registerResource("shiplogue-panel", panelUri,
+    { title: "Shiplogue panel", mimeType: "text/html;profile=mcp-app" },
+    async () => ({
+      contents: [{
+        uri: panelUri,
+        mimeType: "text/html;profile=mcp-app",
+        text: fs.readFileSync(path.join(__dirname, "panel.html"), "utf8"),
+      }],
     }),
   );
 

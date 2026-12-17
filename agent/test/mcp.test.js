@@ -121,10 +121,12 @@ test("MCP server lists the agent-native tool set and saves a draft", async () =>
         "get_cloud_status",
         "get_draft",
         "list_drafts",
+        "open_shiplogue_panel",
         "render_standup",
         "revise_standup",
         "save_standup",
         "set_auto_sync",
+        "set_cloud_key",
         "sync_standup",
       ],
     );
@@ -165,6 +167,12 @@ test("MCP server lists the agent-native tool set and saves a draft", async () =>
 
     const toggled = JSON.parse((await client.callTool({ name: "set_auto_sync", arguments: { enabled: true } })).content[0].text);
     assert.equal(toggled.autoSync, true);
+
+    const resources = await client.listResources();
+    assert.ok(resources.resources.some((resource) => resource.uri === "ui://shiplogue/panel.html"));
+    const panel = await client.readResource({ uri: "ui://shiplogue/panel.html" });
+    assert.match(panel.contents[0].text, /Daily stand-up/);
+    assert.match(panel.contents[0].text, /set_cloud_key/);
 
     const status = await client.callTool({
       name: "get_agent_status",

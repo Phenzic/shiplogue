@@ -2,7 +2,11 @@
   "mcpServers": {
     "shiplogue": {
       "command": "npx",
-      "args": ["-y", "@phenzic/shiplogue-agent@0.3.3", "mcp"]
+      "args": [
+        "-y",
+        "@phenzic/shiplogue-agent@0.3.4",
+        "mcp"
+      ]
     }
   }
 }

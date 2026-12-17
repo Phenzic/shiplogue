@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Local-first daily stand-ups from coding activity.",
-    "version": "0.3.3"
+    "version": "0.3.4"
   },
   "plugins": [
     {

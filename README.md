@@ -79,7 +79,7 @@ mkdir -p ~/.cursor/plugins/local
 cp -R plugins/shiplogue-cursor ~/.cursor/plugins/local/shiplogue
 ```
 
-Then open the slash menu and run `/shiplogue-daily`.
+Then open the slash menu and run `/shiplogue-daily`. Use `/cloud-connect` to set the Cloud key and sync.
 
 ### VS Code / Cursor extension
 
@@ -303,6 +303,7 @@ Contributions are welcome — especially integration support for new agents and
 editors.
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR
+- See [CONTRIBUTORS.md](CONTRIBUTORS.md) for manual credit and attribution notes
 - Good first issues are labelled [`good first issue`](https://github.com/phenzic/shiplogue/issues?q=label%3A%22good+first+issue%22)
 - For new integrations, open an issue first to discuss the approach
 

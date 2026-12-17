@@ -13,6 +13,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const skills = [
   { name: "daily", path: join(here, "..", "..", "plugins", "shiplogue", "skills", "daily", "SKILL.md") },
   { name: "shiplogue-daily", path: join(here, "..", "..", "plugins", "shiplogue-antigravity", "skills", "shiplogue-daily", "SKILL.md") },
+  {
+    name: "shiplogue-daily",
+    path: join(here, "..", "..", "plugins", "shiplogue-cursor", "skills", "shiplogue-daily", "SKILL.md"),
+    extra: `
+## Cursor panel
+
+After save_standup, call open_shiplogue_panel so the user can review the draft,
+set the Shiplogue Cloud key, and sync.
+`,
+  },
 ];
 const { buildInstructions } = require("../dist/extension/src/core/prompt.js");
 
@@ -40,13 +50,13 @@ ${buildInstructions({ detail: "standard", tone: "neutral" })}
   keep the draft local and say so. Do not ask for a model key.
 `;
 
-const contentFor = (name) => `${frontmatter(name)}\n${body}`;
+const contentFor = (name, extra = "") => `${frontmatter(name)}\n${body}${extra}`;
 const check = process.argv.includes("--check");
 if (check) {
   for (const skill of skills) {
     try {
       const existing = readFileSync(skill.path, "utf8");
-      if (existing !== contentFor(skill.name)) {
+      if (existing !== contentFor(skill.name, skill.extra)) {
         console.error(`Skill is stale: ${skill.path}\nRun: npm run sync:skill`);
         process.exit(1);
       }
@@ -58,7 +68,7 @@ if (check) {
   }
 } else {
   for (const skill of skills) {
-    writeFileSync(skill.path, contentFor(skill.name));
+    writeFileSync(skill.path, contentFor(skill.name, skill.extra));
     console.log(`Wrote ${skill.path}`);
   }
 }

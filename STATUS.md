@@ -27,6 +27,10 @@ npm; each plugin pins an agent version and updates when republished. The
 extension updates through VS Code Marketplace/Open VSX. See the current version
 table above.
 
+## Next release
+
+Agent **0.3.4** is prepared with draft stats, Cloud connect, sync/auto-sync APIs, and the Cursor MCP App panel. Publish it before using the updated plugin pins.
+
 ## Current limitations
 
 - Lite has no hooks or local MCP; it cannot automatically capture Claude sessions.
