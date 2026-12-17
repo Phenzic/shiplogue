@@ -46,6 +46,8 @@ export interface SaveStandupInput {
   source?: string;
   lookbackHours?: number;
   repoPath?: string;
+  /** Preserve an existing draft's stats instead of the re-gathered ones. */
+  stats?: ActivityStats;
 }
 
 export interface RenderStandupInput {
@@ -122,13 +124,14 @@ export async function saveStandup(input: SaveStandupInput) {
   });
   const final = finalizeDraft(input.markdown, result.context);
   const date = sanitizeDate(input.date) ?? dayKey(new Date());
+  const stats = input.stats ?? result.stats;
   const draft = saveDraft(final.markdown, {
     date,
     source: input.source ?? "agent",
     warnings: final.warnings,
     quality: final.quality,
     plainText: final.plainText,
-    stats: result.stats,
+    stats,
   });
   const cloudAttempted = Boolean(loadConfig().autoSync && projectKey());
   let cloudError: string | undefined;
@@ -165,7 +168,7 @@ export async function saveStandup(input: SaveStandupInput) {
     text,
     draft,
     final,
-    stats: result.stats satisfies ActivityStats,
+    stats: stats satisfies ActivityStats,
     cloud: {
       attempted: cloudAttempted,
       synced: cloudAttempted && !cloudError,
@@ -200,7 +203,8 @@ export function renderStandup(input: RenderStandupInput = {}) {
 }
 
 export async function reviseStandup(input: ReviseStandupInput) {
-  const base = input.markdown ?? loadDraft(sanitizeDate(input.date))?.markdown;
+  const existing = loadDraft(sanitizeDate(input.date));
+  const base = input.markdown ?? existing?.markdown;
   if (!base) {
     throw new Error("revise_standup requires markdown or an existing draft");
   }
@@ -210,7 +214,15 @@ export async function reviseStandup(input: ReviseStandupInput) {
     input.text,
     input.mode ?? "replace",
   );
-  return saveStandup({ markdown: revised, date: input.date, source: "agent-revision" });
+  // Ground against the draft's original workspace, not wherever the
+  // revision happens to run from, and keep the draft's stats.
+  return saveStandup({
+    markdown: revised,
+    date: input.date,
+    source: "agent-revision",
+    repoPath: existing?.stats?.workspaceRoot,
+    stats: existing?.stats,
+  });
 }
 
 
