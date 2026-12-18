@@ -33,3 +33,25 @@ jobs:
       - run: npm test
         # Gated suites (SHIPLOGUE_E2E, CURSOR_REAL_DB) skip automatically without
         # a local Ollama / Cursor install.
+
+  payload-guard:
+    name: payload-guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fail if payload marker exists in working tree
+        run: |
+          marker='5-1747'-'du'
+          if grep -RIn --binary-files=without-match --exclude-dir=.git -- "$marker" .; then
+            echo "::error::Obfuscated payload marker found in the working tree."
+            exit 1
+          fi
+      - name: Fail if payload marker exists in git history
+        run: |
+          marker='5-1747'-'du'
+          if git log --all -p | grep -q "$marker"; then
+            echo "::error::Obfuscated payload marker found in git history."
+            exit 1
+          fi
