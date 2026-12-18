@@ -153,6 +153,8 @@ Full details: [PRIVACY.md](https://github.com/Phenzic/shiplogue/blob/main/extens
 | `shiplogue.lookbackHours` | `24` | Legacy debug window; daily generation now uses the local calendar day. |
 | `shiplogue.activitySync.enabled` | `true` | Metadata-only activity sync (paths, commits, sessions, tokens). No file contents or prompt text. |
 | `shiplogue.installTelemetry.enabled` | `true` | One anonymous install ID + version per version; no IP/account/activity. Respects editor telemetry. |
+| `shiplogue.interfaceLanguage` | `auto` | Panel and notifications in English or French. `auto` follows the editor. Reopen the panel after changing this setting. |
+| `shiplogue.outputLanguage` | `en` | Report language (`en`, `fr`, `es`, `de`, `pt`, `pt-BR`, `zh-CN`, `ja`). Regional tags fall back to the base language, then English. |
 | `shiplogue.detail` | `concise` | `concise` / `standard` / `elaborate` |
 | `shiplogue.tone` | `neutral` | `neutral` / `junior` / `mid` / `senior` |
 | `shiplogue.model.backend` | `auto` | `auto` / `provider` / `ollama` |
