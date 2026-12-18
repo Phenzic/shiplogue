@@ -1,3 +1,5 @@
+import { t } from "../locale";
+import { outputInstruction, localizeDocument, localizeDraft } from "../core";
 // MCP tool implementations. The primary flow is agent-authored: the host model
 // calls get_activity, writes the stand-up, then calls save_standup. No model
 // provider or API key is needed for that path.
@@ -70,19 +72,19 @@ function sanitizeDate(value: string | undefined): string | undefined {
 
 function statsText(stats: ActivityStats): string {
   return [
-    `workspace: ${stats.workspaceRoot}`,
-    `window: ${stats.since} → ${stats.until}`,
-    `events: ${stats.events} · sessions: ${stats.sessions} · prompts: ${stats.prompts} · responses: ${stats.responses}`,
-    `tools: ${stats.toolCalls} · shells: ${stats.shells} · file edits: ${stats.fileEdits} · file reads: ${stats.fileReads}`,
-    `files touched: ${stats.filesTouched} · commits: ${stats.commits} (${stats.commitFiles} files) · uncommitted: ${stats.uncommittedFiles}`,
+    t("workspace: {0}", stats.workspaceRoot),
+    t("window: {0} → {1}", stats.since, stats.until),
+    t("events: {0} · sessions: {1} · prompts: {2} · responses: {3}", stats.events, stats.sessions, stats.prompts, stats.responses),
+    t("tools: {0} · shells: {1} · file edits: {2} · file reads: {3}", stats.toolCalls, stats.shells, stats.fileEdits, stats.fileReads),
+    t("files touched: {0} · commits: {1} ({2} files) · uncommitted: {3}", stats.filesTouched, stats.commits, stats.commitFiles, stats.uncommittedFiles),
     `diff: +${stats.diff.additions} / -${stats.diff.deletions}`,
-    `github: ${stats.github.prs} PRs · ${stats.github.issues} issues`,
-    `tokens: ${stats.tokens.input} in / ${stats.tokens.output} out / ${stats.tokens.total} total` +
+    t("github: {0} PRs · {1} issues", stats.github.prs, stats.github.issues),
+    t("tokens: {0} in / {1} out / {2} total", stats.tokens.input, stats.tokens.output, stats.tokens.total) +
       (stats.tokens.costUsd ? ` · est. $${stats.tokens.costUsd.toFixed(4)}` : ""),
     `sources: ${
       Object.entries(stats.bySource)
         .map(([source, count]) => `${source}=${count}`)
-        .join(", ") || "none"
+        .join(", ") || t("none")
     }`,
     ...(stats.models.length
       ? [`models: ${stats.models.map((model) => `${model.model} (${model.sessions} sessions, ${model.total} tokens, $${model.costUsd.toFixed(4)})`).join(", ")}`]
@@ -99,24 +101,25 @@ export async function getActivity(input: GetActivityInput = {}) {
     includeIdePrompts: input.includeIdePrompts,
   });
   const text = [
-    "# Shiplogue activity",
+    t("# Shiplogue activity"),
     "",
     contextToText(result.context, detail),
     "",
-    "## Agent activity stats",
+    t("## Agent activity stats"),
     statsText(result.stats),
     "",
-    "## How to use this",
-    "Write the stand-up in your own voice using the shiplogue-daily prompt/skill.",
-    "Use only the activity above. Then call save_standup with the finished Markdown.",
-    "A Shiplogue Cloud project key is only needed for cloud sync/posting, not for this local draft.",
+    t("## How to use this"),
+    outputInstruction(process.env.SHIPLOGUE_OUTPUT_LANGUAGE),
+    t("Write the stand-up in your own voice using the shiplogue-daily prompt/skill."),
+    t("Use only the activity above. Then call save_standup with the finished Markdown."),
+    t("A Shiplogue Cloud project key is only needed for cloud sync/posting, not for this local draft."),
   ].join("\n");
   return { text, stats: result.stats, context: result.context };
 }
 
 export async function saveStandup(input: SaveStandupInput) {
   if (!input.markdown || !input.markdown.trim()) {
-    throw new Error("save_standup requires markdown");
+    throw new Error(t("save_standup requires markdown"));
   }
   const result = await gatherActivity({
     lookbackHours: input.lookbackHours,
@@ -150,18 +153,18 @@ export async function saveStandup(input: SaveStandupInput) {
   }
   const cloudNote = cloudAttempted
     ? cloudError
-      ? `Cloud auto-sync failed: ${cloudError}. The local draft is saved.`
-      : `Cloud auto-sync: synced ${date}.`
+      ? t("Cloud auto-sync failed: {0}. The local draft is saved.", cloudError)
+      : t("Cloud auto-sync: synced {0}.", date)
     : projectKey()
-      ? "Cloud key configured; manual sync is available."
-      : "Cloud sync is optional; no project key is configured.";
+      ? t("Cloud key configured; manual sync is available.")
+      : t("Cloud sync is optional; no project key is configured.");
   const text = [
-    `Saved Shiplogue draft for ${date} (revision ${draft.revision}); ${final.quality.score}/100 editorial score.`,
+    t("Saved Shiplogue draft for {0} (revision {1}); {2}/100 editorial score.", date, draft.revision, final.quality.score),
     draft.markdown,
     ...(final.warnings.length ? ["", ...final.warnings] : []),
-    ...(final.quality.issues.length ? ["", "Editorial suggestions:", ...final.quality.issues.map((issue) => `- ${issue}`)] : []),
+    ...(final.quality.issues.length ? ["", t("Editorial suggestions:"), ...final.quality.issues.map((issue) => `- ${issue}`)] : []),
     ...(final.quality.issues.length
-      ? ["", "Show these suggestions to the user. Do not rewrite and save again automatically."]
+      ? ["", t("Show these suggestions to the user. Do not rewrite and save again automatically.")]
       : []),
     "",
     cloudNote,
@@ -184,7 +187,8 @@ export function renderStandup(input: RenderStandupInput = {}) {
   if (input.markdown) {
     const formatted = enforceSublists(input.markdown);
     const document = parseStandupDocument(formatted);
-    const markdown = document ? renderStandupDocument(document) : formatted;
+    const language = process.env.SHIPLOGUE_OUTPUT_LANGUAGE;
+    const markdown = document ? renderStandupDocument(localizeDocument(document, language)) : localizeDraft(formatted, language);
     return {
       markdown,
       plainText: toPlainText(markdown),
@@ -194,7 +198,7 @@ export function renderStandup(input: RenderStandupInput = {}) {
   }
   const draft = loadDraft(date);
   if (!draft) {
-    throw new Error("No local draft found. Run shiplogue standup or save_standup first.");
+    throw new Error(t("No local draft found. Run shiplogue standup or save_standup first."));
   }
   return {
     markdown: draft.markdown,
@@ -208,7 +212,7 @@ export async function reviseStandup(input: ReviseStandupInput) {
   const existing = loadDraft(sanitizeDate(input.date));
   const base = input.markdown ?? existing?.markdown;
   if (!base) {
-    throw new Error("revise_standup requires markdown or an existing draft");
+    throw new Error(t("revise_standup requires markdown or an existing draft"));
   }
   const revised = reviseSection(
     base,
@@ -275,7 +279,7 @@ export function listDraftHistory(limit = 20) {
 
 export function getDraft(date?: string) {
   const draft = loadDraft(sanitizeDate(date));
-  if (!draft) throw new Error("No local draft found.");
+  if (!draft) throw new Error(t("No local draft found."));
   return {
     date: draft.date,
     revision: draft.revision,
@@ -331,7 +335,7 @@ export function getAgentStatus() {
 }
 
 export function dailyPromptInstructions(detail: DetailLevel = "standard", tone: Tone = "neutral"): string {
-  return buildInstructions({ detail, tone });
+  return buildInstructions({ detail, tone, outputLanguage: process.env.SHIPLOGUE_OUTPUT_LANGUAGE || "en" });
 }
 
 export function hooksInstalledStatus(home?: string) {

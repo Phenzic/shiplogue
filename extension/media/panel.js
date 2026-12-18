@@ -4,6 +4,16 @@
 (function () {
   "use strict";
 
+  const locale = document.documentElement?.lang || "en";
+  const messages = JSON.parse(document.documentElement?.dataset?.messages || "{}");
+  const tr = key => typeof messages[key] === "string" ? messages[key] : key;
+  function optionLabel(value) {
+    const key = value[0].toUpperCase() + value.slice(1);
+    return tr(key) === key ? value : tr(key);
+  }
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+  const rules = new Intl.PluralRules(locale);
+  const count = (n, one, many) => n.toLocaleString(locale) + " " + tr(rules.select(n) === "one" ? one : many);
   const vscode = acquireVsCodeApi();
   const $ = (id) => document.getElementById(id);
 
@@ -35,29 +45,29 @@
     if (!t) return "";
     const diff = Math.max(0, Date.now() - t);
     const min = Math.round(diff / 60000);
-    if (min < 1) return "just now";
-    if (min < 60) return min + "m ago";
+    if (min < 1) return tr("just now");
+    if (min < 60) return locale.startsWith("en") ? min + "m ago" : relative.format(-min, "minute");
     const h = Math.round(min / 60);
-    if (h < 24) return h + "h ago";
+    if (h < 24) return locale.startsWith("en") ? h + "h ago" : relative.format(-h, "hour");
     const d = Math.round(h / 24);
-    return d === 1 ? "yesterday" : d + "d ago";
+    return relative.format(-d, "day");
   }
   function fmtDayHeading(ts) {
     const d = new Date(ts);
     const today = new Date();
     const yday = new Date(Date.now() - 86400000);
     const same = (a, b) => a.toDateString() === b.toDateString();
-    if (same(d, today)) return "Today";
-    if (same(d, yday)) return "Yesterday";
-    return d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    if (same(d, today)) return tr("Today");
+    if (same(d, yday)) return tr("Yesterday");
+    return d.toLocaleDateString(locale, { weekday: "long", month: "short", day: "numeric" });
   }
   function fmtStamp(ts) {
     const d = new Date(ts);
-    return d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }) +
-      " · " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleDateString(locale, { weekday: "long", month: "short", day: "numeric" }) +
+      " · " + d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   }
   function fmtClock(ts) {
-    return new Date(ts).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    return new Date(ts).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   }
 
   /* ---------------- markdown → DOM ---------------- */
@@ -250,7 +260,7 @@
     if (!payload) return "";
     if (payload.sendLabel) return payload.sendLabel;
     if (!payload.target) return "";
-    return "Send to " + payload.target;
+    return tr("Send to ") + payload.target;
   }
 
   function shortFile(path) {
@@ -305,7 +315,7 @@
         }
         const details = theme.details || [];
         if (details.length) {
-          const toggle = el("button", "theme-toggle", "Details (" + details.length + ")");
+          const toggle = el("button", "theme-toggle", tr("Details") + " (" + details.length + ")");
           const body = el("div", "theme-detail hidden");
           const ul = el("ul");
           for (const detail of details) {
@@ -317,7 +327,7 @@
           body.appendChild(ul);
           toggle.onclick = () => {
             const open = body.classList.toggle("hidden");
-            toggle.textContent = (open ? "Details" : "Hide details") + " (" + details.length + ")";
+            toggle.textContent = (open ? tr("Details") : tr("Hide details")) + " (" + details.length + ")";
           };
           row.appendChild(toggle);
           row.appendChild(body);
@@ -338,19 +348,19 @@
     const s = p.summary || {};
     const c = p.coverage;
     if (c) {
-      parts.push(c.git.commits + " commits");
-      parts.push(c.git.files + " commit files");
+      parts.push(count(c.git.commits, "commit", "commits"));
+      parts.push(count(c.git.files, "commit file", "commit files"));
       if (typeof c.git.additions === "number" && typeof c.git.deletions === "number") {
         parts.push("+" + c.git.additions + " / −" + c.git.deletions);
       }
-      parts.push(c.ide.touchedFiles + " IDE files");
-      parts.push(c.github.items + " GitHub items");
-      parts.push(c.agents.sessions + " agent sessions");
-      if (c.uncommitted.files) parts.push(c.uncommitted.files + " uncommitted");
+      parts.push(count(c.ide.touchedFiles, "IDE file", "IDE files"));
+      parts.push(count(c.github.items, "GitHub item", "GitHub items"));
+      parts.push(count(c.agents.sessions, "agent session", "agent sessions"));
+      if (c.uncommitted.files) parts.push(c.uncommitted.files + " " + tr("uncommitted"));
     } else {
-      if (s.commits) parts.push(s.commits + " commits");
-      if (s.files) parts.push(s.files + " files");
-      if (s.github) parts.push(s.github + " GitHub items");
+      if (s.commits) parts.push(count(s.commits, "commit", "commits"));
+      if (s.files) parts.push(count(s.files, "file", "files"));
+      if (s.github) parts.push(count(s.github, "GitHub item", "GitHub items"));
     }
     $("metaCounts").textContent = parts.join(" · ");
     $("metaSep").classList.toggle("hidden", !parts.length);
@@ -360,7 +370,7 @@
     if (v) {
       show(verdict, true);
       verdict.classList.toggle("bad", !!v.needsReview);
-      $("verdictLabel").textContent = v.needsReview ? "Needs review" : "Verified";
+      $("verdictLabel").textContent = v.needsReview ? tr("Needs review") : tr("Checks complete");
     } else {
       show(verdict, false);
     }
@@ -404,13 +414,13 @@
       warnSvg.classList.toggle("hidden", !v.needsReview);
     }
     if (v.needsReview) {
-      $("verifyText").textContent = v.violations.length + " claim" + (v.violations.length === 1 ? "" : "s") + " to check";
-      $("verifyRemovals").textContent = "review before sending";
+      $("verifyText").textContent = count(v.violations.length, "claim to check", "claims to check");
+      $("verifyRemovals").textContent = tr("review before sending");
     } else {
-      $("verifyText").textContent = v.checkedClaims + " claims verified";
+      $("verifyText").textContent = count(v.checkedClaims, "bullet checked", "bullets checked");
       const extra = [];
-      if (v.inferred) extra.push(v.inferred + " inferred");
-      if (v.removed) extra.push(v.removed + " removed");
+      if (v.inferred) extra.push(v.inferred + " " + tr("inferred"));
+      if (v.removed) extra.push(v.removed + " " + tr("removed"));
       $("verifyRemovals").textContent = extra.join(" · ");
     }
     // Details list (toggled by the link / badge).
@@ -418,10 +428,10 @@
     details.textContent = "";
     const rows = [];
     if (v.needsReview && v.violations) {
-      for (const viol of v.violations) rows.push("Unverified — " + viol);
+      for (const viol of v.violations) rows.push(tr("Unverified — ") + viol);
     }
-    rows.push(v.checkedClaims + " specific claims checked against your activity");
-    if (v.inferred) rows.push(v.inferred + " inferred item(s), visibly marked");
+    rows.push(count(v.checkedClaims, "bullet checked for selected identifiers and claims", "bullets checked for selected identifiers and claims"));
+    if (v.inferred) rows.push(v.inferred + " " + tr("inferred item(s), visibly marked"));
     for (const r of rows) details.appendChild(el("div", "detail-row", r));
     details.classList.add("hidden");
   }
@@ -450,15 +460,15 @@
     renderVerify(p);
 
     const sendLabel = targetLabel(p);
-    $("sendLabel").textContent = sendLabel || "Send";
+    $("sendLabel").textContent = tr(sendLabel || "Send");
     show($("sendBtn"), !!sendLabel && !state.busy);
     show($("thumbs"), !state.busy);
 
     const stats = p.stats || {};
-    const bits = ["Ready"];
-    if (p.generatedAt) bits.push("generated " + fmtRelative(p.generatedAt));
+    const bits = [tr("Ready")];
+    if (p.generatedAt) bits.push(tr("generated ") + fmtRelative(p.generatedAt));
     if (stats.durationMs) bits.push(Math.round(stats.durationMs / 1000) + "s");
-    if (stats.outputTokens) bits.push(stats.outputTokens.toLocaleString() + " tokens");
+    if (stats.outputTokens) bits.push(count(stats.outputTokens, "token", "tokens"));
     if (p.warnings && p.warnings.length) bits.push(p.warnings.join(" "));
     setStatus(bits.join(" · "), false);
 
@@ -469,11 +479,11 @@
     state.draft = null;
     $("md").value = "";
     $("txt").value = "";
-    $("md").placeholder = label || "Generating…";
+    $("md").placeholder = label || tr("Generating…");
     $("preview").textContent = "";
     const placeholder = el("div", "loading-carousel", "");
     placeholder.appendChild(el("div", "loading-orbit", ""));
-    placeholder.appendChild(el("div", "placeholder", label || "Generating…"));
+    placeholder.appendChild(el("div", "placeholder", label || tr("Generating…")));
     $("preview").appendChild(placeholder);
     show($("verifyStrip"), false);
     show($("verifyDetails"), false);
@@ -482,7 +492,7 @@
     show($("verdict"), false);
     $("metaCounts").textContent = "";
     $("metaSep").classList.add("hidden");
-    setStatus(label || "Generating…", false);
+    setStatus(label || tr("Generating…"), false);
   }
 
   /* ---------------- history ---------------- */
@@ -507,8 +517,8 @@
     if (!entries.length) {
       show(empty, true);
       empty.textContent = state.history.query || state.history.filter !== "all"
-        ? "No drafts match this search."
-        : "No drafts yet. Generate one and it shows up here — drafts are stored locally and kept for a few days (longer once cloud sync is on).";
+        ? tr("No drafts match this search.")
+        : tr("No drafts yet. Generate one and it shows up here — drafts are stored locally and kept for a few days (longer once cloud sync is on).");
     } else {
       show(empty, false);
       let day = "";
@@ -523,7 +533,7 @@
         const t = el("div", "t");
         t.appendChild(document.createTextNode(fmtClock(e.ts)));
         const rel = fmtRelative(e.ts);
-        if (!(heading === "Yesterday" && rel === "yesterday")) {
+        if (!(heading === tr("Yesterday") && rel === relative.format(-1, "day"))) {
           t.appendChild(el("span", "when", rel));
         }
         item.appendChild(t);
@@ -532,14 +542,14 @@
         m.appendChild(el("span", "dot-s" + (e.needsReview ? " warn" : "")));
         m.appendChild(document.createTextNode(
           e.kind === "weekly"
-            ? "Weekly recap"
-            : sent ? "Sent" : e.needsReview ? "Needs review" : e.copied ? "Copied" : "Draft",
+            ? tr("Weekly recap")
+            : sent ? tr("Sent") : e.needsReview ? tr("Needs review") : e.copied ? tr("Copied") : tr("Draft"),
         ));
         m.appendChild(el("span", "sep", "·"));
-        m.appendChild(document.createTextNode(e.detail || "standard"));
+        m.appendChild(document.createTextNode(optionLabel(e.detail || "standard")));
         if (e.tone && e.tone !== "neutral") {
           m.appendChild(el("span", "sep", "·"));
-          m.appendChild(document.createTextNode(e.tone));
+          m.appendChild(document.createTextNode(optionLabel(e.tone)));
         }
         item.appendChild(m);
         item.addEventListener("click", () => selectHistory(e.id));
@@ -555,21 +565,21 @@
     const e = state.history.entries.find((x) => x.id === id);
     if (!e) return;
     $("histTitle").textContent = e.title || fmtStamp(e.ts);
-    const sourceLabels = { vscode: "VS Code", cursor: "Cursor", antigravity: "Antigravity", windsurf: "Windsurf", vscodium: "VSCodium", trae: "Trae", kiro: "Kiro", zed: "Zed", "claude-code": "Claude Code", codex: "Codex", copilot: "GitHub Copilot", github: "GitHub", unknown: "Editor" };
+    const sourceLabels = { vscode: "VS Code", cursor: "Cursor", antigravity: "Antigravity", windsurf: "Windsurf", vscodium: "VSCodium", trae: "Trae", kiro: "Kiro", zed: "Zed", "claude-code": "Claude Code", codex: "Codex", copilot: "GitHub Copilot", github: "GitHub", unknown: tr("Editor") };
     $("histSub").textContent = [
       (e.sources || []).map((source) => sourceLabels[source] || source).join(" · "),
-      e.detail ? e.detail[0].toUpperCase() + e.detail.slice(1) : "",
-      e.tone && e.tone !== "neutral" ? e.tone : "",
+      e.detail ? tr(e.detail[0].toUpperCase() + e.detail.slice(1)) : "",
+      e.tone && e.tone !== "neutral" ? optionLabel(e.tone) : "",
       e.modelLabel || "",
       e.verification ? (e.verification.needsReview
-        ? e.verification.violations.length + " unverified claims"
-        : e.verification.checkedClaims + " claims verified") : "",
+        ? count(e.verification.violations.length, "unverified claim", "unverified claims")
+        : count(e.verification.checkedClaims, "bullet checked", "bullets checked")) : "",
     ].filter(Boolean).join(" · ");
     if (e.document) renderStandup($("histDraft"), e.document, []);
     else renderMarkdown($("histDraft"), e.markdown || "", highlightClaims(e));
     show($("histFoot"), true);
     const sent = e.sentTo && e.sentTo.length;
-    $("histSent").textContent = sent ? "Sent to " + e.sentTo.join(", ") : e.copied ? "Copied" : "Not sent";
+    $("histSent").textContent = sent ? tr("Sent to ") + e.sentTo.join(", ") : e.copied ? tr("Copied") : tr("Not sent");
     $("histRestore").disabled = false;
     $("histCopy").disabled = false;
     $("histSend").disabled = false;
@@ -591,10 +601,10 @@
     renderHistoryList();
     if (state.history.selected) selectHistory(state.history.selected);
     else {
-      $("histTitle").textContent = "Select a draft";
+      $("histTitle").textContent = tr("Select a draft");
       $("histSub").textContent = "";
       $("histDraft").textContent = "";
-      $("histDraft").appendChild(el("div", "placeholder", "Pick a draft on the left to preview it."));
+      $("histDraft").appendChild(el("div", "placeholder", tr("Pick a draft on the left to preview it.")));
       show($("histFoot"), false);
     }
   }
@@ -714,13 +724,17 @@
         renderLoading(m.label);
         break;
       case "error":
+      case "cancelled": {
         setBusy(false);
-        setStatus(m.message, true);
+        const message = m.message || tr("Cancelled.");
+        if (!state.draft) {
+          $("preview").textContent = "";
+          $("md").placeholder = message;
+          $("copyBtn").disabled = true;
+        }
+        setStatus(message, m.kind === "error");
         break;
-      case "cancelled":
-        setBusy(false);
-        setStatus(m.message || "Cancelled.", false);
-        break;
+      }
       case "historyPage":
         historyMessage(m);
         break;
@@ -733,7 +747,7 @@
       case "delivery":
         state.delivery = { available: !!m.available, label: m.label || "" };
         if (state.draft) {
-          $("sendLabel").textContent = state.delivery.label || "Send";
+          $("sendLabel").textContent = tr(state.delivery.label || "Send");
           show($("sendBtn"), state.delivery.available && !state.busy);
         }
         state.history.canSend = state.delivery.available;

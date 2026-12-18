@@ -141,3 +141,16 @@ billing logic or private API secrets to this repository.
 
 Open an issue with the `question` label. For security-sensitive reports, avoid
 public details until a private channel is arranged.
+
+## Contributing translations
+
+Use canonical language tags such as `fr` or `pt-BR`. Include a base language when regional variants should share translations.
+
+- Add a report entry in `extension/src/core/i18n.ts`. The language name is inserted into model instructions. Keep it fixed and never interpolate a raw setting into a prompt. Keep section keys stable so stored drafts remain readable.
+- Add weekly labels in `extension/src/recapLocale.ts`. Separate singular and plural forms with a slash, or supply a single invariant form. Extend the handling of plural categories for languages that need more than two forms.
+- For native VS Code strings, copy `extension/package.nls.json` to `package.nls.<locale>.json` beside it. Preserve all keys, Markdown and setting names.
+- For the panel and extension notifications, add locale entries to `panelMessages` and `messages` in `extension/src/locale.ts`. English source strings serve as fallback keys. Keep numbered placeholders intact. Use plain text in translations. The webview escapes text before inserting it in HTML.
+- Add agent messages in `agent/src/locale.ts` and the MCP panel in `agent/ui/app.ts`. Extend the panel language selector for additional locales. Keep CLI flags, JSON fields and MCP tool names unchanged.
+- Check the language-specific completion and collaborator patterns in `extension/src/core/grounding.ts`. These are heuristic checks and cannot prove factual accuracy.
+
+Run `npm test` in both `extension/` and `agent/`, then `npm run check:skill` in `agent/`. Include a regional fallback case, a missing key, a translated draft round trip and an example that keeps identifiers intact.

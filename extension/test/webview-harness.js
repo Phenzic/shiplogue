@@ -87,6 +87,11 @@ function bootWebview(html, opts = {}) {
   let windowListener = null;
   const sandbox = {
     document: {
+      documentElement: {
+        lang: html.match(/<html lang="([^"]+)"/)?.[1],
+        dataset: { messages: html.match(/data-messages="([^"]+)"/)?.[1]
+          ?.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&") },
+      },
       getElementById: (id) => els[id] || null,
       createElement: (tag) => makeNode(tag),
       createElementNS: (_ns, tag) => makeNode(tag),

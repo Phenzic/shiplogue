@@ -1,3 +1,5 @@
+import { interfaceLocale, panelMessages } from "./locale";
+import { localeChain, lookup } from "./core/i18n";
 import * as vscode from "vscode";
 import * as crypto from "crypto";
 import * as fs from "fs";
@@ -21,7 +23,14 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
     `script-src 'nonce-${nonce}'`,
   ].join("; ");
 
+  const locale = interfaceLocale();
+  const messages = Object.assign({}, ...localeChain(locale).reverse().map(tag => panelMessages[tag]));
+  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return read("panel.html")
+    .replace("{{locale}}", locale)
+    .replace("{{messages}}", () => escape(JSON.stringify(messages)))
+    .replace(/\{\{t:([^}]+)\}\}/g, (_, key) => escape(lookup(locale, panelMessages, key)))
     .replace(/\{\{csp\}\}/g, csp)
     .replace(/\{\{nonce\}\}/g, nonce)
     .replace(/\{\{cssUri\}\}/g, cssUri)

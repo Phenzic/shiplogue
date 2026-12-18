@@ -1,3 +1,4 @@
+import { outputInstruction } from "./i18n";
 // Pure prompt construction. The extension and the agent both use these shared
 // rules/templates; the extension injects activity locally, while the agent gets
 // it from get_activity. No VS Code imports belong here.
@@ -94,6 +95,7 @@ export function baseTemplate(): string {
 }
 
 export interface PromptOptions {
+  outputLanguage?: string;
   detail: DetailLevel;
   tone: Tone;
 }
@@ -134,8 +136,8 @@ export function standupRules(
     "- Files and supporting detail go only in indented sub-bullets under that workstream. Max 3 files per workstream, 8 files total.",
     "- Never put file paths in the headline, Yesterday, or a workstream sentence.",
     "- Never claim deployment from a merge. Only say deployed when the activity explicitly proves a deploy.",
-    "- NEVER use conventional-commit prefixes. Rewrite them as normal sentences:",
-    "  'feat(auth): add password reset flow' -> 'Added a password reset flow'.",
+    "- Remove conventional-commit prefixes. Restate only the supplied commit's actual subject. Never copy template placeholders.",
+    "- File paths and saves show work in progress only. Never infer an implementation, fix, test result or date from a path. Uncommitted paths can predate this window.",
     "- GROUP related commits and files into workstreams. Do not drop whole areas of work.",
     "- Use ONLY the activity " + activityLabel + ". Never invent work, filenames, or example titles.",
     "- Every filename you mention must appear verbatim in the " +
@@ -148,7 +150,7 @@ export function standupRules(
     "- Commits and closed issues/PRs are proof of COMPLETED work — prioritize them. The 'AI prompts' are what I was trying to do; use them to add context or to infer in-progress work and a sensible 'Next', but don't report a prompt as finished work unless a commit/PR backs it.",
     "- If there is no clear 'Next', infer one from in-progress (uncommitted) files, or write a brief honest placeholder. Start every inferred Next bullet with '(inferred)'.",
     "- The ACTIVITY window is the current local calendar day only (from local 00:00). Do not treat older activity as today's work.",
-    `- If ${primary} has no completed items, write exactly "### No activity yet [chore]" with one sentence saying there is no recorded work; never invent work to fill it.`,
+    `- If ${primary} has only pending changes, describe them as in progress. If there is no activity at all, write exactly "### No activity yet [chore]" with one sentence saying there is no recorded work; never invent work to fill it.`,
     `- ${yesterday}: 2-4 short story bullets, synthesized from the saved ${yesterday} section or yesterday's ${primary} section. Never copy Today items, never list files, never include Next items.`,
     "- If there is no evidence for a Next item, write exactly \"- None\". Do not invent future work.",
     "- If there are no blockers, write exactly \"- None\".",
@@ -190,6 +192,9 @@ export function buildPrompt(
     "",
     "HARD REQUIREMENTS for this stand-up (these override everything above):",
     ...rules,
+    ...(!ctx.previousStandup ? [`- No saved report for ${yesterday}. Write only "- None" under **${yesterday}**. All supplied activity belongs to ${sectionLabel("today", "Today")}.`] : []),
+    "- Put all ### workstreams under the current day's heading, never above it. Describe each test only for the behavior its own commit explicitly mentions.",
+    ...(options.outputLanguage ? [outputInstruction(options.outputLanguage)] : []),
     "",
     "Output only the stand-up, nothing else.",
   ].join("\n");
@@ -220,6 +225,7 @@ export function buildInstructions(options: PromptOptions): string {
     "",
     "HARD REQUIREMENTS for this stand-up (these override everything above):",
     ...rules,
+    ...(options.outputLanguage ? [outputInstruction(options.outputLanguage)] : []),
     "",
     "Output only the stand-up, nothing else.",
   ].join("\n");

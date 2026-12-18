@@ -18,6 +18,7 @@ export function setToneGetter(fn: () => Tone): void {
 export function cfg() {
   const c = vscode.workspace.getConfiguration("shiplogue");
   return {
+    outputLanguage: c.get<string>("outputLanguage", "en"),
     lookbackHours: c.get<number>("lookbackHours", 24),
     ollamaUrl: c.get<string>("ollama.url", "http://localhost:11434").replace(/\/+$/, ""),
     ollamaModel: c.get<string>("ollama.model", "llama3.2"),

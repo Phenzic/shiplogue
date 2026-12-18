@@ -22,7 +22,7 @@ export class ContextBudgetError extends Error {
 export interface BudgetReport {
   estimated: number;
   budget: number;
-  dropped: { commits: number; prompts: number; github: number; touches: number };
+  dropped: { commits: number; prompts: number; github: number; touches: number; uncommitted: number };
 }
 
 export interface PlannedPrompt {
@@ -63,6 +63,7 @@ export function trimForBudget(
         prompts: original.prompts - ctx.cursorPrompts.length,
         github: original.github - ctx.github.length,
         touches: original.touches - ctx.touches.length,
+        uncommitted: (source.uncommittedFiles?.length ?? 0) - (ctx.uncommittedFiles?.length ?? 0),
       },
     },
   });
@@ -76,6 +77,11 @@ export function trimForBudget(
     return estimateTokens(prompt) <= budget;
   };
 
+  // Undated paths have less evidentiary value than activity from the window.
+  for (const limit of [5, 0]) {
+    if (rebuild()) return finish();
+    ctx.uncommittedFiles = ctx.uncommittedFiles?.slice(0, limit);
+  }
   // 1. Prompts: newest first, drop the oldest half repeatedly.
   while (ctx.cursorPrompts.length > 0 && !rebuild()) {
     ctx.cursorPrompts = ctx.cursorPrompts.slice(0, Math.floor(ctx.cursorPrompts.length / 2));

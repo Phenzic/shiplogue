@@ -1,3 +1,4 @@
+import { t } from "./locale";
 import * as vscode from "vscode";
 import { cfg } from "./config";
 import { State } from "./state";
@@ -19,7 +20,7 @@ export class Reminder {
     if (this.state.isSetupDone()) {
       return;
     }
-    await this.pickTime("Shiplogue will nudge you to send your stand-up daily. What time? (24h, local)");
+    await this.pickTime(t("Shiplogue will nudge you to send your stand-up daily. What time? (24h, local)"));
     await this.state.setSetupDone();
   }
 
@@ -30,13 +31,13 @@ export class Reminder {
       prompt,
       value: current,
       validateInput: (v) =>
-        /^([01]?\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? undefined : "Use 24h HH:MM, e.g. 16:00",
+        /^([01]?\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? undefined : t("Use 24h HH:MM, e.g. 16:00"),
     });
     if (picked) {
       await vscode.workspace
         .getConfiguration("shiplogue")
         .update("reminder.time", picked.trim(), vscode.ConfigurationTarget.Global);
-      vscode.window.showInformationMessage(`Stand-up reminder set for ${picked.trim()} daily.`);
+      vscode.window.showInformationMessage(t("Stand-up reminder set for {0} daily.", picked.trim()));
     }
   }
 
@@ -66,11 +67,11 @@ export class Reminder {
     // Mark now so we don't re-pop every minute while the toast is open.
     void this.state.setLastReminderYmd(ymd(now));
     vscode.window
-      .showInformationMessage("🕓 Time to send your stand-up.", "Generate now", "Snooze 1h")
+      .showInformationMessage(t("🕓 Time to send your stand-up."), t("Generate now"), t("Snooze 1h"))
       .then((choice) => {
-        if (choice === "Generate now") {
+        if (choice === t("Generate now")) {
           this.onGenerate();
-        } else if (choice === "Snooze 1h") {
+        } else if (choice === t("Snooze 1h")) {
           this.snoozeUntil = Date.now() + 60 * 60 * 1000;
           void this.state.setLastReminderYmd(""); // let it re-fire after the snooze
         }

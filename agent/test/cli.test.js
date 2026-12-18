@@ -104,3 +104,33 @@ test("unknown commands exit non-zero with the available command list", () => {
   assert.match(res.stderr, /Unknown command: nope/);
   assert.match(res.stderr, /Available: status/);
 });
+
+test("French CLI keeps machine keys and independent report language", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "shiplogue-lang-"));
+  const env = { SHIPLOGUE_HOME: home, SHIPLOGUE_INTERFACE_LANGUAGE: "fr-CA", SHIPLOGUE_OUTPUT_LANGUAGE: "ja" };
+  assert.match(run(["status"], env).stdout, /Espace de travail/);
+  assert.ok(JSON.parse(run(["status", "--json"], env).stdout).workspaceId);
+  assert.match(run(["activity", "--no-ide-prompts", "--no-github"], env).stdout, /in Japanese\./);
+  assert.match(run(["unknown"], env).stderr, /Commande inconnue/);
+});
+
+test("localized drafts remain editable and preserve technical names", () => {
+  const { reviseSection } = require("../dist/agent/src/drafts/store");
+  const { renderStandup, dailyPromptInstructions } = require("../dist/agent/src/mcp/tools");
+  const previous = process.env.SHIPLOGUE_OUTPUT_LANGUAGE;
+  try {
+    process.env.SHIPLOGUE_OUTPUT_LANGUAGE = "fr";
+    assert.match(dailyPromptInstructions(), /in French/);
+    const { markdown } = renderStandup({ markdown: [
+      "**Yesterday**", "- None", "**Today**", "### API [feature]", "Ajout de getToday().",
+      "**Next**", "- À tester", "**Blockers**", "- None",
+    ].join("\n") });
+    const revised = reviseSection(markdown, "next", "- À publier");
+    assert.match(revised, /\*\*Prochaines étapes\*\*\n- À publier/);
+    assert.doesNotMatch(revised, /À tester|\*\*Next\*\*/);
+    assert.match(revised, /getToday\(\)/);
+  } finally {
+    if (previous === undefined) delete process.env.SHIPLOGUE_OUTPUT_LANGUAGE;
+    else process.env.SHIPLOGUE_OUTPUT_LANGUAGE = previous;
+  }
+});

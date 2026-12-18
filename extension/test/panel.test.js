@@ -12,12 +12,12 @@ const { setDetailGetter, setToneGetter } = require("../out/config");
 const { toPlainText } = require("../out/format");
 const { setDeliveryState } = require("../out/delivery");
 
-function freshPanel(detail = "concise", callbacks = {}) {
+function freshPanel(detail = "concise", callbacks = {}, language = "en") {
   if (ShiploguePanel.current) ShiploguePanel.current.dispose();
   stub.reset();
   setDetailGetter(() => detail);
   setToneGetter(() => "neutral");
-  stub.setConfig({ "shiplogue.detail": detail, "shiplogue.tone": "neutral" });
+  stub.setConfig({ "shiplogue.interfaceLanguage": language, "shiplogue.detail": detail, "shiplogue.tone": "neutral" });
   const state = new State(makeContext(tmpDir()));
   const panel = ShiploguePanel.show(
     {
@@ -116,7 +116,7 @@ test("a draft renders the preview, counts, verdict and status line", () => {
   assert.match(ui.text("metaCounts"), /3 commits · 5 files · 2 GitHub items/);
   assert.match(ui.text("modelLabel"), /Ollama · gpt-oss:20b/);
   assert.equal(ui.visible("verdict"), true);
-  assert.match(ui.text("verdictLabel"), /Verified/);
+  assert.match(ui.text("verdictLabel"), /Checks complete/);
 
   // Preview renders structure (not the raw textarea).
   const preview = ui.text("preview");
@@ -126,7 +126,7 @@ test("a draft renders the preview, counts, verdict and status line", () => {
 
   // Verification strip.
   assert.equal(ui.visible("verifyStrip"), true);
-  assert.match(ui.text("verifyText"), /18 claims verified/);
+  assert.match(ui.text("verifyText"), /18 bullets checked/);
   assert.match(ui.text("verifyRemovals"), /1 inferred/);
 
   // Status bar + selects + hidden Send (no delivery in this build).
@@ -499,4 +499,26 @@ test("structured drafts render the headline, tags, and theme details", () => {
     "tag should follow the item summary",
   );
   assert.doesNotMatch(ui.text("preview"), /email\.ts/);
+});
+
+test("French panel translates controls and counts independently of draft content", () => {
+  const { boot, webview } = freshPanel("concise", {}, "fr-CA");
+  assert.match(webview.webview.html, /lang="fr-CA"/);
+  assert.match(webview.webview.html, />Régénérer</);
+  assert.doesNotMatch(webview.webview.html, /\{\{/);
+  const ui = boot();
+  ui.sendMessage({ kind: "draft", markdown: DRAFT, verification: VERIFIED,
+    summary: { commits: 1, files: 2, github: 1 } });
+  assert.match(ui.text("metaCounts"), /1 commit · 2 fichiers · 1 élément GitHub/);
+  assert.match(ui.text("verdictLabel"), /Contrôles terminés/);
+  assert.match(ui.text("preview"), /Shipped multi-target posting/);
+});
+
+test("a failed run clears the loading preview and disables empty copies", () => {
+  const ui = freshPanel().boot();
+  ui.sendMessage({ kind: "loading", label: "Collecte…" });
+  ui.sendMessage({ kind: "error", message: "Aucune activité" });
+  assert.equal(ui.text("preview"), "");
+  assert.equal(ui.text("statusText"), "Aucune activité");
+  assert.equal(ui.els.copyBtn.disabled, true);
 });

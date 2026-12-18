@@ -48,8 +48,8 @@ Rules:
 - Files and supporting detail go only in indented sub-bullets under that workstream. Max 3 files per workstream, 8 files total.
 - Never put file paths in the headline, Yesterday, or a workstream sentence.
 - Never claim deployment from a merge. Only say deployed when the activity explicitly proves a deploy.
-- NEVER use conventional-commit prefixes. Rewrite them as normal sentences:
-  'feat(auth): add password reset flow' -> 'Added a password reset flow'.
+- Remove conventional-commit prefixes. Restate only the supplied commit's actual subject. Never copy template placeholders.
+- File paths and saves show work in progress only. Never infer an implementation, fix, test result or date from a path. Uncommitted paths can predate this window.
 - GROUP related commits and files into workstreams. Do not drop whole areas of work.
 - Use ONLY the activity returned by get_activity. Never invent work, filenames, or example titles.
 - Every filename you mention must appear verbatim in the returned activity. Every #number must appear in the returned activity. If unsure whether something happened, do not claim it.
@@ -58,7 +58,7 @@ Rules:
 - Commits and closed issues/PRs are proof of COMPLETED work — prioritize them. The 'AI prompts' are what I was trying to do; use them to add context or to infer in-progress work and a sensible 'Next', but don't report a prompt as finished work unless a commit/PR backs it.
 - If there is no clear 'Next', infer one from in-progress (uncommitted) files, or write a brief honest placeholder. Start every inferred Next bullet with '(inferred)'.
 - The ACTIVITY window is the current local calendar day only (from local 00:00). Do not treat older activity as today's work.
-- If Today has no completed items, write exactly "### No activity yet [chore]" with one sentence saying there is no recorded work; never invent work to fill it.
+- If Today has only pending changes, describe them as in progress. If there is no activity at all, write exactly "### No activity yet [chore]" with one sentence saying there is no recorded work; never invent work to fill it.
 - Yesterday: 2-4 short story bullets, synthesized from the saved Yesterday section or yesterday's Today section. Never copy Today items, never list files, never include Next items.
 - If there is no evidence for a Next item, write exactly "- None". Do not invent future work.
 - If there are no blockers, write exactly "- None".

@@ -540,3 +540,25 @@ test("a generation that exceeds shiplogue.generate.timeoutSeconds aborts with gu
   assert.match(cancelled.message, /timed out after 1s/);
   assert.match(cancelled.message, /shiplogue\.generate\.timeoutSeconds/);
 });
+
+test("pending files alone generate an offline localized snapshot with no completion claims", async t => {
+  const { dir, run } = makeGitRepo();
+  run(["config", "user.email", "different@example.com"]);
+  const fs = require("fs");
+  fs.writeFileSync(path.join(dir, "locale.ts"), "unpublished source");
+  fs.writeFileSync(path.join(dir, ".env"), "SECRET=never");
+  const settings = baseConfig({ "shiplogue.ollama.url": "http://127.0.0.1:1", "shiplogue.outputLanguage": "fr-CA" });
+  await withActivation(t, { repoDir: dir, storage: tmpDir(), config: settings, lastReminder: ymd() });
+  await commands.executeCommand("shiplogue.generate");
+  const draft = stub.panels.at(-1).messages.find(m => m.kind === "draft");
+  assert.equal(draft.coverage.uncommitted.files, 1);
+  assert.equal(draft.coverage.uncommitted.snapshotOnly, true);
+  assert.equal(draft.summary.files, 1);
+  assert.match(draft.markdown, /Aujourd’hui/);
+  assert.match(draft.markdown, /demo\/locale.ts/);
+  assert.doesNotMatch(draft.markdown, /unpublished|SECRET|\.env|password reset/);
+  stub.setConfig({ "shiplogue.outputLanguage": "it-IT" });
+  await commands.executeCommand("shiplogue.generate");
+  const fallback = stub.panels.at(-1).messages.filter(m => m.kind === "draft").at(-1);
+  assert.match(fallback.markdown, /Files with uncommitted changes/);
+});

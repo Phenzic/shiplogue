@@ -129,9 +129,15 @@ This is the main reason to choose the full plugin over the lite edition.
 With the extension or the full Claude plugin installed:
 
 - **Git commits** — message, files changed, diff summary
+- **Uncommitted changes** — staged, unstaged, and untracked file paths after ignore and privacy filters. This snapshot excludes file contents.
 - **File saves** — meaningful edits, not every keystroke
 - **GitHub activity** — merged PRs you authored and closed issues assigned to you
 - **AI-agent sessions** — Claude Code, Cursor Agent, and Codex via hooks (full plugin/agent); Antigravity via its plugin
+
+When only file activity is available and Git has pending changes, the extension
+builds a local draft without calling a model. It lists a selection of paths and
+the total count. Changes may predate today or belong to another author. When
+other activity is present, the configured model may receive pending paths as context.
 
 Planned, not current: opened/reviewed PRs, broader issue activity, and
 opened/closed PRs beyond the authored/assigned cases above.
@@ -231,6 +237,34 @@ surface can vary by fork. Icons are shown where a public brand icon exists.
 > Missing something? [Request an integration →](https://github.com/phenzic/shiplogue/issues/new?template=integration_request.md)
 
 ---
+
+## Languages
+
+Set the interface and report languages independently in VS Code settings. For example, use French controls and English reports with the following settings.
+
+```json
+{
+  "shiplogue.interfaceLanguage": "fr-CA",
+  "shiplogue.outputLanguage": "en"
+}
+```
+
+The panel and notifications support English and French. The default `auto` follows the editor. Close and reopen an existing panel after changing its language. VS Code uses its own display language for command titles and setting descriptions.
+
+Reports default to English. Supported languages include English (`en`), French (`fr`), Spanish (`es`), German (`de`), Portuguese (`pt`, `pt-BR`), Simplified Chinese (`zh-CN`) and Japanese (`ja`). Shiplogue tries the exact locale, then the base language, then English. For example, `fr-CA` uses French, while an unsupported language like `it` uses English.
+
+For the CLI and MCP server, set the following environment variables in the process that launches the agent. Restart the server after changing them.
+
+```sh
+export SHIPLOGUE_INTERFACE_LANGUAGE=fr
+export SHIPLOGUE_OUTPUT_LANGUAGE=ja
+```
+
+The agent defaults to English. Choose `auto` for the interface to read `LC_ALL`, `LC_MESSAGES` or `LANG`. Commands, tool names and JSON field names stay stable.
+
+The selected model writes new prose in the requested language. Shiplogue supplies translated headings, greetings and reference labels locally. Custom workspace labels take precedence. Weekly recaps reuse the original daily text and localize the surrounding headings, dates and counts. Existing prose, pasted Markdown, technical tags and repository titles are preserved. Some technical diagnostics and editorial suggestions remain in English. Review the generated prose before posting, especially when using a small local model.
+
+See [Contributing translations](CONTRIBUTING.md#contributing-translations) to add a language.
 
 ## Model options
 

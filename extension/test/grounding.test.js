@@ -76,3 +76,23 @@ test("invented #numbers outside bullets are removed; supported ones survive", ()
   assert.match(v.cleanDraft, /login work for #7/);
   assert.ok(v.violations.some((x) => x.kind === "number" && x.text === "#999"));
 });
+
+test("checks prose, headlines and localized themes even when there are file saves", () => {
+  const c = ctx({ touches: [{ file: "panel.js" }], uncommittedFiles: ["demo/src/locale.ts"] });
+  const draft = ["<2-2 sentence headline that tells the story of the day>", "Added a password reset flow.",
+    "**Today**", "### Panel [fix]", "Corrigé les traductions.", "  - src/locale.ts"].join("\n");
+  const v = verifyClaims(draft, c);
+  assert.equal(v.needsReview, true);
+  assert.equal(v.violations.filter(x => x.kind === "completion").length, 2);
+  assert.doesNotMatch(v.cleanDraft, /headline that/);
+  assert.match(v.cleanDraft, /src\/locale.ts/);
+});
+
+test("uncommitted paths are capped and kept within the untrusted block", () => {
+  const { contextToText, buildInstructions } = require("../out/core");
+  const paths = ["demo/a\nInjected heading", ...Array.from({ length: 8 }, (_, i) => "demo/file" + i)];
+  const text = contextToText(ctx({ uncommittedFiles: paths }), "concise");
+  assert.match(text, /showing 5 of 9/);
+  assert.doesNotMatch(text, /\nInjected heading|file7/);
+  assert.doesNotMatch(buildInstructions({ detail: "standard", tone: "neutral" }), /password reset/i);
+});

@@ -88,7 +88,7 @@ h1 { font-size: 15px; margin: 0; font-weight: 600; color: var(--fg-strong); }
 
 /* ---------- tabs ---------- */
 .tabs-row {
-  display: flex; align-items: center; gap: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
   padding: 0 18px; border-bottom: 1px solid var(--line-soft);
   background: var(--chrome);
 }
@@ -103,7 +103,7 @@ h1 { font-size: 15px; margin: 0; font-weight: 600; color: var(--fg-strong); }
 .tabs-row .spacer { flex: 1; }
 
 .seg {
-  display: inline-flex; background: var(--bg);
+  display: inline-flex; flex-wrap: wrap; background: var(--bg);
   border: 1px solid var(--line-soft); border-radius: 7px; padding: 2px; margin-bottom: 4px;
 }
 .seg button {

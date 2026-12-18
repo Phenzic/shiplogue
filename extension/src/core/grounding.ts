@@ -1,4 +1,5 @@
 import { StandupContext } from "./types";
+import { sectionLabels } from "./i18n";
 import { verifyGrounding } from "./format";
 
 export type ClaimKind = "path" | "number" | "url" | "completion" | "person" | "date";
@@ -17,10 +18,10 @@ export interface Verification {
 }
 
 const COMPLETION =
-  /\b(merged|shipped|released|deployed|fixed|added|completed|launched)\b/i;
+  /(?<!\p{L})(?:merged|shipped|released|deployed|fixed|added|completed|launched|implemented|resolved|finished|delivered|(?:fusionné|livré|déployé|corrigé|ajouté|terminé|publié|implémenté|résolu)e?s?|fusioné|publiqué|desplegué|corregí|añadí|completé|veröffentlicht|bereitgestellt|behoben|hinzugefügt|abgeschlossen|integrei|publiquei|implantei|corrigi|adicionei|concluí)(?!\p{L})|已(?:合并|发布|部署|修复|添加|完成)|(?:マージ|リリース|デプロイ|修正|追加|完了)しました/iu;
 const URLISH = /https?:\/\/[^\s)]+/g;
 const HANDLE = /(?:^|[^\w])@([A-Za-z0-9_][A-Za-z0-9_-]*)/g;
-const WITH_PERSON = /\b(?:with|paired with)\s+([A-Z][a-z]{2,})\b/g;
+const WITH_PERSON = /\b(?:with|paired with|avec|con|mit|com)\s+([A-Z][a-z]{2,})\b/g;
 const DATEISH = /\b(20\d{2}|Q[1-4]|v?\d+\.\d+)\b/g;
 const PERSON_STOP = new Set(["React", "Slack", "Code", "GitHub", "Docker", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
 
@@ -46,12 +47,22 @@ export function verifyClaims(draft: string, ctx: StandupContext): Verification {
   const lines: string[] = [];
   let checkedClaims = 0;
 
+  const yesterday = new Set(sectionLabels("yesterday").map(s => s.toLowerCase()));
+  let inYesterday = false;
   for (const line of base.cleanDraft.split("\n")) {
-    if (!/^\s*- /.test(line)) {
+    // Check the headline and theme sentences too. They are usually plain
+    // prose, even though the final copy renderer turns them into bullets.
+    const heading = line.trim().match(/^(?:\*\*(.+?)\*\*|## (.+))$/);
+    if (heading) inYesterday = yesterday.has((heading[1] ?? heading[2]).toLowerCase());
+    if (!line.trim() || heading) {
       lines.push(line);
       continue;
     }
-    checkedClaims++;
+    if (/^\s*- /.test(line)) checkedClaims++;
+    if (/<(?:\d+-\d+ |one sentence|optional |theme title|blockers,)[^>]*>/i.test(line)) {
+      removed.push(line.trim());
+      continue;
+    }
     let rewritten = line;
     let changed = false;
 
@@ -67,10 +78,13 @@ export function verifyClaims(draft: string, ctx: StandupContext): Verification {
 
     const isInferred = /^\s*- (?:\(inferred\)|\*\(inferred\)\*)/i.test(rewritten);
     if (!isInferred) {
-      if (ctx.commits.length === 0 && ctx.github.length === 0) {
+      const hasEvidence = inYesterday
+        ? Boolean(ctx.previousStandup?.markdown.trim())
+        : ctx.commits.length > 0 || ctx.github.length > 0;
+      if (!hasEvidence) {
         const verb = rewritten.match(COMPLETION);
         if (verb) {
-          violations.push({ kind: "completion", text: verb[0] });
+          violations.push({ kind: "completion", text: rewritten.trim() });
         }
       }
 

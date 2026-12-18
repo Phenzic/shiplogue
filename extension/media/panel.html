@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{locale}}" data-messages="{{messages}}">
 <head>
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="{{csp}}" />
@@ -27,20 +27,20 @@
   <!-- header -->
   <div class="head">
     <div class="h-left">
-      <h1 id="title">Daily stand-up</h1>
+      <h1 id="title">{{t:Daily stand-up}}</h1>
       <div class="meta">
         <span id="metaCounts"></span>
         <span class="sep hidden" id="metaSep">·</span>
-        <span class="verdict hidden" id="verdict" title="Grounding verification">
-          <svg><use href="#i-shield"/></svg><span id="verdictLabel">Verified</span>
-          <a class="link" id="verdictLink" href="#" role="button">details</a>
+        <span class="verdict hidden" id="verdict" title="{{t:Grounding verification}}">
+          <svg><use href="#i-shield"/></svg><span id="verdictLabel">{{t:Checks complete}}</span>
+          <a class="link" id="verdictLink" href="#" role="button">{{t:details}}</a>
         </span>
       </div>
     </div>
     <div class="h-right">
       <span class="model-chip hidden" id="modelChip"><span class="led"></span><span id="modelLabel"></span></span>
-      <button class="icon-btn" id="historyBtn" title="Draft history"><svg><use href="#i-clock"/></svg></button>
-      <button class="icon-btn" id="settingsBtn" title="Settings"><svg><use href="#i-gear"/></svg></button>
+      <button class="icon-btn" id="historyBtn" title="{{t:Draft history}}"><svg><use href="#i-clock"/></svg></button>
+      <button class="icon-btn" id="settingsBtn" title="{{t:Settings}}"><svg><use href="#i-gear"/></svg></button>
     </div>
   </div>
 
@@ -48,14 +48,14 @@
   <div id="viewDraft">
     <div class="tabs-row">
       <div class="tabs">
-        <button class="tab active" id="tabDraft"><svg><use href="#i-doc"/></svg>Draft</button>
-        <button class="tab" id="tabHistory"><svg><use href="#i-clock"/></svg>History</button>
+        <button class="tab active" id="tabDraft"><svg><use href="#i-doc"/></svg>{{t:Draft}}</button>
+        <button class="tab" id="tabHistory"><svg><use href="#i-clock"/></svg>{{t:History}}</button>
       </div>
       <span class="spacer"></span>
       <div class="seg" id="segModes">
         <button id="segMarkdown">Markdown</button>
-        <button id="segPreview" class="on">Preview</button>
-        <button id="segPlain">Plain</button>
+        <button id="segPreview" class="on">{{t:Preview}}</button>
+        <button id="segPlain">{{t:Plain}}</button>
       </div>
     </div>
 
@@ -68,44 +68,44 @@
         </span>
         <span id="verifyRemovals"></span>
         <span class="spacer"></span>
-        <a href="#" id="verifyLink">What was checked?</a>
+        <a href="#" id="verifyLink">{{t:What was checked?}}</a>
       </div>
       <div class="verify-details hidden" id="verifyDetails"></div>
 
       <div class="pane on" id="panePreview"><div class="draft" id="preview"></div></div>
-      <div class="pane" id="paneMd"><textarea id="md" spellcheck="false" placeholder="Generating…"></textarea></div>
-      <div class="pane" id="paneTxt"><textarea id="txt" spellcheck="false" placeholder="Plain text appears here."></textarea></div>
+      <div class="pane" id="paneMd"><textarea id="md" spellcheck="false" placeholder="{{t:Generating…}}"></textarea></div>
+      <div class="pane" id="paneTxt"><textarea id="txt" spellcheck="false" placeholder="{{t:Plain text appears here.}}"></textarea></div>
     </div>
 
     <div class="actions">
-      <button class="btn primary hidden" id="sendBtn"><svg><use href="#i-send"/></svg><span id="sendLabel">Send</span></button>
-      <button class="btn secondary" id="copyBtn"><svg><use href="#i-copy"/></svg>Copy</button>
-      <button class="btn secondary" id="regenBtn"><svg><use href="#i-refresh"/></svg>Regenerate</button>
-      <button class="btn secondary hidden" id="cancelBtn">Cancel</button>
+      <button class="btn primary hidden" id="sendBtn"><svg><use href="#i-send"/></svg><span id="sendLabel">{{t:Send}}</span></button>
+      <button class="btn secondary" id="copyBtn"><svg><use href="#i-copy"/></svg>{{t:Copy}}</button>
+      <button class="btn secondary" id="regenBtn"><svg><use href="#i-refresh"/></svg>{{t:Regenerate}}</button>
+      <button class="btn secondary hidden" id="cancelBtn">{{t:Cancel}}</button>
       <span class="spacer"></span>
-      <span class="select">Detail
+      <span class="select">{{t:Detail}}
         <select id="detail">
-          <option value="concise">Concise</option>
-          <option value="standard">Standard</option>
-          <option value="elaborate">Elaborate</option>
+          <option value="concise">{{t:Concise}}</option>
+          <option value="standard">{{t:Standard}}</option>
+          <option value="elaborate">{{t:Elaborate}}</option>
         </select>
       </span>
-      <span class="select">Tone
+      <span class="select">{{t:Tone}}
         <select id="tone">
-          <option value="neutral">Neutral</option>
+          <option value="neutral">{{t:Neutral}}</option>
           <option value="junior">Junior</option>
-          <option value="mid">Mid</option>
+          <option value="mid">{{t:Mid}}</option>
           <option value="senior">Senior</option>
         </select>
       </span>
     </div>
 
     <div class="statusbar">
-      <span class="txt" id="statusText">Ready</span>
+      <span class="txt" id="statusText">{{t:Ready}}</span>
       <span class="spacer"></span>
       <span class="thumbs hidden" id="thumbs">
-        <button class="thumb" id="thumbUp" title="This draft was good">👍</button>
-        <button class="thumb" id="thumbDown" title="Something was off — open the feedback form">👎</button>
+        <button class="thumb" id="thumbUp" title="{{t:This draft was good}}">👍</button>
+        <button class="thumb" id="thumbDown" title="{{t:Something was off — open the feedback form}}">👎</button>
       </span>
     </div>
   </div>
@@ -113,39 +113,39 @@
   <div id="viewHistory" class="hidden">
     <div class="tabs-row">
       <div class="tabs">
-        <button class="tab" id="tabDraft2"><svg><use href="#i-doc"/></svg>Draft</button>
-        <button class="tab active" id="tabHistory2"><svg><use href="#i-clock"/></svg>History</button>
+        <button class="tab" id="tabDraft2"><svg><use href="#i-doc"/></svg>{{t:Draft}}</button>
+        <button class="tab active" id="tabHistory2"><svg><use href="#i-clock"/></svg>{{t:History}}</button>
       </div>
       <span class="spacer"></span>
       <div class="seg" id="histFilters">
-        <button id="filterAll" class="on">All</button>
-        <button id="filterSent">Sent</button>
-        <button id="filterCopied">Copied</button>
+        <button id="filterAll" class="on">{{t:All}}</button>
+        <button id="filterSent">{{t:Sent}}</button>
+        <button id="filterCopied">{{t:Copied}}</button>
       </div>
     </div>
 
     <div class="hist">
       <aside class="hist-side">
-        <div class="search"><svg><use href="#i-search"/></svg><input id="histSearch" placeholder="Search drafts…" /></div>
+        <div class="search"><svg><use href="#i-search"/></svg><input id="histSearch" placeholder="{{t:Search drafts…}}" /></div>
         <div id="histList"></div>
-        <button class="hist-more hidden" id="histMore">Load more</button>
-        <div class="hist-empty hidden" id="histEmpty">No drafts yet. Generate one and it shows up here — drafts are stored locally and kept for a few days (longer once cloud sync is on).</div>
+        <button class="hist-more hidden" id="histMore">{{t:Load more}}</button>
+        <div class="hist-empty hidden" id="histEmpty">{{t:No drafts yet. Generate one and it shows up here — drafts are stored locally and kept for a few days (longer once cloud sync is on).}}</div>
       </aside>
 
       <main class="hist-main">
         <div class="hist-head">
           <div>
-            <h2 id="histTitle">Select a draft</h2>
+            <h2 id="histTitle">{{t:Select a draft}}</h2>
             <div class="sub" id="histSub"></div>
           </div>
         </div>
-        <div class="hist-draft" id="histDraft"><div class="placeholder">Pick a draft on the left to preview it.</div></div>
+        <div class="hist-draft" id="histDraft"><div class="placeholder">{{t:Pick a draft on the left to preview it.}}</div></div>
         <div class="hist-foot hidden" id="histFoot">
           <span class="sent" id="histSent"></span>
           <span class="spacer"></span>
-          <button class="btn secondary" id="histCopy"><svg><use href="#i-copy"/></svg>Copy</button>
-          <button class="btn secondary" id="histRestore"><svg><use href="#i-refresh"/></svg>Restore</button>
-          <button class="btn primary hidden" id="histSend"><svg><use href="#i-refresh"/></svg>Sync</button>
+          <button class="btn secondary" id="histCopy"><svg><use href="#i-copy"/></svg>{{t:Copy}}</button>
+          <button class="btn secondary" id="histRestore"><svg><use href="#i-refresh"/></svg>{{t:Restore}}</button>
+          <button class="btn primary hidden" id="histSend"><svg><use href="#i-refresh"/></svg>{{t:Sync}}</button>
         </div>
       </main>
     </div>

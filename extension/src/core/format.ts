@@ -1,3 +1,4 @@
+import { report } from "./i18n";
 import { StandupContext } from "./types";
 
 // Matches file-path-ish tokens: "src/a.ts", "README.md", ".env", "@scope/x.js".
@@ -5,18 +6,19 @@ export const PATHISH = /[\w@][\w.\/-]*\.\w{1,6}/;
 
 // Builds a References block with REAL links, deterministically — the model
 // never sees raw URLs, so it can't mangle or hallucinate them.
-export function buildReferences(ctx: StandupContext): string {
+export function buildReferences(ctx: StandupContext, language?: string): string {
+  const r = report(language);
   if (ctx.github.length === 0) {
     return "";
   }
   const prs = ctx.github.filter((g) => g.kind === "pr");
   const issues = ctx.github.filter((g) => g.kind === "issue");
-  const lines: string[] = ["", "**References**"];
+  const lines: string[] = ["", `**${r.references}**`];
   for (const p of prs) {
-    lines.push(`- Merged PR [#${p.number}](${p.url}) — ${p.title}`);
+    lines.push(`- ${r.merged} [#${p.number}](${p.url}) — ${p.title}`);
   }
   for (const i of issues) {
-    lines.push(`- Closed issue [#${i.number}](${i.url}) — ${i.title}`);
+    lines.push(`- ${r.closed} [#${i.number}](${i.url}) — ${i.title}`);
   }
   return lines.join("\n");
 }
@@ -143,6 +145,7 @@ export function verifyGrounding(
   // …plus path sets for basename/suffix matches (the model may shorten paths).
   const allowedPaths = new Set<string>([
     ...ctx.commits.flatMap((c) => c.files),
+    ...(ctx.uncommittedFiles ?? []),
     ...ctx.touches.map((t) => t.file),
   ]);
   const allowedNums = new Set<number>(ctx.github.map((g) => g.number));

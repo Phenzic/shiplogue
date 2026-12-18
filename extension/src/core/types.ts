@@ -59,7 +59,7 @@ export interface StandupCoverage {
   ide: { touchedFiles: number };
   github: { prs: number; issues: number; items: number };
   agents: { sessions: number; prompts: number; bySource: Record<string, number> };
-  uncommitted: { files: number };
+  uncommitted: { files: number; snapshotOnly?: boolean };
 }
 
 export interface StandupContext {

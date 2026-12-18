@@ -1,3 +1,5 @@
+import { t } from "../locale";
+import { localizeDocument, localizeDraft, sectionLabels } from "../core";
 // Local draft artifacts. `save_standup` (agent-authored markdown) lands here;
 // revisions are kept by metadata, and the Markdown file is the copyable draft.
 import * as fs from "fs";
@@ -80,7 +82,9 @@ export function finalizeDraft(
 ): FinalizeResult {
   const formatted = enforceSublists(input);
   const verification = verifyClaims(formatted, ctx);
-  const document = parseStandupDocument(verification.cleanDraft);
+  const language = process.env.SHIPLOGUE_OUTPUT_LANGUAGE;
+  const parsed = parseStandupDocument(verification.cleanDraft);
+  const document = parsed && localizeDocument(parsed, language);
   const quality: StandupQuality = document
     ? scoreStandupDocument(document, ctx)
     : {
@@ -94,25 +98,24 @@ export function finalizeDraft(
     ? renderStandupDocument(document)
     : limitSectionBullets(
         normalizeSectionHeadings(verification.cleanDraft),
-        [yesterdayLabel],
+        [yesterdayLabel, ...sectionLabels("yesterday")],
         4,
       );
-  const references = buildReferences(ctx);
-  const markdown = references ? `${body}\n${references}` : body;
+  const references = buildReferences(ctx, language);
+  const localized = document ? body : localizeDraft(body, language);
+  const markdown = references ? `${localized}\n${references}` : localized;
 
   const warnings: string[] = [];
   if (verification.removed.length > 0) {
     warnings.push(
-      `⚠ Removed ${verification.removed.length} unverifiable mention(s): ${[
-        ...new Set(verification.removed),
-      ].join(", ")}`,
+      t("⚠ Removed {0} unverifiable mention(s): {1}", verification.removed.length, [...new Set(verification.removed)].join(", ")),
     );
   }
   const unsupported = verification.violations.filter(
     (violation) => violation.kind === "completion",
   ).length;
   if (verification.needsReview && unsupported > 0) {
-    warnings.push(`⚠ ${unsupported} completion claim(s) need review before sending`);
+    warnings.push(t("⚠ {0} completion claim(s) need review before sending", unsupported));
   }
 
   return {
@@ -229,7 +232,8 @@ export function reviseSection(
   const normalized = normalizeSectionHeadings(markdown);
   const lines = normalized.split("\n");
   const heading = `**${label}**`;
-  const start = lines.findIndex((line) => line.trim() === heading);
+  const headings = sectionLabels(section).map(name => `**${name}**`);
+  const start = lines.findIndex(line => headings.includes(line.trim()));
   if (start < 0) {
     return `${normalized.trimEnd()}\n\n${heading}\n${text.trim()}\n`;
   }

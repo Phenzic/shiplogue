@@ -3,6 +3,7 @@
 // chunks add watch/mcp/standup/render/preview/post/sync/config.
 import * as fs from "fs";
 import * as path from "path";
+import { t } from "./locale";
 import {
   agentDir,
   configPath,
@@ -93,19 +94,17 @@ async function status(args: string[], json: boolean): Promise<void> {
   }
   process.stdout.write(
     [
-      `Shiplogue agent v${info.agent} (schema v${info.schemaVersion})`,
-      `Workspace: ${info.workspace} [${info.workspaceId}]`,
-      `Events today: ${info.sources.eventsToday} · git commits (24h): ${info.sources.gitCommits24h}`,
-      `Capture: prompts ${info.capture.prompts ? "on" : "off"}, file reads ${
-        info.capture.fileReads ? "on" : "off"
-      }, retention ${info.capture.retentionDays}d`,
-      `Hooks: ${Object.entries(info.hooks)
-        .map(([agent, installed]) => `${agent}=${installed ? "on" : "off"}`)
-        .join(", ")}`,
-      `Cloud project key: ${info.cloud.configured ? "configured" : "not configured"} · auto-sync: ${info.cloud.autoSync ? "on" : "off"}`,
-      ...(info.latestDraft ? [`Latest draft: ${info.latestDraft}`] : []),
-      `Store: ${info.paths.events}`,
-      `Agent home: ${agentDir()}`,
+      t("Shiplogue agent v{0} (schema v{1})", info.agent, info.schemaVersion),
+      t("Workspace: {0} [{1}]", info.workspace, info.workspaceId),
+      t("Events today: {0} · git commits (24h): {1}", info.sources.eventsToday, info.sources.gitCommits24h),
+      t("Capture: prompts {0}, file reads {1}, retention {2}d", info.capture.prompts ? t("on") : t("off"), info.capture.fileReads ? t("on") : t("off"), info.capture.retentionDays),
+      t("Hooks: {0}", Object.entries(info.hooks)
+        .map(([agent, installed]) => `${agent}=${installed ? t("on") : t("off")}`)
+        .join(", ")),
+      t("Cloud project key: {0} · auto-sync: {1}", info.cloud.configured ? t("configured") : t("not configured"), info.cloud.autoSync ? t("on") : t("off")),
+      ...(info.latestDraft ? [t("Latest draft: {0}", info.latestDraft)] : []),
+      t("Store: {0}", info.paths.events),
+      t("Agent home: {0}", agentDir()),
     ].join("\n") + "\n",
   );
 }
@@ -113,7 +112,7 @@ async function status(args: string[], json: boolean): Promise<void> {
 async function hook(args: string[], json: boolean): Promise<void> {
   const agent = hookAgent(args);
   if (!agent) {
-    process.stderr.write("Usage: shiplogue hook <claude|cursor|codex> [--event <name>]\n");
+    process.stderr.write(t("Usage: ") + "shiplogue hook <claude|cursor|codex> [--event <name>]\n");
     process.exitCode = 1;
     return;
   }
@@ -153,9 +152,9 @@ function init(args: string[], json: boolean): void {
   else {
     process.stdout.write(
       [
-        `Initialized Shiplogue agent in ${info.home}`,
-        `Events: ${info.events}`,
-        `Next: ${info.next.join(" · ")}`,
+        t("Initialized Shiplogue agent in {0}", info.home),
+        t("Events: {0}", info.events),
+        t("Next: {0}", info.next.join(" · ")),
       ].join("\n") + "\n",
     );
   }
@@ -166,7 +165,7 @@ function hooks(args: string[], json: boolean): void {
   const agent = hookAgent(args);
   if (!sub || !agent) {
     process.stderr.write(
-      "Usage: shiplogue hooks install|uninstall --agent <claude|cursor|codex> [--dry-run]\n",
+      t("Usage: ") + "shiplogue hooks install|uninstall --agent <claude|cursor|codex> [--dry-run]\n",
     );
     process.exitCode = 1;
     return;
@@ -181,9 +180,9 @@ function hooks(args: string[], json: boolean): void {
   }
   process.stdout.write(
     [
-      `${result.changed ? "Updated" : "No change"} ${result.agent} hooks: ${result.file}`,
-      `Events: ${eventsFor(agent).length}`,
-      result.backup ? `Backup: ${result.backup}` : "",
+      t("{0} {1} hooks: {2}", result.changed ? t("Updated") : t("No change"), result.agent, result.file),
+      t("Events: {0}", eventsFor(agent).length),
+      result.backup ? t("Backup: {0}", result.backup) : "",
     ]
       .filter(Boolean)
       .join("\n") + "\n",
@@ -220,7 +219,7 @@ async function activity(args: string[], json: boolean): Promise<void> {
 async function save(args: string[], json: boolean): Promise<void> {
   const file = flag(args, "--file") ?? flag(args, "-f");
   const markdown = file ? fs.readFileSync(path.resolve(file), "utf8") : await readStdin();
-  if (!markdown.trim()) throw new Error("save requires --file <path> or Markdown on stdin");
+  if (!markdown.trim()) throw new Error(t("save requires --file <path> or Markdown on stdin"));
   const lookback = Number(flag(args, "--lookback") ?? 24);
   const result = await saveStandup({
     markdown,
@@ -258,7 +257,7 @@ function drafts(args: string[], json: boolean): void {
     return;
   }
   if (records.length === 0) {
-    process.stdout.write("No drafts saved yet.\n");
+    process.stdout.write(t("No drafts saved yet.") + "\n");
     return;
   }
   process.stdout.write(
@@ -280,34 +279,39 @@ async function cloud(args: string[], json: boolean): Promise<void> {
     if (!key && !process.stdin.isTTY) key = (await readStdin()).trim();
     if (!key && process.stdin.isTTY) {
       const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-      key = (await rl.question("Shiplogue project key: ")).trim();
+      key = (await rl.question(t("Shiplogue project key: "))).trim();
       rl.close();
     }
-    if (!key) throw new Error("No project key provided.");
+    if (!key) throw new Error(t("No project key provided."));
     writeConfig({ projectKey: key });
-    process.stdout.write(json ? `${JSON.stringify({ connected: true }, null, 2)}\n` : "Cloud project key saved locally.\n");
+    process.stdout.write(json ? `${JSON.stringify({ connected: true }, null, 2)}\n` : t("Cloud project key saved locally.") + "\n");
     return;
   }
   if (sub === "disconnect") {
     writeConfig({ projectKey: undefined });
-    process.stdout.write(json ? `${JSON.stringify({ connected: false }, null, 2)}\n` : "Cloud project key removed.\n");
+    process.stdout.write(json ? `${JSON.stringify({ connected: false }, null, 2)}\n` : t("Cloud project key removed.") + "\n");
     return;
   }
   if (sub === "sync") {
     const date = flag(args, "--date") ?? undefined;
     const result = await syncStandup(date);
-    process.stdout.write(json ? `${JSON.stringify(result, null, 2)}\n` : `Synced activity: ${result.activity.accepted} accepted, ${result.activity.duplicates} duplicates.\nDraft: ${result.draft && typeof result.draft === "object" && "revision" in result.draft ? `revision ${(result.draft as { revision: number }).revision}` : "not synced"}.\n`)
+    const revision = result.draft && typeof result.draft === "object" && "revision" in result.draft
+      ? t("revision {0}", String(result.draft.revision)) : t("not synced");
+    process.stdout.write(json ? `${JSON.stringify(result, null, 2)}\n` : [
+      t("Synced activity: {0} accepted, {1} duplicates.", result.activity.accepted, result.activity.duplicates),
+      t("Draft: {0}.", revision),
+    ].join("\n") + "\n");
     return
   }
   if (sub === "post") {
     const date = flag(args, "--date") ?? latestDraftDate()
-    if (!date) throw new Error("No local draft found.")
+    if (!date) throw new Error(t("No local draft found."))
     const result = await postAgentDraft(date)
-    process.stdout.write(json ? `${JSON.stringify(result, null, 2)}\n` : `Posted ${date}; delivery ${result.delivery.id} ${result.delivery.status}.\n`)
+    process.stdout.write(json ? `${JSON.stringify(result, null, 2)}\n` : t("Posted {0}; delivery {1} {2}.", date, result.delivery.id, result.delivery.status) + "\n")
     return
   }
   const status = await cloudStatus()
-  process.stdout.write(json ? `${JSON.stringify(status, null, 2)}\n` : `Project: ${status.project.name} (${status.plan})\nTargets: ${status.targets.length}\n`)
+  process.stdout.write(json ? `${JSON.stringify(status, null, 2)}\n` : t("Project: {0} ({1})", status.project.name, status.plan) + "\n" + t("Targets: {0}", status.targets.length) + "\n")
 }
 
 async function main(): Promise<void> {
@@ -349,8 +353,8 @@ async function main(): Promise<void> {
         break;
       default:
         process.stderr.write(
-          `Unknown command: ${cmd}\n` +
-            "Available: status, init, hook, hooks install|uninstall, mcp, activity, save, render, drafts, cloud\n",
+          t("Unknown command: {0}", cmd) + "\n" +
+            t("Available: ") + "status, init, hook, hooks install|uninstall, mcp, activity, save, render, drafts, cloud\n",
         );
         process.exitCode = 1;
     }

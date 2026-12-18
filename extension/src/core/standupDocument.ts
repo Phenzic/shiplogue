@@ -1,3 +1,4 @@
+import { reports, sectionLabels, report, outputLabels } from "./i18n";
 import { getFormatSections, type SectionKey } from "./formatProfile";
 
 export const STANDUP_TAGS = [
@@ -59,7 +60,7 @@ function isFile(value: string): boolean {
  */
 export function normalizeSectionHeadings(markdown: string): string {
   const labels = new Set(
-    getFormatSections().map((section) => section.label.trim().toLowerCase()),
+    getFormatSections().flatMap(s => sectionLabels(s.key).map(label => label.trim().toLowerCase())),
   );
   return markdown
     .replace(/\r/g, "")
@@ -82,9 +83,20 @@ export function parseStandupDocument(markdown: string): StandupDocument | undefi
   const lines = normalizeSectionHeadings(markdown).split("\n");
   const labels = new Map<string, SectionKey>();
   for (const section of getFormatSections()) {
-    labels.set(section.label.trim().toLowerCase(), section.key);
+    for (const label of sectionLabels(section.key)) labels.set(label.toLowerCase(), section.key);
   }
 
+  for (const s of getFormatSections()) labels.set(s.label.toLowerCase(), s.key);
+  // Some local models start with tagged workstreams and omit Today entirely.
+  // Only recover a missing section when the other headings establish the format.
+  const headings = lines.map(line => labels.get(line.trim().match(/^\*\*(.+?)\*\*$/)?.[1].toLowerCase() ?? ""));
+  if (!headings.includes("today") && headings.includes("yesterday") && headings.includes("next")) {
+    const firstTheme = lines.findIndex(line => /^###\s+.+\s+\[[^\]]+\]\s*$/.test(line));
+    if (firstTheme >= 0 && firstTheme < headings.findIndex(Boolean)) {
+      const today = getFormatSections().find(s => s.key === "today")!;
+      lines.splice(firstTheme, 0, `**${today.label}**`);
+    }
+  }
   let greeting = "";
   let section: SectionKey | undefined;
   let headlineParts: string[] = [];
@@ -108,6 +120,7 @@ export function parseStandupDocument(markdown: string): StandupDocument | undefi
       const key = labels.get(heading[1].trim().toLowerCase());
       if (key) {
         section = key;
+        doc.labels![key] = heading[1].trim();
         currentTheme = undefined;
         continue;
       }
@@ -119,7 +132,7 @@ export function parseStandupDocument(markdown: string): StandupDocument | undefi
       // Theme-first headers before Today are malformed model output, not a
       // headline. Never leak them into copied Markdown.
       if (/^#{1,6}\s+/.test(text)) continue;
-      if (/^hey team\b/i.test(text) && !greeting) {
+      if (!greeting && (/^hey team\b/i.test(text) || Object.values(reports).some(r => r.greeting === text))) {
         greeting = text;
       } else {
         headlineParts.push(text);
@@ -277,4 +290,16 @@ export function renderStandupDocument(doc: StandupDocument): string {
   lines.push(`**${label("blockers", "Blockers")}**`);
   for (const item of doc.blockers.length ? doc.blockers : ["None"]) lines.push(`- ${item}`);
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd();
+}
+
+export function localizeDocument(doc: StandupDocument, language?: string): StandupDocument {
+  const r = report(language);
+  const items = (values: string[]) => (values.length ? values : ["None"])
+    .map(value => value === "None" ? r.none : value);
+  if (r === reports.en) return doc;
+  return {
+    ...doc, labels: outputLabels(language),
+    greeting: doc.greeting === reports.en.greeting ? r.greeting : doc.greeting,
+    yesterday: items(doc.yesterday), next: items(doc.next), blockers: items(doc.blockers),
+  };
 }

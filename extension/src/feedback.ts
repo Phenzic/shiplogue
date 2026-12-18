@@ -1,3 +1,4 @@
+import { t } from "./locale";
 import * as vscode from "vscode";
 import { cfg } from "./config";
 import { State } from "./state";
@@ -42,22 +43,22 @@ export class Feedback {
 
     await this.state.setFeedbackPromptedVersion(this.version);
     const pick = await vscode.window.showInformationMessage(
-      "How's Shiplogue working for you?",
-      "Share feedback",
-      "Star on GitHub",
-      "Not now",
-      "Don't ask again",
+      t("How's Shiplogue working for you?"),
+      t("Share feedback"),
+      t("Star on GitHub"),
+      t("Not now"),
+      t("Don't ask again"),
     );
-    if (pick === "Share feedback") {
+    if (pick === t("Share feedback")) {
       await openFeedback(backend);
       await this.state.setFeedbackSnoozedUntil(0);
-    } else if (pick === "Star on GitHub") {
+    } else if (pick === t("Star on GitHub")) {
       await openStar();
       await this.state.setStarPromptedVersion(this.version);
       await this.state.setFeedbackSnoozedUntil(0);
-    } else if (pick === "Not now") {
+    } else if (pick === t("Not now")) {
       await this.state.setFeedbackSnoozedUntil(Date.now() + THIRTY_DAYS_MS);
-    } else if (pick === "Don't ask again") {
+    } else if (pick === t("Don't ask again")) {
       await this.state.setFeedbackOptOut(true);
     } else {
       await this.state.setFeedbackSnoozedUntil(0); // dismissed: not again this version
@@ -76,12 +77,12 @@ export class Feedback {
     if (this.state.getStarPromptedVersion() === this.version) return;
     await this.state.setStarPromptedVersion(this.version);
     const pick = await vscode.window.showInformationMessage(
-      "If Shiplogue saved you time, a star on GitHub helps others find it.",
-      "Star on GitHub",
-      "Rate on Marketplace",
-      "Not now",
+      t("If Shiplogue saved you time, a star on GitHub helps others find it."),
+      t("Star on GitHub"),
+      t("Rate on Marketplace"),
+      t("Not now"),
     );
-    if (pick === "Star on GitHub") await openStar();
-    else if (pick === "Rate on Marketplace") await openRate();
+    if (pick === t("Star on GitHub")) await openStar();
+    else if (pick === t("Rate on Marketplace")) await openRate();
   }
 }

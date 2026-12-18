@@ -2,6 +2,7 @@
 // code used by both the VS Code extension and the agent. Nothing under this
 // directory may import `vscode`.
 export * from "./types";
+export * from "./i18n";
 export * from "./paths";
 export * from "./ignore";
 export * from "./format";

@@ -1,3 +1,5 @@
+import { t } from "./locale";
+import { sectionLabels } from "./core/i18n";
 import * as vscode from "vscode";
 import * as crypto from "crypto";
 import { Store } from "./store";
@@ -124,11 +126,11 @@ export function activate(context: vscode.ExtensionContext) {
 
   weeklyRecap = new WeeklyRecapScheduler(context, history, draftHistory, async () => {
     const action = await vscode.window.showInformationMessage(
-      "Your weekly recap is ready.",
-      "View recap",
-      "Dismiss",
+      t("Your weekly recap is ready."),
+      t("View recap"),
+      t("Dismiss"),
     );
-    if (action === "View recap") await showHistory();
+    if (action === t("View recap")) await showHistory();
   });
   weeklyRecap.start();
 
@@ -150,7 +152,7 @@ export function activate(context: vscode.ExtensionContext) {
       const entry = await weeklyRecap?.generateNow();
       if (!entry) {
         await vscode.window.showInformationMessage(
-          "No daily drafts from the last seven days yet. Generate a stand-up first.",
+          t("No daily drafts from the last seven days yet. Generate a stand-up first."),
         );
         return;
       }
@@ -163,7 +165,7 @@ export function activate(context: vscode.ExtensionContext) {
         .update("activitySync.enabled", true, vscode.ConfigurationTarget.Global);
       await activitySync?.flush();
       void vscode.window.showInformationMessage(
-        "Activity sync enabled. Shiplogue uploads metadata only — no file contents, prompts, or terminal output.",
+        t("Activity sync enabled. Shiplogue uploads metadata only — no file contents, prompts, or terminal output."),
       );
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
@@ -178,7 +180,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("shiplogue.clearProviderKey", () => clearProviderKey()),
     vscode.commands.registerCommand("shiplogue.testProvider", () => testProvider()),
     vscode.commands.registerCommand("shiplogue.setReminderTime", () =>
-      reminder?.pickTime("What time should Shiplogue remind you daily? (24h, local)"),
+      reminder?.pickTime(t("What time should Shiplogue remind you daily? (24h, local)")),
     ),
     vscode.commands.registerCommand("shiplogue.configureShortcut", () => configureShortcut()),
     vscode.commands.registerCommand("shiplogue.connectCloud", () => connectCloud()),
@@ -192,7 +194,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("shiplogue.connectGitHub", async () => {
       const token = await githubToken(true);
       vscode.window.showInformationMessage(
-        token ? "GitHub connected — issues & PRs will be included." : "GitHub sign-in was cancelled.",
+        token ? t("GitHub connected — issues & PRs will be included.") : t("GitHub sign-in was cancelled."),
       );
     }),
   );
@@ -239,12 +241,13 @@ function buildCoverage(ctx: {
   };
 }
 
-function changedFileCount(ctx: { commits: { files: string[] }[]; touches: { file: string }[] }): number {
+function changedFileCount(ctx: { commits: { files: string[] }[]; touches: { file: string }[]; uncommittedFiles?: string[] }): number {
   const files = new Set<string>();
   for (const commit of ctx.commits) {
     for (const file of commit.files) files.add(file.replace(/^[/]/, ""));
   }
   for (const touch of ctx.touches) files.add(touch.file);
+  for (const path of ctx.uncommittedFiles ?? []) files.add(path.slice(path.indexOf("/") + 1));
   return files.size;
 }
 
@@ -292,11 +295,11 @@ async function runGenerate(
       ...(local ? { folder: local.folder } : {}),
     });
     const previous = history?.getYesterday(local?.id);
-    if (previous) {
+    if (previous && !previous.coverage?.uncommitted?.snapshotOnly) {
       const sections = getFormatSections();
       const todayLabel = sections.find((section) => section.key === "today")?.label ?? "Today";
       const previousToday =
-        extractSection(previous.markdown, [todayLabel, "Today", "Done"]) ?? previous.markdown;
+        extractSection(previous.markdown, [todayLabel, ...sectionLabels("today"), "Done"]) ?? previous.markdown;
       ctx.previousStandup = {
         date: previous.date,
         // Feed only yesterday's main/Today section; the prompt condenses it to
@@ -309,19 +312,21 @@ async function runGenerate(
       !ctx.commits.length &&
       !ctx.github.length &&
       !ctx.touches.length &&
+      !ctx.uncommittedFiles?.length &&
       !ctx.cursorPrompts.length &&
-      !previous
+      !ctx.previousStandup
     ) {
       if (epoch === generationEpoch) {
         panel.setError(
-          `No activity found today. Commit some work, then generate again.`,
+          t("No activity found today. Commit some work, then generate again."),
         );
       }
       return;
     }
-    setPhase("Writing your stand-up…");
+    setPhase(t("Writing your stand-up…"));
     const {
       text: draft,
+      pendingOnly,
       warnings,
       backend,
       verification,
@@ -333,12 +338,12 @@ async function runGenerate(
     }
     const sources = sourcesForContext(ctx.cursorPrompts);
     const coverage = buildCoverage(ctx);
-    const markdown = draft + buildReferences(ctx);
+    const markdown = draft + buildReferences(ctx, cfg().outputLanguage);
     // Surface input caps / scope fallbacks next to the activity counts, so a
     // busy day never looks silently incomplete.
     const notes: string[] = [];
     if (ctx.noFolder) {
-      notes.push("No folder open — included all projects.");
+      notes.push(t("No folder open — included all projects."));
     }
     if (ctx.truncated?.commits) {
       notes.push(`showing ${ctx.commits.length} of ${ctx.truncated.commits} commits (most recent)`);
@@ -352,6 +357,7 @@ async function runGenerate(
       notes.push(`showing ${ctx.github.length} of ${ctx.truncated.github} GitHub items (most recent)`);
     }
     if (epoch === generationEpoch) {
+      if (pendingOnly) coverage.uncommitted.snapshotOnly = true;
       const modelLabel = backend ? backendLabel(backend) : undefined;
       const generatedAt = new Date().toISOString();
       const panelVerification = verification ? toPanelVerification(verification) : undefined;
@@ -468,8 +474,8 @@ async function runGenerate(
         }
         panel.setCancelled(
           timedOut
-            ? `Generation timed out after ${timeoutSeconds}s. Increase shiplogue.generate.timeoutSeconds, or use a smaller/faster model.`
-            : "Cancelled.",
+            ? t("Generation timed out after {0}s. Increase shiplogue.generate.timeoutSeconds, or use a smaller/faster model.", timeoutSeconds)
+            : t("Cancelled."),
         );
       }
     } else if (epoch === generationEpoch) {
@@ -559,7 +565,7 @@ function openPanel(local: { id: string; name: string } | undefined): ShiploguePa
                   append: Boolean(opts.cursor),
                 });
               } catch {
-                panel.setNote("Could not load draft history.");
+                panel.setNote(t("Could not load draft history."));
               }
             });
           return;
@@ -572,13 +578,13 @@ function openPanel(local: { id: string; name: string } | undefined): ShiploguePa
             append: Boolean(opts.cursor),
           });
         } catch {
-          panel.setNote("Could not load draft history.");
+          panel.setNote(t("Could not load draft history."));
         }
       },
       onRestore: (id) => {
         const entry = draftHistory.get(id) ?? cloudHistoryCache.get(id);
         if (!entry) {
-          panel.setNote("That draft is no longer available on this device.");
+          panel.setNote(t("That draft is no longer available on this device."));
           return;
         }
         panel.setDraft({
@@ -595,12 +601,12 @@ function openPanel(local: { id: string; name: string } | undefined): ShiploguePa
           ...(entry.quality ? { quality: entry.quality } : {}),
           ...(entry.stats ? { stats: entry.stats } : {}),
         });
-        panel.setNote("Restored from history — review before copying.");
+        panel.setNote(t("Restored from history — review before copying."));
       },
       onSyncStored: (id) => {
         const entry = draftHistory.get(id) ?? cloudHistoryCache.get(id);
         if (!entry) {
-          panel.setNote("That draft is no longer available on this device.");
+          panel.setNote(t("That draft is no longer available on this device."));
           return;
         }
         void syncStoredViaCloud(panel, entry, local);
@@ -610,7 +616,7 @@ function openPanel(local: { id: string; name: string } | undefined): ShiploguePa
       },
       onFeedback: (value, backend) => {
         void feedback.recordThumbs(value, backend);
-        panel.setNote(value === "up" ? "Thanks! Glad it helped." : "Thanks — the feedback form is open.");
+        panel.setNote(value === "up" ? t("Thanks! Glad it helped.") : t("Thanks — the feedback form is open."));
       },
     },
     state,
@@ -625,7 +631,7 @@ function pushHistoryPage(panel: ShiploguePanel, opts: { query?: string; cursor?:
     const page = draftHistory.list({ ...opts, limit: 20 });
     panel.setHistoryPage({ entries: page.entries, cursor: page.cursor, append: Boolean(opts.cursor) });
   } catch {
-    panel.setNote("Could not load draft history.");
+    panel.setNote(t("Could not load draft history."));
   }
 }
 
@@ -640,15 +646,15 @@ async function syncStoredViaCloud(
   if (!cloud) return;
   if (!(await cloud.hasKey())) {
     const pick = await vscode.window.showInformationMessage(
-      "Sync needs a Shiplogue Cloud connector key. Connect one to store this draft online.",
-      "Connect Cloud",
+      t("Sync needs a Shiplogue Cloud connector key. Connect one to store this draft online."),
+      t("Connect Cloud"),
     );
-    if (pick === "Connect Cloud") await connectCloud();
+    if (pick === t("Connect Cloud")) await connectCloud();
     return;
   }
 
   const standupDate = localDateKey(new Date(entry.ts));
-  panel.setNote("Syncing via Shiplogue Cloud…");
+  panel.setNote(t("Syncing via Shiplogue Cloud…"));
   const result = await cloud.syncStandup({
     markdown: entry.markdown,
     standupDate,
@@ -661,14 +667,14 @@ async function syncStoredViaCloud(
     ...(local ? { localWorkspaceId: local.id, localWorkspaceName: local.name } : {}),
   });
   if (result.status === "synced") {
-    panel.setNote("Synced to Shiplogue Cloud.");
-    vscode.window.showInformationMessage("Draft synced to Shiplogue Cloud.");
+    panel.setNote(t("Synced to Shiplogue Cloud."));
+    vscode.window.showInformationMessage(t("Draft synced to Shiplogue Cloud."));
     return;
   }
   panel.setNote(
     result.status === "failed"
       ? `Sync failed: ${result.error}`
-      : "Cloud sync is unavailable. Enable it in settings first.",
+      : t("Cloud sync is unavailable. Enable it in settings first."),
   );
 }
 
@@ -684,15 +690,15 @@ async function sendViaCloud(
   if (!cloud) return;
   if (!(await cloud.hasKey())) {
     const pick = await vscode.window.showInformationMessage(
-      "Connect a Shiplogue project key to sync and review this stand-up in the cloud.",
-      "Connect Cloud",
+      t("Connect a Shiplogue project key to sync and review this stand-up in the cloud."),
+      t("Connect Cloud"),
     );
-    if (pick === "Connect Cloud") await connectCloud();
+    if (pick === t("Connect Cloud")) await connectCloud();
     return;
   }
 
   const entry = cachedEntry ?? (draftId ? draftHistory.get(draftId) : undefined);
-  panel.setNote("Syncing this stand-up to Shiplogue Cloud…");
+  panel.setNote(t("Syncing this stand-up to Shiplogue Cloud…"));
   const synced = await cloud.syncStandup({
     markdown,
     ...(entry?.modelLabel ? { modelLabel: entry.modelLabel } : {}),
@@ -706,19 +712,19 @@ async function sendViaCloud(
     panel.setNote(
       synced.status === "failed"
         ? `Shiplogue Cloud: ${synced.error}`
-        : "Shiplogue Cloud sync is unavailable. Enable it in settings first.",
+        : t("Shiplogue Cloud sync is unavailable. Enable it in settings first."),
     );
     return;
   }
 
-  panel.setNote("Compiling the project story in Shiplogue Cloud…");
+  panel.setNote(t("Compiling the project story in Shiplogue Cloud…"));
   try {
     await cloud.compileProject(localDateKey());
   } catch {
     /* The review page can retry compilation. */
   }
   const url = await cloud.reviewUrl(localDateKey());
-  panel.setNote("Synced. Review and confirm the project stand-up in Shiplogue Cloud.");
+  panel.setNote(t("Synced. Review and confirm the project stand-up in Shiplogue Cloud."));
   if (url) await vscode.env.openExternal(vscode.Uri.parse(url));
 }
 
@@ -766,10 +772,10 @@ async function syncDraftToCloud(
   if (cloudWarningShown) return;
   cloudWarningShown = true;
   const action = await vscode.window.showWarningMessage(
-    `Stand-up saved locally, but cloud sync failed: ${result.error}`,
-    "Cloud status",
+    t("Stand-up saved locally, but cloud sync failed: {0}", result.error),
+    t("Cloud status"),
   );
-  if (action === "Cloud status") await cloudStatus();
+  if (action === t("Cloud status")) await cloudStatus();
 }
 
 // Human label for the panel's "via …" badge.
@@ -797,7 +803,7 @@ function backendNote(meta: BackendMeta): string {
   if (meta.kind === "ollama") {
     return "Ollama";
   }
-  return "Local model";
+  return t("Local model");
 }
 
 // First-run health check: ping Ollama and verify the configured model is
@@ -824,11 +830,11 @@ async function checkOllamaHealth(): Promise<void> {
       models = (data.models ?? []).map((m) => m.name);
     } catch {
       const pick = await vscode.window.showWarningMessage(
-        "Shiplogue: Ollama isn't running — stand-ups can't be generated until it is.",
-        "How to install",
-        "Dismiss",
+        t("Shiplogue: Ollama isn't running — stand-ups can't be generated until it is."),
+        t("How to install"),
+        t("Dismiss"),
       );
-      if (pick === "How to install") {
+      if (pick === t("How to install")) {
         void vscode.env.openExternal(vscode.Uri.parse("https://ollama.com"));
       }
       return;
@@ -841,18 +847,18 @@ async function checkOllamaHealth(): Promise<void> {
       return;
     }
     const pick = await vscode.window.showWarningMessage(
-      `Shiplogue: model '${want}' isn't pulled in Ollama yet.`,
-      "Pull now",
-      "Pick another model",
-      "Dismiss",
+      t("Shiplogue: model '{0}' isn't pulled in Ollama yet.", want),
+      t("Pull now"),
+      t("Pick another model"),
+      t("Dismiss"),
     );
-    if (pick === "Pull now") {
+    if (pick === t("Pull now")) {
       const term = vscode.window.createTerminal("Shiplogue: ollama pull");
       term.show();
       term.sendText(`ollama pull ${want}`);
-    } else if (pick === "Pick another model") {
+    } else if (pick === t("Pick another model")) {
       const choice = await vscode.window.showQuickPick(models, {
-        placeHolder: "Use which installed Ollama model?",
+        placeHolder: t("Use which installed Ollama model?"),
       });
       if (choice) {
         await vscode.workspace
@@ -877,7 +883,7 @@ async function runUpdateCheck(context: vscode.ExtensionContext, force = false): 
     if (!result.updateAvailable) {
       if (force) {
         await vscode.window.showInformationMessage(
-          `Shiplogue is up to date (v${result.currentVersion}).`,
+          t("Shiplogue is up to date (v{0}).", result.currentVersion),
         );
       }
       return;
@@ -888,10 +894,10 @@ async function runUpdateCheck(context: vscode.ExtensionContext, force = false): 
     await state.setUpdatePromptedVersion(latest);
 
     const action = await vscode.window.showInformationMessage(
-      `Shiplogue v${latest} is available (you're using v${result.currentVersion}).`,
-      "Update now",
-      "Open listing",
-      "Enable auto-update",
+      t("Shiplogue v{0} is available (you're using v{1}).", latest, result.currentVersion),
+      t("Update now"),
+      t("Open listing"),
+      t("Enable auto-update"),
     );
     const listing =
       result.source === "openvsx" ||
@@ -899,7 +905,7 @@ async function runUpdateCheck(context: vscode.ExtensionContext, force = false): 
         ? OPEN_VSX_URL
         : MARKETPLACE_URL;
 
-    if (action === "Update now") {
+    if (action === t("Update now")) {
       try {
         // Asks the host's gallery to install the latest build. Works for
         // Marketplace/Open VSX installs; a manual VSIX may prompt or open the
@@ -908,9 +914,9 @@ async function runUpdateCheck(context: vscode.ExtensionContext, force = false): 
       } catch {
         void vscode.env.openExternal(vscode.Uri.parse(listing));
       }
-    } else if (action === "Open listing") {
+    } else if (action === t("Open listing")) {
       void vscode.env.openExternal(vscode.Uri.parse(listing));
-    } else if (action === "Enable auto-update") {
+    } else if (action === t("Enable auto-update")) {
       // The extension cannot change this setting itself; open the exact toggle.
       await vscode.commands.executeCommand(
         "workbench.action.openSettings",

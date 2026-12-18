@@ -1,3 +1,4 @@
+import { agentLocale } from "../locale";
 // MCP stdio server. Tool descriptions double as the contract for the Claude
 // Code/Cursor/Codex skills: get_activity is read-only, save_standup persists an
 // agent-authored draft, and no tool requires a model provider key.
@@ -274,7 +275,8 @@ export function createServer(version = agentVersion()): McpServer {
       contents: [{
         uri: panelUri,
         mimeType: "text/html;profile=mcp-app",
-        text: fs.readFileSync(path.join(__dirname, "panel.html"), "utf8"),
+        text: fs.readFileSync(path.join(__dirname, "panel.html"), "utf8")
+          .replace('lang="en"', `lang="${agentLocale()}"`),
       }],
     }),
   );

@@ -9,6 +9,69 @@ type DraftStats = {
 type DraftSummary = { date: string; revision: number; source?: string; stats?: DraftStats; quality?: { score: number } };
 type Draft = DraftSummary & { markdown: string; plainText: string; cloud: { configured: boolean; autoSync: boolean } };
 
+const translations: Record<string, string> = {
+  "Sync failed": "Échec de la synchronisation",
+  "Latest draft": "Dernier brouillon",
+  "Daily stand-up": "Point quotidien",
+  "Verified": "Vérifié",
+  "Draft": "Brouillon",
+  "History": "Historique",
+  "Loading…": "Chargement…",
+  "Loading draft…": "Chargement du brouillon…",
+  "Copy": "Copier",
+  "Regenerate": "Régénérer",
+  "Sync to Cloud": "Synchroniser",
+  "Draft history": "Historique des brouillons",
+  "Select a draft.": "Sélectionnez un brouillon.",
+  "Agent run": "Exécution de l’agent",
+  "Models used": "Modèles utilisés",
+  "Cloud not connected": "Cloud déconnecté",
+  "Connect a Shiplogue project to sync drafts.": "Connectez un projet Shiplogue pour synchroniser les brouillons.",
+  "Set Cloud key": "Définir la clé",
+  "Sync now": "Synchroniser",
+  "Auto-sync after save": "Synchronisation automatique après enregistrement",
+  "Only when Cloud is connected": "Si le cloud est connecté",
+  "Captured": "Sources",
+  "Connect Shiplogue Cloud": "Connecter Shiplogue Cloud",
+  "Paste your Shiplogue project key. It is stored locally by the agent and never sent to the model.": "Collez la clé du projet Shiplogue. L’agent la conserve localement sans la transmettre au modèle.",
+  "Local storage only · mode 0600 · never in the repo or plugin files": "Stockage local uniquement · mode 0600 · hors du dépôt et des extensions",
+  "Cancel": "Annuler",
+  "Save key": "Enregistrer",
+  "Search drafts...": "Rechercher…",
+  "Toggle auto-sync": "Activer ou désactiver la synchronisation automatique",
+  "Cloud connected": "Cloud connecté",
+  "Draft saved locally · Cloud sync optional": "Enregistré localement · Synchronisation facultative",
+  "Tool calls": "Appels d’outils",
+  "Prompts": "Requêtes",
+  "Files changed": "Fichiers modifiés",
+  "Tokens": "Jetons",
+  "Estimated cost": "Coût estimé",
+  "No stats yet.": "Pas encore de statistiques.",
+  "No model data.": "Aucune donnée sur les modèles.",
+  "none": "aucun",
+  "no stats": "aucune statistique",
+  "No drafts yet.": "Aucun brouillon.",
+  "Synced": "Synchronisé",
+  "Syncing…": "Synchronisation…",
+  "Tool failed": "Échec de l’outil",
+  "editorial score": "note de rédaction",
+  "revision": "révision",
+  "Could not load Shiplogue": "Échec du chargement de Shiplogue"
+};
+const tr = (key: string) => document.documentElement.lang.startsWith("fr") ? translations[key] || key : key;
+
+// Translate only the initial static markup, before inserting any draft content.
+const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+while (nodes.nextNode()) {
+  const node = nodes.currentNode;
+  if (node.parentElement?.tagName === "SCRIPT") continue;
+  const value = node.textContent?.trim();
+  if (value && translations[value]) node.textContent = node.textContent!.replace(value, tr(value));
+}
+for (const attr of ["placeholder", "aria-label"]) {
+  document.querySelectorAll(`[${attr}]`).forEach(el => el.setAttribute(attr, tr(el.getAttribute(attr)!)));
+}
+
 const app = new App({ name: "Shiplogue", version: "1.0.0" });
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 let history: DraftSummary[] = [];
@@ -17,7 +80,7 @@ let cloud = { configured: false, autoSync: false };
 
 async function tool<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   const result = await app.callServerTool({ name, arguments: args });
-  if (result.isError) throw new Error(result.content?.find((item) => item.type === "text")?.text ?? "Tool failed");
+  if (result.isError) throw new Error(result.content?.find((item) => item.type === "text")?.text ?? tr("Tool failed"));
   if (result.structuredContent) return result.structuredContent as T;
   const text = result.content?.find((item) => item.type === "text")?.text ?? "";
   return JSON.parse(text) as T;
@@ -54,30 +117,30 @@ function renderStats(draft?: Draft) {
   $("metaCount").textContent = draft ? `${draft.stats?.commits ?? 0} commits` : "—";
   $("metaSessions").textContent = draft?.stats ? `· ${draft.stats.sessions} sessions` : "";
   $("stats").innerHTML = stats ? [
-    ["Sessions", stats.sessions], ["Prompts", stats.prompts], ["Tool calls", stats.toolCalls],
-    ["Commits", stats.commits], ["Files changed", stats.filesTouched],
-    ["Tokens", `${Math.round((stats.tokens.input + stats.tokens.output) / 100) / 10}k`],
-  ].map(([label, value]) => `<div class="kv"><span>${label}</span><b>${value}</b></div>`).join("") + `<div class="cost"><span>Estimated cost</span><b>$${stats.tokens.costUsd.toFixed(2)}</b></div>` : `<div class="empty">No stats yet.</div>`;
-  $("models").innerHTML = stats?.models?.length ? `<div class="models">${stats.models.map((model) => `<div class="model"><i></i><b>${esc(model.model)}</b><span>${model.sessions} sessions · ${Math.round(model.total / 100) / 10}k tok · $${model.costUsd.toFixed(2)}</span></div>`).join("")}</div>` : `<div class="empty">No model data.</div>`;
-  $("sources").textContent = stats ? Object.keys(stats.sources).join(" · ") || "none" : "—";
+    ["Sessions", stats.sessions], [tr("Prompts"), stats.prompts], [tr("Tool calls"), stats.toolCalls],
+    ["Commits", stats.commits], [tr("Files changed"), stats.filesTouched],
+    [tr("Tokens"), `${Math.round((stats.tokens.input + stats.tokens.output) / 100) / 10}k`],
+  ].map(([label, value]) => `<div class="kv"><span>${esc(String(label))}</span><b>${value}</b></div>`).join("") + `<div class="cost"><span>${esc(tr("Estimated cost"))}</span><b>$${stats.tokens.costUsd.toFixed(2)}</b></div>` : `<div class="empty">${esc(tr("No stats yet."))}</div>`;
+  $("models").innerHTML = stats?.models?.length ? `<div class="models">${stats.models.map((model) => `<div class="model"><i></i><b>${esc(model.model)}</b><span>${model.sessions} sessions · ${Math.round(model.total / 100) / 10}k tok · $${model.costUsd.toFixed(2)}</span></div>`).join("")}</div>` : `<div class="empty">${esc(tr("No model data."))}</div>`;
+  $("sources").textContent = stats ? Object.keys(stats.sources).join(" · ") || tr("none") : "—";
 }
 function renderCloud() {
-  $("cloudLabel").textContent = cloud.configured ? "Cloud connected" : "Cloud not connected";
-  $("cloudSub").textContent = cloud.configured ? "Draft saved locally · Cloud sync optional" : "Connect a Shiplogue project to sync drafts.";
+  $("cloudLabel").textContent = cloud.configured ? tr("Cloud connected") : tr("Cloud not connected");
+  $("cloudSub").textContent = cloud.configured ? tr("Draft saved locally · Cloud sync optional") : tr("Connect a Shiplogue project to sync drafts.");
   $("autoSync").classList.toggle("on", cloud.autoSync);
   $("syncSideBtn").classList.toggle("hidden", !cloud.configured);
 }
 function renderDraft(draft: Draft) {
   selected = draft;
   $("draft").innerHTML = md(draft.markdown);
-  $("verifyText").textContent = `${draft.quality?.score ?? "—"}/100 editorial score`;
-  $("verifySub").textContent = `${draft.date} · revision ${draft.revision}`;
+  $("verifyText").textContent = `${draft.quality?.score ?? "—"}/100 ${tr("editorial score")}`;
+  $("verifySub").textContent = `${draft.date} · ${tr("revision")} ${draft.revision}`;
   renderStats(draft);
 }
 function renderHistory() {
   const query = $<HTMLInputElement>("search").value.toLowerCase();
   const items = history.filter((item) => item.date.includes(query));
-  $("historyList").innerHTML = items.map((item) => `<div class="hist-item ${selected?.date === item.date ? "on" : ""}" data-date="${item.date}"><div class="d">${item.date}</div><div class="m">${item.source ?? "agent"} · ${item.stats ? `${Math.round((item.stats.tokens.input + item.stats.tokens.output) / 100) / 10}k tok · $${item.stats.tokens.costUsd.toFixed(2)}` : "no stats"}</div></div>`).join("") || `<div class="empty">No drafts yet.</div>`;
+  $("historyList").innerHTML = items.map((item) => `<div class="hist-item ${selected?.date === item.date ? "on" : ""}" data-date="${item.date}"><div class="d">${item.date}</div><div class="m">${item.source ?? "agent"} · ${item.stats ? `${Math.round((item.stats.tokens.input + item.stats.tokens.output) / 100) / 10}k tok · $${item.stats.tokens.costUsd.toFixed(2)}` : tr("no stats")}</div></div>`).join("") || `<div class="empty">${esc(tr("No drafts yet."))}</div>`;
   document.querySelectorAll<HTMLElement>(".hist-item").forEach((el) => el.addEventListener("click", async () => {
     const date = el.dataset.date!;
     await selectDraft(date); renderHistory();
@@ -86,8 +149,8 @@ function renderHistory() {
 async function selectDraft(date?: string) {
   const draft = await tool<Draft>("get_draft", date ? { date } : {});
   renderDraft(draft);
-  $("historyTitle").textContent = date ? `Draft · ${date}` : "Latest draft";
-  $("historySub").textContent = `${draft.source ?? "agent"} · revision ${draft.revision}`;
+  $("historyTitle").textContent = date ? `${tr("Draft")} · ${date}` : tr("Latest draft");
+  $("historySub").textContent = `${draft.source ?? "agent"} · ${tr("revision")} ${draft.revision}`;
   $("historyDraft").innerHTML = md(draft.markdown);
 }
 async function refresh() {
@@ -104,9 +167,9 @@ async function toggleAuto() {
 }
 async function syncDraft() {
   if (!selected) return;
-  $("syncBtn").textContent = "Syncing…";
-  try { await tool("sync_standup", { date: selected.date }); $("syncBtn").textContent = "Synced"; setTimeout(() => $("syncBtn").textContent = "Sync to Cloud", 1800); }
-  catch { $("syncBtn").textContent = "Sync failed"; }
+  $("syncBtn").textContent = tr("Syncing…");
+  try { await tool("sync_standup", { date: selected.date }); $("syncBtn").textContent = tr("Synced"); setTimeout(() => $("syncBtn").textContent = tr("Sync to Cloud"), 1800); }
+  catch { $("syncBtn").textContent = tr("Sync failed"); }
 }
 function modal(open: boolean) { $("cloudModal").classList.toggle("on", open); }
 $("tabDraft").addEventListener("click", () => { $("viewDraft").classList.remove("hidden"); $("viewHistory").classList.add("hidden"); $("tabDraft").classList.add("active"); $("tabHistory").classList.remove("active"); });
@@ -125,4 +188,4 @@ $("copyBtn").addEventListener("click", () => navigator.clipboard?.writeText(sele
 $("search").addEventListener("input", renderHistory);
 
 app.ontoolresult = () => void refresh().catch(() => {});
-app.connect().then(refresh).catch((error) => { $("draft").textContent = `Could not load Shiplogue: ${error instanceof Error ? error.message : String(error)}`; });
+app.connect().then(refresh).catch((error) => { $("draft").textContent = `${tr("Could not load Shiplogue")}: ${error instanceof Error ? error.message : String(error)}`; });

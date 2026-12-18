@@ -1,3 +1,4 @@
+import { t } from "../locale";
 import * as vscode from "vscode";
 import {
   ActiveProviderType,
@@ -38,7 +39,7 @@ function orderedTypes(): ActiveProviderType[] {
 async function pickType(placeHolder: string): Promise<ActiveProviderType | undefined> {
   const items = orderedTypes().map((type) => ({
     label: labelOf(type),
-    description: type === cfg().providerType ? "currently configured" : undefined,
+    description: type === cfg().providerType ? t("currently configured") : undefined,
     type,
   }));
   const picked = (await vscode.window.showQuickPick(items, { placeHolder })) as
@@ -58,8 +59,8 @@ async function listModels(config: ProviderConfig): Promise<string[]> {
   } catch (e) {
     // A model list is a convenience, not a requirement: report and let the
     // user type the id instead.
-    const message = e instanceof ProviderError ? e.message : "Could not list models.";
-    void vscode.window.showWarningMessage(`Shiplogue: ${message} You can enter a model id manually.`);
+    const message = e instanceof ProviderError ? e.message : t("Could not list models.");
+    void vscode.window.showWarningMessage(t("Shiplogue: {0} You can enter a model id manually.", message));
     return [];
   }
 }
@@ -69,16 +70,16 @@ async function pickModel(config: ProviderConfig): Promise<string | undefined> {
   if (models.length > 0) {
     // Cancel means cancel; manual entry is the fallback when listing failed.
     return vscode.window.showQuickPick(models, {
-      placeHolder: `Which ${labelOf(config.type)} model should write your stand-up?`,
+      placeHolder: t("Which {0} model should write your stand-up?", labelOf(config.type)),
       matchOnDescription: false,
     });
   }
   const typed = await vscode.window.showInputBox({
-    title: `Shiplogue: ${labelOf(config.type)} model`,
-    prompt: "Model id to use for generating stand-ups.",
+    title: t("Shiplogue: {0} model", labelOf(config.type)),
+    prompt: t("Model id to use for generating stand-ups."),
     value: cfg().providerModel,
     ignoreFocusOut: true,
-    validateInput: (v) => (v.trim() ? undefined : "A model id is required."),
+    validateInput: (v) => (v.trim() ? undefined : t("A model id is required.")),
   });
   return typed?.trim() || undefined;
 }
@@ -110,7 +111,7 @@ async function pickPreset(): Promise<EndpointPreset | undefined> {
     preset,
   }));
   const picked = (await vscode.window.showQuickPick(items, {
-    placeHolder: "Which OpenAI-compatible endpoint?",
+    placeHolder: t("Which OpenAI-compatible endpoint?"),
   })) as { preset: EndpointPreset } | undefined;
   return picked?.preset;
 }
@@ -124,11 +125,11 @@ async function setConfigValue(key: string, value: string): Promise<void> {
 export async function setProviderKey(): Promise<void> {
   if (!secretStorageAvailable()) {
     void vscode.window.showErrorMessage(
-      "Shiplogue: this editor does not expose secret storage, so API keys can't be saved. Use Ollama instead.",
+      t("Shiplogue: this editor does not expose secret storage, so API keys can't be saved. Use Ollama instead."),
     );
     return;
   }
-  const type = await pickType("Which provider should write your stand-ups?");
+  const type = await pickType(t("Which provider should write your stand-ups?"));
   if (!type) {
     return;
   }
@@ -154,11 +155,11 @@ export async function setProviderKey(): Promise<void> {
     }
     keyRequired = preset.requiresKey;
     const raw = await vscode.window.showInputBox({
-      title: `Shiplogue: ${preset.label} base URL`,
-      prompt: "Base URL of the OpenAI-compatible API (for example http://localhost:1234/v1).",
+      title: t("Shiplogue: {0} base URL", preset.label),
+      prompt: t("Base URL of the OpenAI-compatible API (for example http://localhost:1234/v1)."),
       value: preset.baseUrl || cfg().providerBaseUrl || "http://localhost:1234/v1",
       ignoreFocusOut: true,
-      validateInput: (v) => (/^https?:\/\/\S+$/i.test(v.trim()) ? undefined : "Enter an http(s) URL."),
+      validateInput: (v) => (/^https?:\/\/\S+$/i.test(v.trim()) ? undefined : t("Enter an http(s) URL.")),
     });
     if (!raw) {
       return;
@@ -175,22 +176,22 @@ export async function setProviderKey(): Promise<void> {
   }
 
   const key = await vscode.window.showInputBox({
-    title: `Shiplogue: ${label} API key`,
+    title: t("Shiplogue: {0} API key", label),
     prompt:
       !keyRequired && !existingKey
-        ? "API key, if the endpoint needs one. Stored in the OS keychain, never in settings."
+        ? t("API key, if the endpoint needs one. Stored in the OS keychain, never in settings.")
         : existingKey
-          ? `A ${label} key is already stored. Paste a new one, or leave blank to keep it.`
-          : `Paste your ${label} API key. It is stored in the OS keychain (VS Code SecretStorage), never in settings or logs.`,
+          ? t("A {0} key is already stored. Paste a new one, or leave blank to keep it.", label)
+          : t("Paste your {0} API key. It is stored in the OS keychain (VS Code SecretStorage), never in settings or logs.", label),
     password: true,
     ignoreFocusOut: true,
     validateInput: (v) => {
       const trimmed = v.trim();
       if (!trimmed && keyRequired && !existingKey) {
-        return "A key is required for this provider.";
+        return t("A key is required for this provider.");
       }
       if (/\s/.test(trimmed)) {
-        return "Keys don't contain spaces — check for a copy/paste error.";
+        return t("Keys don't contain spaces — check for a copy/paste error.");
       }
       return undefined;
     },
@@ -237,7 +238,7 @@ export async function setProviderKey(): Promise<void> {
       await setConfigValue("provider.model", "");
     }
     void vscode.window.showInformationMessage(
-      `Shiplogue: ${label} key saved, but no model chosen yet. Run "Shiplogue: Set API Key" again to finish.`,
+      t("Shiplogue: {0} key saved, but no model chosen yet. Run \"Shiplogue: Set API Key\" again to finish.", label),
     );
     return;
   }
@@ -246,16 +247,16 @@ export async function setProviderKey(): Promise<void> {
   await setConfigValue("model.backend", "provider");
 
   void vscode.window.showInformationMessage(
-    `Shiplogue will use ${label} — ${model}. Run "Shiplogue: Test Provider" to check the key.`,
+    t("Shiplogue will use {0} — {1}. Run \"Shiplogue: Test Provider\" to check the key.", label, model),
   );
 }
 
 export async function clearProviderKey(): Promise<void> {
   if (!secretStorageAvailable()) {
-    void vscode.window.showErrorMessage("Shiplogue: this editor does not expose secret storage.");
+    void vscode.window.showErrorMessage(t("Shiplogue: this editor does not expose secret storage."));
     return;
   }
-  const type = await pickType("Remove the stored API key for which provider?");
+  const type = await pickType(t("Remove the stored API key for which provider?"));
   if (!type) {
     return;
   }
@@ -265,7 +266,7 @@ export async function clearProviderKey(): Promise<void> {
     await setConfigValue("model.backend", "auto");
   }
   void vscode.window.showInformationMessage(
-    `Shiplogue: removed the stored ${labelOf(type)} key.`,
+    t("Shiplogue: removed the stored {0} key.", labelOf(type)),
   );
 }
 
@@ -300,7 +301,7 @@ export async function testProvider(): Promise<void> {
       config,
     );
     void vscode.window.showInformationMessage(
-      `Shiplogue: ${label} works — ${config.model} replied "${redactSecrets(res.text).slice(0, 40)}".`,
+      t("Shiplogue: {0} works — {1} replied \"{2}\".", label, config.model, redactSecrets(res.text).slice(0, 40)),
     );
   } catch (e) {
     const message =

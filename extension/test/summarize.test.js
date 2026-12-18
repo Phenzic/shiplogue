@@ -642,3 +642,29 @@ test("R7 trims a heavy prompt to the configured context before sending", async (
     },
   );
 });
+
+test("French output keeps English UI and uses the same language for repairs", async () => {
+  stub.setConfig({ "shiplogue.outputLanguage": "fr-CA", "shiplogue.interfaceLanguage": "en" });
+  await withOllama(() => themeDraft(1).replace("Keep going.", "Continuer."), async server => {
+    const result = await generateStandup(baseCtx());
+    assert.match(server.requests[0].body.prompt, /No saved report for Yesterday/);
+    for (const req of server.requests) assert.match(req.body.prompt, /in French\./);
+    assert.equal(result.document.labels.today, "Aujourd’hui");
+    assert.match(result.text, /\*\*Prochaines étapes\*\*\n- Continuer\./);
+    assert.match(result.text, /\*\*Blocages\*\*\n- Aucun/);
+  });
+});
+
+test("a flat repair cannot revive an unsupported theme from the original document", async () => {
+  let calls = 0;
+  await withOllama(() => ++calls === 1
+    ? "**Today**\n### Login [feature]\nAdded a password reset flow.\n**Next**\n- None"
+    : "**Today**\n- Investigating translations.", async () => {
+    const draft = await generateStandup(baseCtx({ commits: [], cursorPrompts: [{ ts: "2026-01-01T00:00:00Z", text: "Investigate translations" }] }));
+    assert.equal(calls, 2);
+    assert.equal(draft.document, undefined);
+    assert.doesNotMatch(draft.text, /password reset/);
+    assert.match(draft.text, /Investigating translations/);
+    assert.equal(draft.verification.needsReview, false);
+  });
+});

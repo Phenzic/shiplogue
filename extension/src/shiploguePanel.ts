@@ -1,3 +1,4 @@
+import { t } from "./locale";
 import * as vscode from "vscode";
 import { cfg } from "./config";
 import { DetailLevel, State, Tone } from "./state";
@@ -149,7 +150,7 @@ export class ShiploguePanel {
     this.panel.webview.postMessage({ kind: "error", message });
   }
 
-  setCancelled(message = "Cancelled."): void {
+  setCancelled(message = t("Cancelled.")): void {
     this.panel.webview.postMessage({ kind: "cancelled", message });
   }
 
@@ -181,7 +182,7 @@ export class ShiploguePanel {
     switch (msg.kind) {
       case "copy":
         await vscode.env.clipboard.writeText(msg.text ?? "");
-        vscode.window.showInformationMessage(`Copied ${msg.label ?? "text"} to clipboard.`);
+        vscode.window.showInformationMessage(t("Copied {0} to clipboard.", msg.label ?? "text"));
         this.callbacks.onCopy?.(
           msg.label === "plain text" ? "plain" : "markdown",
           msg.text ?? "",

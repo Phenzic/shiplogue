@@ -94,3 +94,15 @@ test("repoSlug handles ssh, https and non-GitHub remotes", async () => {
   const plain = tmpDir("standup-plain-");
   assert.equal(await repoSlug(plain), null);
 });
+
+test("pending paths include staged renames and nested Unicode files, excluding private paths", async () => {
+  const { dir, run } = makeGitRepo();
+  run(["mv", "a.ts", "renamed file.ts"]);
+  fs.mkdirSync(path.join(dir, "new"));
+  fs.writeFileSync(path.join(dir, "new", "français.ts"), "not exposed");
+  fs.writeFileSync(path.join(dir, "new", ".env"), "secret");
+  fs.writeFileSync(path.join(dir, "b.md"), "updated");
+  const { collectUncommittedFiles } = require("../out/core");
+  assert.deepEqual((await collectUncommittedFiles([{ name: "demo", path: dir }])).sort(),
+    ["demo/b.md", "demo/new/français.ts", "demo/renamed file.ts"]);
+});

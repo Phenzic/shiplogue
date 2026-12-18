@@ -133,7 +133,7 @@ export class WeeklyRecapScheduler {
     try {
       const now = new Date();
       if (!manual && !cfg().weeklyRecapEnabled) return undefined;
-      const recap = buildWeeklyRecap(this.history.recent(7, now), now);
+      const recap = buildWeeklyRecap(this.history.recent(7, now), now, cfg().outputLanguage);
       if (!recap) return undefined;
 
       const entry = this.draftHistory.add({

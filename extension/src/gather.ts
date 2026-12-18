@@ -1,3 +1,4 @@
+import { t } from "./locale";
 import * as vscode from "vscode";
 import { Store } from "./store";
 import { cfg } from "./config";
@@ -59,17 +60,17 @@ export async function gatherContext(store: Store, opts: GatherOptions = {}): Pro
   const token = await githubToken(false);
   // Sequential phases (not Promise.all) so the progress label actually says
   // which source is slow.
-  onPhase?.("Gathering commits…");
+  onPhase?.(t("Gathering commits…"));
   let commits = await collectCommits(since, until, signal, folders);
   const uncommittedFiles = await collectUncommittedFiles(signal, folders);
   const diffStats = await collectDiffStats(since, until, signal, folders);
   checkAborted();
-  onPhase?.("Gathering GitHub activity…");
+  onPhase?.(t("Gathering GitHub activity…"));
   let github = await collectGitHub(token, c.githubRepos, since, signal, folders);
   checkAborted();
   let cursorPrompts: Awaited<ReturnType<typeof collectAllPrompts>> = [];
   if (c.cursorEnabled) {
-    onPhase?.("Gathering Cursor prompts…");
+    onPhase?.(t("Gathering Cursor prompts…"));
     cursorPrompts = await collectAllPrompts(since, until, folderPaths, signal);
     checkAborted();
   }

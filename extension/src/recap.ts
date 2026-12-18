@@ -1,6 +1,7 @@
 import { StandupRecord, localDateKey } from "./standupStore";
 import { unionSources, type SourceId } from "./sources";
-import { getFormatSections } from "./formatProfile";
+import { reports, sectionLabels } from "./core/i18n";
+import { recapLocale } from "./recapLocale";
 
 export interface WeeklyRecap {
   title: string;
@@ -63,21 +64,7 @@ function sectionItems(markdown: string, labels: string[]): RecapItem[] {
 }
 
 function labelsFor(key: "today" | "yesterday" | "next" | "blockers", fallback: string[]): string[] {
-  const label = getFormatSections().find((section) => section.key === key)?.label;
-  return label ? [label, ...fallback] : fallback;
-}
-
-function rangeLabel(records: StandupRecord[]): string {
-  const dates = records.map((record) => record.date).sort();
-  const start = dates[0];
-  const end = dates[dates.length - 1];
-  if (!start || !end) return "";
-  if (start === end) return start;
-  return `${start} – ${end}`;
-}
-
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
+  return [...sectionLabels(key), ...fallback];
 }
 
 /**
@@ -87,11 +74,15 @@ function plural(n: number, one: string, many = `${one}s`): string {
 export function buildWeeklyRecap(
   records: StandupRecord[],
   now = new Date(),
+  language = "en",
 ): WeeklyRecap | undefined {
+  const { t, plural, date, across } = recapLocale(language);
   const cutoff = new Date(now);
   cutoff.setDate(cutoff.getDate() - 7);
   const cutoffKey = localDateKey(cutoff);
   const recent = records
+    // A working-tree snapshot is not evidence of shipped work.
+    .filter((record) => !record.coverage?.uncommitted?.snapshotOnly)
     .filter((record) => record.date >= cutoffKey && record.date <= localDateKey(now))
     .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -107,7 +98,7 @@ export function buildWeeklyRecap(
   let bulletCount = 0;
 
   for (const record of recent) {
-    const project = record.projectName?.trim() || "Workspace";
+    const project = record.projectName?.trim() || t("Workspace");
     const items: RecapItem[] = record.document
       ? record.document.today.map((theme) => ({
           text: theme.summary,
@@ -130,7 +121,7 @@ export function buildWeeklyRecap(
   // Older drafts may predate the Today section; fall back to Yesterday.
   if (bulletCount === 0) {
     for (const record of recent) {
-      const project = record.projectName?.trim() || "Workspace";
+      const project = record.projectName?.trim() || t("Workspace");
       for (const item of sectionItems(record.markdown, yesterdayLabels)) {
         const key = item.text.toLowerCase();
         if (seen.has(key)) continue;
@@ -147,7 +138,8 @@ export function buildWeeklyRecap(
 
   const projects = [...byProject.keys()].sort((a, b) => a.localeCompare(b));
   const sources = unionSources(recent.map((record) => record.sources));
-  const range = rangeLabel(recent);
+  const dates = [...new Set(recent.map(record => date(record.date)))];
+  const range = dates.length === 1 ? dates[0] : dates[0] + " – " + dates[dates.length - 1];
 
   let commits = 0;
   let files = 0;
@@ -167,27 +159,29 @@ export function buildWeeklyRecap(
   }
 
   const latest = recent[recent.length - 1];
+  const hasContent = (text: string) =>
+    !Object.values(reports).some(r => r.none.toLowerCase() === text.replace(/\.$/, "").toLowerCase());
   const nextItems = (latest.document?.next ?? sectionItems(latest.markdown, nextLabels).map((item) => item.text))
-    .filter((text) => !/^none\.?$/i.test(text));
+    .filter(hasContent);
   const blockers = (latest.document?.blockers ?? sectionItems(latest.markdown, blockerLabels).map((item) => item.text))
-    .filter((text) => !/^none\.?$/i.test(text));
+    .filter(hasContent);
 
-  const lines: string[] = ["# Weekly recap", "", `**${range}**`, "", "**Week at a glance**"];
+  const lines: string[] = ["# " + t("Weekly recap"), "", `**${range}**`, "", "**" + t("Week at a glance") + "**"];
   lines.push(
-    `- ${plural(recent.length, "daily stand-up")} across ${plural(projects.length, "project")}`,
+    `- ${plural(recent.length, "daily stand-up")}${across}${plural(projects.length, "project")}`,
   );
   const countBits: string[] = [];
   if (commits) countBits.push(plural(commits, "commit"));
-  if (files) countBits.push(`${plural(files, "file")} touched`);
+  if (files) countBits.push(plural(files, "file touched"));
   if (prs) countBits.push(plural(prs, "merged PR"));
   if (issues) countBits.push(plural(issues, "closed issue"));
   if (prs === 0 && issues === 0 && github) countBits.push(plural(github, "GitHub item"));
   if (prompts) countBits.push(plural(prompts, "AI prompt"));
   if (sessions) countBits.push(plural(sessions, "AI session"));
   if (countBits.length) lines.push(`- ${countBits.join(" · ")}`);
-  if (sources.length) lines.push(`- Sources: ${sources.join(", ")}`);
+  if (sources.length) lines.push(`- ${t("Sources")}: ${sources.join(", ")}`);
 
-  lines.push("", "**What I shipped**");
+  lines.push("", "**" + t("What I shipped") + "**");
   for (const project of projects) {
     if (projects.length > 1) lines.push("", `### ${project}`);
     for (const item of byProject.get(project) ?? []) {
@@ -200,13 +194,13 @@ export function buildWeeklyRecap(
   }
 
   if (nextItems.length || blockers.length) {
-    lines.push("", "**Carrying forward**");
+    lines.push("", "**" + t("Carrying forward") + "**");
     for (const text of nextItems) lines.push(`- ${text}`);
-    for (const text of blockers) lines.push(`- Blocked: ${text}`);
+    for (const text of blockers) lines.push(`- ${t("Blocked")}: ${text}`);
   }
 
   return {
-    title: `Weekly recap · ${range}`,
+    title: `${t("Weekly recap")} · ${range}`,
     markdown: lines.join("\n"),
     sources,
     projects,
@@ -215,7 +209,7 @@ export function buildWeeklyRecap(
       commits,
       files,
       github,
-      notes: [`Compiled from ${plural(recent.length, "daily draft")}`],
+      notes: [`${t("Compiled from")} ${plural(recent.length, "daily draft")}`],
     },
   };
 }

@@ -187,7 +187,7 @@ export async function collectCommitActivity(
   return out;
 }
 
-/** Uncommitted paths only (no contents), local metadata for the coverage strip. */
+/** Current working tree, including staged and untracked files. Never read file contents. */
 export async function collectUncommittedFiles(
   folders: readonly FolderRef[],
   signal?: AbortSignal,
@@ -197,9 +197,14 @@ export async function collectUncommittedFiles(
     const cwd = folder.path;
     if (!(await isRepo(cwd, signal))) continue;
     try {
-      const status = await git(cwd, ["status", "--porcelain"], signal);
-      for (const line of status.split("\n")) {
-        const file = line.slice(3).trim();
+      // NUL records preserve Unicode, whitespace and literal arrows in file names.
+      // With -z, renames/copies put the destination first, then the old path.
+      const status = await git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all"], signal);
+      const records = status.split("\0");
+      for (let i = 0; i < records.length; i++) {
+        const line = records[i];
+        const file = line.slice(3);
+        if (/[RC]/.test(line.slice(0, 2))) i++;
         if (file && !isPrivatePath(file, cwd)) {
           out.add(`${folder.name}/${file}`);
         }

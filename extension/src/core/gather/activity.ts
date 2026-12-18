@@ -185,6 +185,17 @@ export function contextToText(
     lines.push("");
   }
 
+  const pending = ctx.uncommittedFiles ?? [];
+  if (pending.length) {
+    const shown = pending.slice(0, touchCap);
+    lines.push(`## Uncommitted paths (showing ${shown.length} of ${pending.length}, undated snapshot, not completed work)`);
+    for (const path of shown) {
+      // Keep each untrusted path on one line, even if its name contains newlines.
+      lines.push("- " + JSON.stringify(path.slice(0, 240)));
+    }
+    lines.push("");
+  }
+
   if (lines.length === 0) {
     lines.push("(No tracked activity in this window.)");
   }

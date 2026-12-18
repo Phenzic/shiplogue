@@ -1,7 +1,10 @@
+import { t } from "./locale";
+import { pendingDraft } from "./core/pending";
+import { localizeDraft, sectionLabels } from "./core/i18n";
 import { cfg } from "./config";
 import { StandupContext } from "./types";
 import { enforceSublists, limitSectionBullets } from "./format";
-import { parseStandupDocument, renderStandupCopy, type StandupDocument } from "./standupDocument";
+import { normalizeSectionHeadings, localizeDocument, parseStandupDocument, renderStandupCopy, type StandupDocument } from "./standupDocument";
 import { scoreStandupDocument, type StandupQuality } from "./standupQuality";
 import { getFormatSections } from "./formatProfile";
 import { verifyClaims, Verification } from "./grounding";
@@ -17,38 +20,39 @@ export { OllamaError } from "./model/ollama";
 // The extension adapter supplies the current settings; core/prompt stays pure
 // so the agent can build the same prompt from its own skill/CLI options.
 function buildPrompt(ctx: StandupContext): string {
-  return buildPromptCore(ctx, { detail: cfg().detail, tone: cfg().tone });
+  return buildPromptCore(ctx, { detail: cfg().detail, tone: cfg().tone, outputLanguage: cfg().outputLanguage });
 }
 
-function countPrimaryBullets(text: string, label: string): number {
-  const target = label.trim().toLowerCase();
-  const lines = text.split("\n");
-  let inPrimary = false;
-  let count = 0;
-  for (const line of lines) {
-    const heading = line.trim().match(/^\*\*(.+?)\*\*$/);
-    if (heading) {
-      if (inPrimary) break;
-      if (heading[1].trim().toLowerCase() === target) {
-        inPrimary = true;
-      }
-      continue;
-    }
-    if (inPrimary && /^- /.test(line)) {
-      count++;
+// Run the same checks on each candidate. Never pair repaired Markdown with
+// an earlier document, since the preview and sync code prefer that document.
+function assess(text: string, ctx: StandupContext) {
+  let formatted = normalizeSectionHeadings(enforceSublists(text));
+  if (!ctx.previousStandup?.markdown.trim()) {
+    const yesterday = new Set(sectionLabels("yesterday").map(label => label.toLowerCase()));
+    const lines = formatted.split("\n");
+    const start = lines.findIndex(line => yesterday.has(line.trim().match(/^\*\*(.+?)\*\*$/)?.[1].toLowerCase() ?? ""));
+    if (start >= 0) {
+      let end = start + 1;
+      while (end < lines.length && !/^(?:\*\*.+\*\*|### .+)$/.test(lines[end].trim())) end++;
+      lines.splice(start + 1, end - start - 1, "- None", "");
+      formatted = lines.join("\n").trimEnd();
     }
   }
-  return count;
+  const verification = verifyClaims(formatted, ctx);
+  const document = parseStandupDocument(verification.cleanDraft);
+  const quality: StandupQuality = document
+    ? scoreStandupDocument(document, ctx)
+    : { score: 0, issues: ["Use the required theme format: ### Theme title [tag] under Today."] };
+  return { verification, document, quality };
 }
-
 
 export interface GenerateResult {
   text: string;
   // Human-readable notes about deterministic post-processing (e.g. grounding
   // removals) — surfaced in the panel status line.
   warnings: string[];
-  // Which engine produced the draft, so the panel can show it. Absent only if
-  // the backend failed before returning text.
+  pendingOnly?: boolean;
+  // File-only snapshots do not invoke a model.
   backend?: BackendMeta;
   verification?: Verification;
   contextReport?: BudgetReport;
@@ -62,6 +66,9 @@ export async function generateStandup(
   options: { section?: string } = {},
 ): Promise<GenerateResult> {
   const c = cfg();
+  const pending = pendingDraft(ctx, c.outputLanguage, c.detail);
+  if (pending) return { text: pending, warnings: [], pendingOnly: true };
+
   const level = DETAIL_LEVELS[c.detail] ?? DETAIL_LEVELS.concise;
   const budget = c.modelContextTokens > 0 ? c.modelContextTokens - level.predict - 256 : 0;
   if (c.modelContextTokens > 0 && budget <= 0) {
@@ -79,22 +86,12 @@ export async function generateStandup(
     maxTokens: level.predict,
     signal,
   });
-  let text = first.text;
   let meta = first.meta;
-
-  let formatted = enforceSublists(text);
-  let verification = verifyClaims(formatted, ctx);
-  let document = parseStandupDocument(verification.cleanDraft);
-  let quality: StandupQuality = document
-    ? scoreStandupDocument(document, ctx)
-    : {
-        score: 0,
-        issues: ["Use the required theme format: ### Theme title [tag] under Today."],
-      };
+  let { verification, document, quality } = assess(first.text, ctx);
 
   // One editorial repair pass, driven by the exact failures. If the model
   // cannot produce the richer format, keep the old flat formatter as fallback.
-  if (document && quality.score < 90) {
+  if (document && !verification.needsReview && quality.score < 90) {
     const repairPrompt = [
       prompt,
       "",
@@ -112,19 +109,10 @@ export async function generateStandup(
         maxTokens: level.predict,
         signal,
       });
-      const candidateText = enforceSublists(repaired.text);
-      const candidateVerification = verifyClaims(candidateText, ctx);
-      const candidateDoc = parseStandupDocument(candidateVerification.cleanDraft);
-      const candidateQuality = candidateDoc
-        ? scoreStandupDocument(candidateDoc, ctx)
-        : undefined;
-      if (candidateDoc && candidateQuality && (!document || candidateQuality.score >= quality.score)) {
-        text = repaired.text;
+      const candidate = assess(repaired.text, ctx);
+      if (candidate.document && !candidate.verification.needsReview && candidate.quality.score >= quality.score) {
+        ({ verification, document, quality } = candidate);
         meta = repaired.meta;
-        formatted = candidateText;
-        verification = candidateVerification;
-        document = candidateDoc;
-        quality = candidateQuality;
       }
     } catch (e: any) {
       if (e?.name === "AbortError" || signal?.aborted) {
@@ -157,9 +145,11 @@ export async function generateStandup(
         maxTokens: level.predict,
         signal,
       });
-      verification = verifyClaims(enforceSublists(repaired.text), ctx);
-      text = repaired.text;
-      meta = repaired.meta;
+      const revised = assess(repaired.text, ctx);
+      if (revised.verification.cleanDraft.trim() && !revised.verification.needsReview) {
+        ({ verification, document, quality } = revised);
+        meta = repaired.meta;
+      }
     } catch (e: any) {
       if (e?.name === "AbortError" || signal?.aborted) {
         throw e;
@@ -170,26 +160,23 @@ export async function generateStandup(
 
   const warnings =
     verification.removed.length > 0
-      ? [`⚠ Removed ${verification.removed.length} unverifiable mention(s): ${[...new Set(verification.removed)].join(", ")}`]
+      ? [t("⚠ Removed {0} unverifiable mention(s): {1}", verification.removed.length, [...new Set(verification.removed)].join(", "))]
       : [];
   const unsupported = verification.violations.filter((v) => v.kind === "completion").length;
   if (verification.needsReview && unsupported > 0) {
-    warnings.push(`⚠ ${unsupported} completion claim(s) need review before sending`);
+    warnings.push(t("⚠ {0} completion claim(s) need review before sending", unsupported));
   }
-  if (planned && planned.report.dropped.commits + planned.report.dropped.prompts + planned.report.dropped.github + planned.report.dropped.touches > 0) {
+  if (planned && planned.report.dropped.commits + planned.report.dropped.prompts + planned.report.dropped.github + planned.report.dropped.touches + planned.report.dropped.uncommitted > 0) {
     warnings.push(
-      `Context trimmed to ${planned.report.estimated}/${planned.report.budget} tokens: dropped ${planned.report.dropped.commits} commits, ${planned.report.dropped.prompts} prompts, ${planned.report.dropped.github} GitHub items, ${planned.report.dropped.touches} files.`,
+      `Context trimmed to ${planned.report.estimated}/${planned.report.budget} tokens: dropped ${planned.report.dropped.commits} commits, ${planned.report.dropped.prompts} prompts, ${planned.report.dropped.github} GitHub items, ${planned.report.dropped.touches + planned.report.dropped.uncommitted} files.`,
     );
   }
-  // Grounding may have rewritten the draft; reparse the cleaned text before
-  // choosing the canonical output.
-  document = parseStandupDocument(verification.cleanDraft) ?? document;
-  quality = document ? scoreStandupDocument(document, ctx) : quality;
   const yesterdayLabel =
     getFormatSections().find((section) => section.key === "yesterday")?.label ?? "Yesterday";
+  if (document) document = localizeDocument(document, c.outputLanguage);
   const finalText = document
     ? renderStandupCopy(document, options.section)
-    : limitSectionBullets(verification.cleanDraft, [yesterdayLabel], 4);
+    : localizeDraft(limitSectionBullets(verification.cleanDraft, [yesterdayLabel, ...sectionLabels("yesterday")], 4), c.outputLanguage);
   return {
     text: finalText,
     warnings,
