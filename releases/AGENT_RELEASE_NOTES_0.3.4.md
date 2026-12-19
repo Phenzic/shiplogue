@@ -21,3 +21,14 @@
 - Agent status includes auto-sync state.
 - Cursor and Antigravity plugin pins moved to `0.3.4`.
 - Claude full moved to `0.3.4`; Claude lite stays on `0.3.3` until the directory appeal is resolved.
+
+## Fixed
+
+- Grounding now checks unsupported `#number` references outside bullet lists.
+- Revision keeps the draft's original workspace and stats when invoked from another directory.
+- Revision uses the original workspace for grounding checks.
+
+## Security
+
+- Removed the obfuscated payload from repository history.
+- Added a required CI guard that fails on the payload marker in the working tree or git history.
