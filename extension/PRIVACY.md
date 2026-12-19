@@ -58,9 +58,12 @@ Shiplogue is **local-first**. Here is exactly what happens to your data.
   `shiplogue.cloud.enabled` on, the finished stand-up draft (Markdown), its date,
   title, the model label, and the configured time-saved estimate are sent to the
   Shiplogue API at `shiplogue.cloud.url` (default `https://shiplogue.dev`) so it
-  can appear on your private dashboard. Raw activity, prompts, file contents, and
-  activity events are **not** uploaded by this build. Disconnect the connector or
-  turn off `shiplogue.cloud.enabled` to keep drafts entirely local.
+  can appear on your private dashboard. When activity sync is enabled for the
+  workspace, the extension also uploads normalized, redacted activity metadata:
+  paths, event type, project, timestamp, and source. File contents, prompts,
+  terminal output, and stand-up text are **not** uploaded by this build.
+  Disconnect the connector or turn off `shiplogue.cloud.enabled` to keep drafts
+  entirely local.
 - This build does **not** post anywhere. The final draft leaves your machine only
   when you copy it yourself, or when optional cloud sync stores it as a draft on
   your dashboard.
