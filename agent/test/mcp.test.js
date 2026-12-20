@@ -173,6 +173,7 @@ test("MCP server lists the agent-native tool set and saves a draft", async () =>
     const panel = await client.readResource({ uri: "ui://shiplogue/panel.html" });
     assert.match(panel.contents[0].text, /Daily stand-up/);
     assert.match(panel.contents[0].text, /set_cloud_key/);
+    assert.equal((panel.contents[0].text.match(/<html lang="en">/g) || []).length, 1);
 
     const status = await client.callTool({
       name: "get_agent_status",
