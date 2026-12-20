@@ -18,7 +18,7 @@ No extra model setup is needed; write the stand-up with this session's model.
    to `/tmp/shiplogue-standup.md`.
 3. Save it:
    ```bash
-   npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md --repo .
+   npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md --repo . --source claude-lite
    ```
 4. Show the saved Markdown. The CLI prints the draft path and quality score.
 5. Optionally sync through the CLI:

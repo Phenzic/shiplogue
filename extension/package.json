@@ -301,6 +301,15 @@
           "default": true,
           "description": "Sync metadata-only activity (paths, event type, project, timestamp, source) to Shiplogue Cloud. Never includes file contents, prompts, or terminal output."
         },
+        "shiplogue.anonymousUsage.enabled": {
+          "type": "boolean",
+          "default": true,
+          "tags": [
+            "telemetry",
+            "usesOnlineServices"
+          ],
+          "description": "Send anonymous generation counters (method, surface, success/failure category, version) so Shiplogue can publish accurate adoption numbers. No prompts, paths, repository names, account, or activity content. Respects the editor telemetry setting."
+        },
         "shiplogue.installTelemetry.enabled": {
           "type": "boolean",
           "default": true,

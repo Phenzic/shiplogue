@@ -33,6 +33,7 @@ import { cloudStatus, connectCloud, disconnectCloud, initCloud } from "./command
 import { localDateKey, type CloudClient } from "./cloud";
 import { Analytics, initAnalytics } from "./analytics";
 import { reportInstall } from "./installTelemetry";
+import { initUsageCounters, methodForBackend, type UsageCounters } from "./usageCounters";
 import { activeWorkspace } from "./workspaces";
 import { WeeklyRecapScheduler } from "./weeklyRecap";
 import { sourcesForContext } from "./sources";
@@ -50,6 +51,7 @@ let promptWatcher: PromptWatcher | undefined;
 let reminder: Reminder | undefined;
 let cloud: CloudClient | undefined;
 let analytics: Analytics | undefined;
+let usageCounters: UsageCounters | undefined;
 let weeklyRecap: WeeklyRecapScheduler | undefined;
 let activitySync: ActivitySync | undefined;
 const cloudHistoryCache = new Map<string, DraftEntry>();
@@ -84,6 +86,7 @@ export function activate(context: vscode.ExtensionContext) {
     })
     .catch(() => {});
   analytics = initAnalytics(context, cloud);
+  usageCounters = initUsageCounters(context);
   void reportInstall(context);
   cloudWarningShown = false;
   void analytics.track("extension.activated");
@@ -167,6 +170,9 @@ export function activate(context: vscode.ExtensionContext) {
       );
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("shiplogue.anonymousUsage.enabled")) {
+        void usageCounters?.consent(cfg().anonymousUsageEnabled);
+      }
       if (event.affectsConfiguration("shiplogue.activitySync.enabled") && cfg().activitySyncEnabled) {
         void activitySync?.flush();
       }
@@ -316,6 +322,10 @@ async function runGenerate(
         panel.setError(
           `No activity found today. Commit some work, then generate again.`,
         );
+        void usageCounters?.failed(
+          "no_activity",
+          methodForBackend(cfg().providerType !== "none" ? "provider" : cfg().modelBackend === "ollama" ? "ollama" : undefined),
+        );
       }
       return;
     }
@@ -430,6 +440,7 @@ async function runGenerate(
         },
       });
       void feedback.recordSuccess(modelLabel ?? "unknown");
+      void usageCounters?.generated(methodForBackend(backend?.kind));
       void analytics?.track("standup.generated", {
         trigger: reason,
         durationMs: Date.now() - started,
@@ -465,6 +476,9 @@ async function runGenerate(
             durationMs: Date.now() - started,
             phase,
           });
+          void usageCounters?.failed("timeout", methodForBackend(cfg().providerType !== "none" ? "provider" : cfg().modelBackend === "ollama" ? "ollama" : undefined));
+        } else {
+          void usageCounters?.failed("cancelled", methodForBackend(cfg().providerType !== "none" ? "provider" : cfg().modelBackend === "ollama" ? "ollama" : undefined));
         }
         panel.setCancelled(
           timedOut
@@ -478,6 +492,10 @@ async function runGenerate(
         durationMs: Date.now() - started,
         phase,
       });
+      void usageCounters?.failed(
+        e?.userFacing === true ? "backend" : "unknown",
+        methodForBackend(cfg().providerType !== "none" ? "provider" : cfg().modelBackend === "ollama" ? "ollama" : undefined),
+      );
       // Adapter/backend errors are written for humans; anything else is
       // unexpected and gets a prefix so it isn't mistaken for advice.
       const msg = e?.userFacing === true ? e.message : `Something went wrong: ${e.message ?? e}`;

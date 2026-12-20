@@ -12,6 +12,7 @@ export const DEFAULTS: AgentConfig = {
   retentionDays: 14,
   lookbackHours: 24,
   autoSync: false,
+  anonymousUsage: true,
 };
 
 /**
@@ -94,6 +95,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AgentConfig {
       bool(env.SHIPLOGUE_AUTO_SYNC) ??
       file.autoSync ??
       DEFAULTS.autoSync,
+    anonymousUsage:
+      bool(env.SHIPLOGUE_ANONYMOUS_USAGE) ??
+      file.anonymousUsage ??
+      DEFAULTS.anonymousUsage,
     ...((env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey)?.trim()
       ? { projectKey: (env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey)!.trim() }
       : {}),
@@ -103,7 +108,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AgentConfig {
 /** Merge a partial update into config.json with owner-only permissions. */
 export function writeConfig(update: Partial<AgentConfig>): AgentConfig {
   fs.mkdirSync(shiplogueHome(), { recursive: true });
-  const next = { ...readFileConfig(), ...update };
+  const previous = readFileConfig();
+  const next = { ...previous, ...update };
   const tmp = `${configPath()}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(next, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, configPath());
@@ -111,6 +117,14 @@ export function writeConfig(update: Partial<AgentConfig>): AgentConfig {
     fs.chmodSync(configPath(), 0o600);
   } catch {
     /* best effort on filesystems without POSIX modes */
+  }
+  const before = previous.anonymousUsage ?? DEFAULTS.anonymousUsage;
+  const after = next.anonymousUsage ?? DEFAULTS.anonymousUsage;
+  if (before !== after) {
+    // Dynamic import avoids a config <-> usage module cycle.
+    void import("./usage")
+      .then((usage) => usage.reportConsent(after))
+      .catch(() => {});
   }
   // Environment overrides still win on read, matching loadConfig().
   return loadConfig();

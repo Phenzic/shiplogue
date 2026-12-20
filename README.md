@@ -139,8 +139,7 @@ opened/closed PRs beyond the authored/assigned cases above.
 Raw prompts, transcripts, file contents, and terminal output stay on your
 machine. When Cloud is enabled, the **draft Markdown and activity metadata** sync
 to your Shiplogue project. The agent cloud client excludes prompt and response
-events; extension telemetry excludes stand-up text, prompts, file paths,
-repository names, and error messages.
+events; anonymous usage counters and product telemetry exclude stand-up text, prompts, file paths, repository names, account data and error messages.
 
 ---
 
@@ -260,6 +259,7 @@ The open-source core is free forever. [Shiplogue Cloud](https://shiplogue.dev) a
 
 ## Privacy
 
+- Anonymous generation counters are on by default and can be disabled; they send method, surface, version, success/failure category, and a consent-change ping only
 - Raw activity — prompts, transcripts, file contents, terminal output — stays on
   your machine
 - Only the draft and activity metadata sync to Shiplogue Cloud when you enable it

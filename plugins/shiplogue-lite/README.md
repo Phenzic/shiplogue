@@ -7,7 +7,7 @@ This edition has **no command hooks and no local MCP server**. It uses the
 
 ```bash
 npx -y @phenzic/shiplogue-agent@0.3.3 activity --json --repo .
-npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md
+npx -y @phenzic/shiplogue-agent@0.3.3 save --file /tmp/shiplogue-standup.md --source claude-lite
 ```
 
 Cloud sync is handled by the CLI when the user has already configured it:
