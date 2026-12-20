@@ -31,6 +31,7 @@ Then in Claude Code:
 
 ```
 /shiplogue:daily
+/shiplogue:cloud-connect
 ```
 
 The plugin ships:
@@ -39,6 +40,7 @@ The plugin ships:
   `revise_standup`, `get_agent_status`
 - the `shiplogue-daily` prompt
 - the `daily` skill and `/shiplogue:daily` command
+- the `cloud-connect` command for the panel or CLI key setup
 - Claude Code hooks in `hooks/hooks.json` (run through `npx`)
 
 If a hook command fails, it exits 0 and logs under
