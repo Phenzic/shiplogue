@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shiplogue MCP App harness</title>
+  <style>
+    body { margin: 0; background: #111; color: #ddd; font: 13px -apple-system, sans-serif; }
+    header { padding: 10px 14px; background: #222; border-bottom: 1px solid #333; }
+    iframe { display: block; width: 100%; height: calc(100vh - 42px); border: 0; }
+  </style>
+  <script>
+    const iframe = () => document.getElementById("app");
+    let connected = true;
+    let autoSync = false;
+    const drafts = [{
+      date: "2026-12-20",
+      revision: 1,
+      source: "cursor",
+      quality: { score: 91 },
+      stats: {
+        sessions: 2,
+        prompts: 7,
+        toolCalls: 18,
+        commits: 3,
+        filesTouched: 5,
+        tokens: { input: 12400, output: 2100, total: 14500, costUsd: 0.31 },
+        models: [
+          { model: "gpt-5-codex", sessions: 1, total: 9000, costUsd: 0.19 },
+          { model: "claude-sonnet", sessions: 1, total: 5500, costUsd: 0.12 }
+        ],
+        sources: { git: 3, cursor: 12, "claude-code": 3 }
+      }
+    }, {
+      date: "2026-12-19",
+      revision: 2,
+      source: "cursor",
+      quality: { score: 84 },
+      stats: {
+        sessions: 1,
+        prompts: 4,
+        toolCalls: 9,
+        commits: 2,
+        filesTouched: 3,
+        tokens: { input: 8000, output: 1200, total: 9200, costUsd: 0.16 },
+        models: [{ model: "claude-sonnet", sessions: 1, total: 9200, costUsd: 0.16 }],
+        sources: { git: 2, cursor: 5, "claude-code": 2 }
+      }
+    }];
+    const markdown = [
+      "Hey team, here's what I worked on today:",
+      "",
+      "**Yesterday**",
+      "- Finished the previous task",
+      "",
+      "**Today**",
+      "### Accessibility and portfolio test work [feature]",
+      "Added a skip link and keyboard focus styles.",
+      "  - index.html",
+      "  - styles/main.css",
+      "",
+      "**Next**",
+      "- None",
+      "",
+      "**Blockers**",
+      "- None"
+    ].join("\n");
+
+    function reply(messageId, result) {
+      if (!iframe()?.contentWindow) return;
+      iframe()?.contentWindow.postMessage({ jsonrpc: "2.0", id: messageId, result }, "*");
+    }
+
+    function tool(name, args = {}) {
+      if (name === "list_drafts") return drafts.map(({ date, revision, source, quality, stats }) => ({ date, revision, source, quality, stats }));
+      if (name === "get_cloud_status") return { configured: connected, autoSync };
+      if (name === "get_draft") {
+        const date = args.date || drafts[0].date;
+        const draft = drafts.find((item) => item.date === date) || drafts[0];
+        return { ...draft, markdown, plainText: markdown };
+      }
+      if (name === "set_auto_sync") { autoSync = Boolean(args.enabled); return { autoSync, configured: connected }; }
+      if (name === "set_cloud_key") { connected = true; return { connected: true }; }
+      if (name === "sync_standup") { return { synced: true, date: args.date }; }
+      return { ok: true };
+    }
+
+    window.addEventListener("message", (event) => {
+      const message = event.data;
+      if (!message || message.jsonrpc !== "2.0") return;
+      if (message.method === "ui/initialize") {
+        reply(message.id, {
+          protocolVersion: "2026-01-26",
+          hostInfo: { name: "Shiplogue harness", version: "0.1.0" },
+          hostCapabilities: { serverTools: {}, logging: {} },
+          hostContext: {
+            displayMode: "inline",
+            availableDisplayModes: ["inline", "fullscreen"],
+            platform: "web",
+            deviceCapabilities: { touch: false, hover: true },
+            safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 }
+          }
+        });
+        return;
+      }
+      if (message.method === "tools/call" && message.id !== undefined) {
+        const result = tool(message.params?.name, message.params?.arguments || {});
+        reply(message.id, {
+          content: [{ type: "text", text: JSON.stringify(result) }]
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+  <header>Shiplogue MCP App harness — fake local tools, no Cursor credits</header>
+  <iframe id="app" src="../dist/agent/src/mcp/panel.html" title="Shiplogue panel"></iframe>
+</body>
+</html>
