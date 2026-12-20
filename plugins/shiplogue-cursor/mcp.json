@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@phenzic/shiplogue-agent@0.3.4",
+        "@phenzic/shiplogue-agent@0.3.5",
         "mcp"
       ]
     }

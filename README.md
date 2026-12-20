@@ -284,7 +284,7 @@ capture from the extension alone.
 
 ## Roadmap
 
-**Recently shipped:** extension 0.1.16, agent 0.3.3, lite plugin 0.3.3, Open VSX
+**Recently shipped:** extension 0.1.16, agent 0.3.4, lite plugin 0.3.3, Open VSX
 0.1.16.
 
 **Next:** Cloud connect, opened/reviewed/updated PR and issue capture, multiple
