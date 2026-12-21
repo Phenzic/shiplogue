@@ -2,7 +2,7 @@
   "name": "shiplogue",
   "displayName": "Shiplogue",
   "description": "Turn your git, IDE and GitHub activity into a review-ready daily stand-up with Ollama or your own API key.",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "publisher": "phenzic",
   "license": "MIT",
   "repository": {
@@ -300,6 +300,15 @@
           "type": "boolean",
           "default": true,
           "description": "Sync metadata-only activity (paths, event type, project, timestamp, source) to Shiplogue Cloud. Never includes file contents, prompts, or terminal output."
+        },
+        "shiplogue.anonymousUsage.enabled": {
+          "type": "boolean",
+          "default": true,
+          "tags": [
+            "telemetry",
+            "usesOnlineServices"
+          ],
+          "description": "Send anonymous generation counters (method, surface, success/failure category, version) so Shiplogue can publish accurate adoption numbers. No prompts, paths, repository names, account, or activity content. Respects the editor telemetry setting."
         },
         "shiplogue.installTelemetry.enabled": {
           "type": "boolean",

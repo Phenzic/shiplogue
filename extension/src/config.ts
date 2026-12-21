@@ -34,6 +34,7 @@ export function cfg() {
     trackEnabled: c.get<boolean>("track.enabled", true),
     activitySyncEnabled: c.get<boolean>("activitySync.enabled", false),
     installTelemetryEnabled: c.get<boolean>("installTelemetry.enabled", true),
+    anonymousUsageEnabled: c.get<boolean>("anonymousUsage.enabled", true),
     reminderEnabled: c.get<boolean>("reminder.enabled", true),
     reminderTime: c.get<string>("reminder.time", "16:00"),
     cursorEnabled: c.get<boolean>("cursor.enabled", true),

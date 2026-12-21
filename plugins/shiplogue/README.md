@@ -37,6 +37,9 @@ Set a Cloud key through the bundled CLI:
 
 ## Privacy
 
-Shiplogue is local-first. File contents, prompts, terminal output, and keys are
-not sent through anonymous telemetry. Cloud sync is explicit and requires a
-project key. See the repository privacy policy for details.
+Shiplogue is local-first. Anonymous generation counters are on by default
+(method, surface, version, success/failure category, and a consent-change ping
+only); they never include prompts, file contents, paths, repository names,
+account data, or raw errors. Disable with `anonymousUsage: false` in
+`~/.shiplogue/config.json`. Cloud sync is explicit and requires a project key.
+See the repository privacy policy for details.

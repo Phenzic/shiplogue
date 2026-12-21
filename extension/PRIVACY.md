@@ -81,7 +81,21 @@ The request respects the editor's telemetry setting and can be disabled with
 `shiplogue.installTelemetry.enabled`. The cloud stores the unique install ID only
 to count active installations; this is not a download counter.
 
-## Telemetry
+## Anonymous usage counters
+
+On by default, with an opt-out at `shiplogue.anonymousUsage.enabled`. When a
+stand-up generation starts or finishes, Shiplogue sends:
+
+- a random installation ID
+- surface, extension version, and method (`local`, `byok`, `host`, or `unknown`)
+- event (`standup.generated` / `standup.failed`) and a coarse failure category
+- a one-time consent-change ping when you opt out or back in
+
+No prompts, file paths, repository names, account data, activity content, or raw
+error messages. Generation counters are separate from the optional product
+telemetry below and do not require a Cloud connector.
+
+## Product telemetry
 
 Optional and **off by default**. Cloud-connected users can opt in with
 `shiplogue.telemetry.enabled` or the connect prompt. When enabled, the extension

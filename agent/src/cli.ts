@@ -225,7 +225,7 @@ async function save(args: string[], json: boolean): Promise<void> {
   const result = await saveStandup({
     markdown,
     date: flag(args, "--date"),
-    source: flag(args, "--source") ?? "cli",
+    source: flag(args, "--source") ?? process.env.SHIPLOGUE_SURFACE ?? "cli",
     repoPath: flag(args, "--repo") ?? flag(args, "--repo-path"),
     lookbackHours: Number.isFinite(lookback) ? lookback : 24,
   });

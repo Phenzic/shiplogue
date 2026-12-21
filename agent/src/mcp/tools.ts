@@ -31,6 +31,7 @@ import {
 import { dayKey } from "../events/store";
 import { loadConfig, writeConfig } from "../config";
 import { projectKey, cloudStatus as fetchCloudStatus, syncStandup } from "../cloud";
+import { reportFailed, reportGenerated } from "../usage";
 
 export interface GetActivityInput {
   lookbackHours?: number;
@@ -115,6 +116,15 @@ export async function getActivity(input: GetActivityInput = {}) {
 }
 
 export async function saveStandup(input: SaveStandupInput) {
+  try {
+    return await saveStandupImpl(input);
+  } catch (error) {
+    reportFailed("unknown", input.source);
+    throw error;
+  }
+}
+
+async function saveStandupImpl(input: SaveStandupInput) {
   if (!input.markdown || !input.markdown.trim()) {
     throw new Error("save_standup requires markdown");
   }
@@ -155,6 +165,7 @@ export async function saveStandup(input: SaveStandupInput) {
     : projectKey()
       ? "Cloud key configured; manual sync is available."
       : "Cloud sync is optional; no project key is configured.";
+  reportGenerated(input.source);
   const text = [
     `Saved Shiplogue draft for ${date} (revision ${draft.revision}); ${final.quality.score}/100 editorial score.`,
     draft.markdown,
