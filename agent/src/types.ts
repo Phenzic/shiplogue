@@ -74,6 +74,7 @@ export interface AgentConfig {
   retentionDays: number;
   lookbackHours: number;
   autoSync: boolean;
+  anonymousUsage: boolean;
   projectKey?: string;
 }
 

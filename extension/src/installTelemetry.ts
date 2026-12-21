@@ -5,6 +5,15 @@ import { cfg } from "./config";
 const INSTALL_ID_KEY = "shiplogue.installId";
 const PINGED_VERSION_KEY = "shiplogue.installTelemetry.pingedVersion";
 
+/** Shared anonymous installation ID used by presence and usage counters. */
+export async function getInstallId(context: vscode.ExtensionContext): Promise<string> {
+  const existing = context.globalState.get<string>(INSTALL_ID_KEY);
+  if (existing) return existing;
+  const id = crypto.randomUUID();
+  await context.globalState.update(INSTALL_ID_KEY, id);
+  return id;
+}
+
 /**
  * One anonymous presence ping per install/version. This is not a download
  * counter: it counts installs that activated with telemetry enabled. The ID is
@@ -17,11 +26,7 @@ export async function reportInstall(context: vscode.ExtensionContext): Promise<v
   const version = context.extension?.packageJSON?.version ?? "0.0.0";
   if (context.globalState.get<string>(PINGED_VERSION_KEY) === version) return;
 
-  let installId = context.globalState.get<string>(INSTALL_ID_KEY);
-  if (!installId) {
-    installId = crypto.randomUUID();
-    await context.globalState.update(INSTALL_ID_KEY, installId);
-  }
+  const installId = await getInstallId(context);
 
   try {
     const response = await fetch(`${cfg().cloudUrl.replace(/\/+$/, "")}/api/v1/extension/installs`, {

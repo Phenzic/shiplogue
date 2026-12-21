@@ -5,8 +5,15 @@ All notable changes to this project will be documented here. Format follows
 
 ## [Unreleased]
 
+## [0.1.17] — 2026-12-21
+
 ### Added
 
+- **Anonymous usage counters** for stand-up generations: method (`local`/`byok`),
+  success or failure category, extension version, and random installation ID.
+  On by default with an opt-out at `shiplogue.anonymousUsage.enabled`. No
+  prompts, paths, repository names, account data, or raw errors.
+- Public usage stats at `shiplogue.dev/stats`.
 - **Shiplogue: Set API Key** now offers endpoint presets for OpenAI-compatible
   providers (OpenRouter, Groq, LM Studio, or a custom URL). Picking one pre-fills
   the base URL, and hosted presets require a key.

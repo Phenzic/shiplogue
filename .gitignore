@@ -34,3 +34,5 @@ marketing/
 
 # Public status page
 !/STATUS.md
+
+.local/
