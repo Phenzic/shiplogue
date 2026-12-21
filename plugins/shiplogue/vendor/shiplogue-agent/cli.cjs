@@ -5,612 +5,6 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// dist/agent/src/config.js
-var require_config = __commonJS({
-  "dist/agent/src/config.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.DEFAULTS = void 0;
-    exports2.shiplogueHome = shiplogueHome;
-    exports2.configPath = configPath;
-    exports2.agentDir = agentDir;
-    exports2.eventsDir = eventsDir;
-    exports2.statePath = statePath;
-    exports2.logsDir = logsDir;
-    exports2.draftsDir = draftsDir;
-    exports2.loadConfig = loadConfig;
-    exports2.writeConfig = writeConfig;
-    var fs2 = __importStar2(require("fs"));
-    var os = __importStar2(require("os"));
-    var path2 = __importStar2(require("path"));
-    exports2.DEFAULTS = {
-      capturePrompts: true,
-      captureFileReads: false,
-      retentionDays: 14,
-      lookbackHours: 24,
-      autoSync: false
-    };
-    function shiplogueHome() {
-      return process.env.SHIPLOGUE_HOME ? path2.resolve(process.env.SHIPLOGUE_HOME) : path2.join(os.homedir(), ".shiplogue");
-    }
-    function configPath() {
-      return path2.join(shiplogueHome(), "config.json");
-    }
-    function agentDir() {
-      return path2.join(shiplogueHome(), "agent");
-    }
-    function eventsDir() {
-      return path2.join(agentDir(), "events");
-    }
-    function statePath() {
-      return path2.join(agentDir(), "state.json");
-    }
-    function logsDir() {
-      return path2.join(agentDir(), "logs");
-    }
-    function draftsDir() {
-      return path2.join(agentDir(), "drafts");
-    }
-    function readFileConfig() {
-      try {
-        const raw = fs2.readFileSync(configPath(), "utf8");
-        const parsed = JSON.parse(raw);
-        return typeof parsed === "object" && parsed ? parsed : {};
-      } catch {
-        return {};
-      }
-    }
-    function bool(v) {
-      if (v === void 0)
-        return void 0;
-      return v === "1" || v === "true";
-    }
-    function num(v) {
-      if (v === void 0)
-        return void 0;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : void 0;
-    }
-    function loadConfig(env = process.env) {
-      const file = readFileConfig();
-      return {
-        capturePrompts: bool(env.SHIPLOGUE_CAPTURE_PROMPTS) ?? file.capturePrompts ?? exports2.DEFAULTS.capturePrompts,
-        captureFileReads: bool(env.SHIPLOGUE_CAPTURE_READS) ?? file.captureFileReads ?? exports2.DEFAULTS.captureFileReads,
-        retentionDays: num(env.SHIPLOGUE_RETENTION_DAYS) ?? file.retentionDays ?? exports2.DEFAULTS.retentionDays,
-        lookbackHours: num(env.SHIPLOGUE_LOOKBACK_HOURS) ?? file.lookbackHours ?? exports2.DEFAULTS.lookbackHours,
-        autoSync: bool(env.SHIPLOGUE_AUTO_SYNC) ?? file.autoSync ?? exports2.DEFAULTS.autoSync,
-        ...(env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey)?.trim() ? { projectKey: (env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey).trim() } : {}
-      };
-    }
-    function writeConfig(update) {
-      fs2.mkdirSync(shiplogueHome(), { recursive: true });
-      const next = { ...readFileConfig(), ...update };
-      const tmp = `${configPath()}.tmp`;
-      fs2.writeFileSync(tmp, JSON.stringify(next, null, 2), { mode: 384 });
-      fs2.renameSync(tmp, configPath());
-      try {
-        fs2.chmodSync(configPath(), 384);
-      } catch {
-      }
-      return loadConfig();
-    }
-  }
-});
-
-// dist/agent/src/state.js
-var require_state = __commonJS({
-  "dist/agent/src/state.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.STATE_SCHEMA_VERSION = void 0;
-    exports2.loadState = loadState;
-    exports2.saveState = saveState;
-    var crypto2 = __importStar2(require("crypto"));
-    var fs2 = __importStar2(require("fs"));
-    var path2 = __importStar2(require("path"));
-    var config_12 = require_config();
-    exports2.STATE_SCHEMA_VERSION = 1;
-    function loadState(agentVersion, file = (0, config_12.statePath)()) {
-      let existing = {};
-      try {
-        const parsed = JSON.parse(fs2.readFileSync(file, "utf8"));
-        if (parsed && typeof parsed === "object") {
-          existing = parsed;
-        }
-      } catch {
-      }
-      return {
-        schemaVersion: existing.schemaVersion ?? exports2.STATE_SCHEMA_VERSION,
-        agentVersion,
-        deviceId: existing.deviceId ?? crypto2.randomUUID(),
-        cursors: existing.cursors ?? {},
-        lastSync: existing.lastSync
-      };
-    }
-    function saveState(state, file = (0, config_12.statePath)()) {
-      fs2.mkdirSync(path2.dirname(file), { recursive: true });
-      const tmp = `${file}.tmp`;
-      fs2.writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 384 });
-      fs2.renameSync(tmp, file);
-    }
-  }
-});
-
-// dist/agent/src/git.js
-var require_git = __commonJS({
-  "dist/agent/src/git.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.countCommitsSince = countCommitsSince;
-    var child_process_1 = require("child_process");
-    var util_1 = require("util");
-    var pexec = (0, util_1.promisify)(child_process_1.execFile);
-    async function git(cwd, args, signal) {
-      const { stdout } = await pexec("git", args, {
-        cwd,
-        maxBuffer: 10 * 1024 * 1024,
-        signal
-      });
-      return stdout;
-    }
-    async function isRepo(cwd, signal) {
-      try {
-        const out = await git(cwd, ["rev-parse", "--is-inside-work-tree"], signal);
-        return out.trim() === "true";
-      } catch {
-        return false;
-      }
-    }
-    async function countCommitsSince(folders, since, signal) {
-      let total = 0;
-      for (const cwd of folders) {
-        if (!await isRepo(cwd, signal))
-          continue;
-        let author = "";
-        try {
-          author = (await git(cwd, ["config", "user.email"], signal)).trim();
-        } catch {
-        }
-        const args = ["rev-list", "--count", `--since=${since.toISOString()}`];
-        if (author)
-          args.push(`--author=${author}`);
-        args.push("HEAD");
-        try {
-          const out = await git(cwd, args, signal);
-          const n = Number(out.trim());
-          if (Number.isFinite(n))
-            total += n;
-        } catch {
-        }
-      }
-      return total;
-    }
-  }
-});
-
-// dist/agent/src/events/schema.js
-var require_schema = __commonJS({
-  "dist/agent/src/events/schema.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.SchemaVersionError = exports2.SCHEMA_VERSION = void 0;
-    exports2.parseEventLine = parseEventLine;
-    exports2.SCHEMA_VERSION = 1;
-    var SchemaVersionError = class extends Error {
-      constructor(found) {
-        super(`Event schema v${found} is newer than this agent supports (v${exports2.SCHEMA_VERSION}). Upgrade the shiplogue agent (npm i -g @phenzic/shiplogue-agent).`);
-        this.found = found;
-        this.name = "SchemaVersionError";
-      }
-    };
-    exports2.SchemaVersionError = SchemaVersionError;
-    function parseEventLine(line) {
-      let parsed;
-      try {
-        parsed = JSON.parse(line);
-      } catch {
-        return null;
-      }
-      if (!parsed || typeof parsed !== "object") {
-        return null;
-      }
-      const event = parsed;
-      if (typeof event.schemaVersion === "number" && event.schemaVersion > exports2.SCHEMA_VERSION) {
-        throw new SchemaVersionError(event.schemaVersion);
-      }
-      return event;
-    }
-  }
-});
-
-// dist/agent/src/events/dedupe.js
-var require_dedupe = __commonJS({
-  "dist/agent/src/events/dedupe.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.DedupeSet = void 0;
-    exports2.workspaceIdFor = workspaceIdFor;
-    exports2.computeEventId = computeEventId;
-    var crypto2 = __importStar2(require("crypto"));
-    function workspaceIdFor(root) {
-      return crypto2.createHash("sha256").update(root).digest("hex").slice(0, 16);
-    }
-    function computeEventId(ev, workspaceId) {
-      const sid = ev.sessionId;
-      if (ev.sourceEventId) {
-        return `${ev.source}:${sid ?? ""}:${ev.sourceEventId}`;
-      }
-      const minute = ev.ts.slice(0, 16);
-      const basis = [
-        ev.kind,
-        ev.file ?? "",
-        ev.command ?? "",
-        ev.text ?? "",
-        minute
-      ].join("|");
-      const hash = crypto2.createHash("sha256").update(workspaceId + basis).digest("hex").slice(0, 24);
-      return `${ev.source}:hash:${hash}`;
-    }
-    var DedupeSet = class {
-      constructor() {
-        this.seen = /* @__PURE__ */ new Set();
-      }
-      has(id) {
-        return this.seen.has(id);
-      }
-      add(id) {
-        this.seen.add(id);
-      }
-      prime(ids) {
-        for (const id of ids) {
-          this.seen.add(id);
-        }
-      }
-    };
-    exports2.DedupeSet = DedupeSet;
-  }
-});
-
-// dist/agent/src/events/redact.js
-var require_redact = __commonJS({
-  "dist/agent/src/events/redact.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.CAPS = void 0;
-    exports2.shouldSkipPath = shouldSkipPath;
-    exports2.redactText = redactText;
-    exports2.cap = cap;
-    exports2.redactAndCap = redactAndCap;
-    var SECRET_PATTERNS = [
-      /sk-[A-Za-z0-9_-]{8,}/g,
-      // OpenAI-style keys
-      /ghp_[A-Za-z0-9]{20,}/g,
-      // GitHub PAT
-      /github_pat_[A-Za-z0-9_]{20,}/g,
-      /AKIA[0-9A-Z]{16}/g,
-      // AWS access key id
-      /Bearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
-      /api[_-]?key\s*[:=]\s*["']?[A-Za-z0-9._~+/=-]{8,}["']?/gi,
-      /x-api-key\s*[:=]\s*["']?[A-Za-z0-9._~+/=-]{8,}["']?/gi,
-      /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g
-    ];
-    var SKIP_PATH = /(^|\/)(\.env(\.|$)|.*\.(pem|key|p12|pfx|cer|crt|der)$|id_rsa|id_ed25519|node_modules\/|\.git\/|dist\/|out\/|build\/)/i;
-    var BINARY_EXT = /\.(png|jpe?g|gif|ico|pdf|zip|gz|tar|woff2?|ttf|otf|exe|dll|so|dylib|bin|gguf)$/i;
-    function shouldSkipPath(p) {
-      return SKIP_PATH.test(p) || BINARY_EXT.test(p);
-    }
-    function redactText(s) {
-      let out = s;
-      for (const re of SECRET_PATTERNS) {
-        out = out.replace(re, "[redacted]");
-      }
-      return out.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");
-    }
-    exports2.CAPS = {
-      text: 2048,
-      // prompt/response
-      toolOutput: 1024,
-      diff: 4096
-    };
-    function cap(s, max) {
-      return s.length > max ? `${s.slice(0, max)}\u2026` : s;
-    }
-    function redactAndCap(s, max) {
-      return cap(redactText(s), max);
-    }
-  }
-});
-
-// dist/agent/src/events/store.js
-var require_store = __commonJS({
-  "dist/agent/src/events/store.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.EventStore = exports2.SchemaVersionError = void 0;
-    exports2.dayKey = dayKey;
-    var fs2 = __importStar2(require("fs"));
-    var path2 = __importStar2(require("path"));
-    var schema_1 = require_schema();
-    Object.defineProperty(exports2, "SchemaVersionError", { enumerable: true, get: function() {
-      return schema_1.SchemaVersionError;
-    } });
-    var dedupe_1 = require_dedupe();
-    var redact_1 = require_redact();
-    function dayKey(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-    var EventStore = class {
-      constructor(dir) {
-        this.dir = dir;
-        this.dedupe = new dedupe_1.DedupeSet();
-        this.primedDays = /* @__PURE__ */ new Set();
-        fs2.mkdirSync(dir, { recursive: true });
-      }
-      dirPath() {
-        return this.dir;
-      }
-      fileFor(key) {
-        return path2.join(this.dir, `${key}.jsonl`);
-      }
-      primIds(key) {
-        if (this.primedDays.has(key))
-          return;
-        this.primedDays.add(key);
-        try {
-          for (const ev of this.readDay(key)) {
-            this.dedupe.add(ev.id);
-          }
-        } catch {
-        }
-      }
-      /**
-       * Append one event. Returns the stored event, or null when the event is
-       * skipped (sensitive path) or a duplicate.
-       */
-      append(draft) {
-        if (draft.file && (0, redact_1.shouldSkipPath)(draft.file)) {
-          return null;
-        }
-        const workspaceId = draft.workspaceId ?? (0, dedupe_1.workspaceIdFor)(draft.workspaceRoot);
-        const ev = {
-          ...draft,
-          schemaVersion: schema_1.SCHEMA_VERSION,
-          workspaceId,
-          id: (0, dedupe_1.computeEventId)(draft, workspaceId),
-          ...draft.text ? { text: (0, redact_1.redactAndCap)(draft.text, redact_1.CAPS.text) } : {},
-          ...draft.command ? { command: (0, redact_1.redactAndCap)(draft.command, redact_1.CAPS.toolOutput) } : {},
-          ...draft.diff ? {
-            diff: {
-              ...draft.diff,
-              hunks: draft.diff.hunks?.map((h) => (0, redact_1.redactAndCap)(h, redact_1.CAPS.diff))
-            }
-          } : {}
-        };
-        for (const key2 of ["text", "command", "diff", "file"]) {
-          if (ev[key2] === void 0) {
-            delete ev[key2];
-          }
-        }
-        const key = dayKey(new Date(ev.ts));
-        this.primIds(key);
-        if (this.dedupe.has(ev.id)) {
-          return null;
-        }
-        this.dedupe.add(ev.id);
-        fs2.appendFileSync(this.fileFor(key), `${JSON.stringify(ev)}
-`, "utf8");
-        return ev;
-      }
-      readDay(key) {
-        const file = this.fileFor(key);
-        if (!fs2.existsSync(file)) {
-          return [];
-        }
-        const out = [];
-        for (const line of fs2.readFileSync(file, "utf8").split("\n")) {
-          if (!line.trim())
-            continue;
-          const ev = (0, schema_1.parseEventLine)(line);
-          if (ev === null) {
-            console.error(`[shiplogue] skipping corrupt event line in ${file}`);
-            continue;
-          }
-          out.push(ev);
-        }
-        return out.sort((a, b) => a.ts.localeCompare(b.ts));
-      }
-      readRange(since, until) {
-        const out = [];
-        const cursor = new Date(since);
-        cursor.setHours(0, 0, 0, 0);
-        while (cursor <= until) {
-          for (const ev of this.readDay(dayKey(cursor))) {
-            const t = new Date(ev.ts);
-            if (t >= since && t <= until) {
-              out.push(ev);
-            }
-          }
-          cursor.setDate(cursor.getDate() + 1);
-        }
-        return out;
-      }
-      countToday(now = /* @__PURE__ */ new Date()) {
-        return this.readDay(dayKey(now)).length;
-      }
-      /** Delete day files older than the retention window (0 = keep forever). */
-      pruneOld(retentionDays, now = /* @__PURE__ */ new Date()) {
-        if (retentionDays <= 0) {
-          return 0;
-        }
-        const cutoff = new Date(now);
-        cutoff.setDate(cutoff.getDate() - retentionDays);
-        const cutoffKey = dayKey(cutoff);
-        let removed = 0;
-        for (const f of fs2.readdirSync(this.dir)) {
-          const m = f.match(/^(\d{4}-\d{2}-\d{2})\.jsonl$/);
-          if (m && m[1] < cutoffKey) {
-            fs2.rmSync(path2.join(this.dir, f));
-            removed++;
-          }
-        }
-        return removed;
-      }
-    };
-    exports2.EventStore = EventStore;
-  }
-});
-
 // dist/extension/src/core/types.js
 var require_types = __commonJS({
   "dist/extension/src/core/types.js"(exports2) {
@@ -2034,7 +1428,7 @@ var require_prompt = __commonJS({
 });
 
 // dist/extension/src/core/gather/git.js
-var require_git2 = __commonJS({
+var require_git = __commonJS({
   "dist/extension/src/core/gather/git.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -2249,7 +1643,7 @@ var require_github = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.collectGitHub = collectGitHub;
-    var git_12 = require_git2();
+    var git_12 = require_git();
     var API = "https://api.github.com";
     async function gh(path2, token, signal, userAgent = "shiplogue") {
       const res = await fetch(`${API}${path2}`, {
@@ -3208,7 +2602,7 @@ var require_core = __commonJS({
     __exportStar(require_budget(), exports2);
     __exportStar(require_prompt(), exports2);
     __exportStar(require_activity(), exports2);
-    __exportStar(require_git2(), exports2);
+    __exportStar(require_git(), exports2);
     __exportStar(require_github(), exports2);
     __exportStar(require_cursor(), exports2);
     __exportStar(require_prompts(), exports2);
@@ -3238,6 +2632,1423 @@ var require_core2 = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     __exportStar(require_core(), exports2);
+  }
+});
+
+// dist/agent/src/events/schema.js
+var require_schema = __commonJS({
+  "dist/agent/src/events/schema.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.SchemaVersionError = exports2.SCHEMA_VERSION = void 0;
+    exports2.parseEventLine = parseEventLine;
+    exports2.SCHEMA_VERSION = 1;
+    var SchemaVersionError = class extends Error {
+      constructor(found) {
+        super(`Event schema v${found} is newer than this agent supports (v${exports2.SCHEMA_VERSION}). Upgrade the shiplogue agent (npm i -g @phenzic/shiplogue-agent).`);
+        this.found = found;
+        this.name = "SchemaVersionError";
+      }
+    };
+    exports2.SchemaVersionError = SchemaVersionError;
+    function parseEventLine(line) {
+      let parsed;
+      try {
+        parsed = JSON.parse(line);
+      } catch {
+        return null;
+      }
+      if (!parsed || typeof parsed !== "object") {
+        return null;
+      }
+      const event = parsed;
+      if (typeof event.schemaVersion === "number" && event.schemaVersion > exports2.SCHEMA_VERSION) {
+        throw new SchemaVersionError(event.schemaVersion);
+      }
+      return event;
+    }
+  }
+});
+
+// dist/agent/src/events/dedupe.js
+var require_dedupe = __commonJS({
+  "dist/agent/src/events/dedupe.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.DedupeSet = void 0;
+    exports2.workspaceIdFor = workspaceIdFor;
+    exports2.computeEventId = computeEventId;
+    var crypto2 = __importStar2(require("crypto"));
+    function workspaceIdFor(root) {
+      return crypto2.createHash("sha256").update(root).digest("hex").slice(0, 16);
+    }
+    function computeEventId(ev, workspaceId) {
+      const sid = ev.sessionId;
+      if (ev.sourceEventId) {
+        return `${ev.source}:${sid ?? ""}:${ev.sourceEventId}`;
+      }
+      const minute = ev.ts.slice(0, 16);
+      const basis = [
+        ev.kind,
+        ev.file ?? "",
+        ev.command ?? "",
+        ev.text ?? "",
+        minute
+      ].join("|");
+      const hash = crypto2.createHash("sha256").update(workspaceId + basis).digest("hex").slice(0, 24);
+      return `${ev.source}:hash:${hash}`;
+    }
+    var DedupeSet = class {
+      constructor() {
+        this.seen = /* @__PURE__ */ new Set();
+      }
+      has(id) {
+        return this.seen.has(id);
+      }
+      add(id) {
+        this.seen.add(id);
+      }
+      prime(ids) {
+        for (const id of ids) {
+          this.seen.add(id);
+        }
+      }
+    };
+    exports2.DedupeSet = DedupeSet;
+  }
+});
+
+// dist/agent/src/events/redact.js
+var require_redact = __commonJS({
+  "dist/agent/src/events/redact.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.CAPS = void 0;
+    exports2.shouldSkipPath = shouldSkipPath;
+    exports2.redactText = redactText;
+    exports2.cap = cap;
+    exports2.redactAndCap = redactAndCap;
+    var SECRET_PATTERNS = [
+      /sk-[A-Za-z0-9_-]{8,}/g,
+      // OpenAI-style keys
+      /ghp_[A-Za-z0-9]{20,}/g,
+      // GitHub PAT
+      /github_pat_[A-Za-z0-9_]{20,}/g,
+      /AKIA[0-9A-Z]{16}/g,
+      // AWS access key id
+      /Bearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
+      /api[_-]?key\s*[:=]\s*["']?[A-Za-z0-9._~+/=-]{8,}["']?/gi,
+      /x-api-key\s*[:=]\s*["']?[A-Za-z0-9._~+/=-]{8,}["']?/gi,
+      /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g
+    ];
+    var SKIP_PATH = /(^|\/)(\.env(\.|$)|.*\.(pem|key|p12|pfx|cer|crt|der)$|id_rsa|id_ed25519|node_modules\/|\.git\/|dist\/|out\/|build\/)/i;
+    var BINARY_EXT = /\.(png|jpe?g|gif|ico|pdf|zip|gz|tar|woff2?|ttf|otf|exe|dll|so|dylib|bin|gguf)$/i;
+    function shouldSkipPath(p) {
+      return SKIP_PATH.test(p) || BINARY_EXT.test(p);
+    }
+    function redactText(s) {
+      let out = s;
+      for (const re of SECRET_PATTERNS) {
+        out = out.replace(re, "[redacted]");
+      }
+      return out.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");
+    }
+    exports2.CAPS = {
+      text: 2048,
+      // prompt/response
+      toolOutput: 1024,
+      diff: 4096
+    };
+    function cap(s, max) {
+      return s.length > max ? `${s.slice(0, max)}\u2026` : s;
+    }
+    function redactAndCap(s, max) {
+      return cap(redactText(s), max);
+    }
+  }
+});
+
+// dist/agent/src/events/store.js
+var require_store = __commonJS({
+  "dist/agent/src/events/store.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.EventStore = exports2.SchemaVersionError = void 0;
+    exports2.dayKey = dayKey;
+    var fs2 = __importStar2(require("fs"));
+    var path2 = __importStar2(require("path"));
+    var schema_1 = require_schema();
+    Object.defineProperty(exports2, "SchemaVersionError", { enumerable: true, get: function() {
+      return schema_1.SchemaVersionError;
+    } });
+    var dedupe_1 = require_dedupe();
+    var redact_1 = require_redact();
+    function dayKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    var EventStore = class {
+      constructor(dir) {
+        this.dir = dir;
+        this.dedupe = new dedupe_1.DedupeSet();
+        this.primedDays = /* @__PURE__ */ new Set();
+        fs2.mkdirSync(dir, { recursive: true });
+      }
+      dirPath() {
+        return this.dir;
+      }
+      fileFor(key) {
+        return path2.join(this.dir, `${key}.jsonl`);
+      }
+      primIds(key) {
+        if (this.primedDays.has(key))
+          return;
+        this.primedDays.add(key);
+        try {
+          for (const ev of this.readDay(key)) {
+            this.dedupe.add(ev.id);
+          }
+        } catch {
+        }
+      }
+      /**
+       * Append one event. Returns the stored event, or null when the event is
+       * skipped (sensitive path) or a duplicate.
+       */
+      append(draft) {
+        if (draft.file && (0, redact_1.shouldSkipPath)(draft.file)) {
+          return null;
+        }
+        const workspaceId = draft.workspaceId ?? (0, dedupe_1.workspaceIdFor)(draft.workspaceRoot);
+        const ev = {
+          ...draft,
+          schemaVersion: schema_1.SCHEMA_VERSION,
+          workspaceId,
+          id: (0, dedupe_1.computeEventId)(draft, workspaceId),
+          ...draft.text ? { text: (0, redact_1.redactAndCap)(draft.text, redact_1.CAPS.text) } : {},
+          ...draft.command ? { command: (0, redact_1.redactAndCap)(draft.command, redact_1.CAPS.toolOutput) } : {},
+          ...draft.diff ? {
+            diff: {
+              ...draft.diff,
+              hunks: draft.diff.hunks?.map((h) => (0, redact_1.redactAndCap)(h, redact_1.CAPS.diff))
+            }
+          } : {}
+        };
+        for (const key2 of ["text", "command", "diff", "file"]) {
+          if (ev[key2] === void 0) {
+            delete ev[key2];
+          }
+        }
+        const key = dayKey(new Date(ev.ts));
+        this.primIds(key);
+        if (this.dedupe.has(ev.id)) {
+          return null;
+        }
+        this.dedupe.add(ev.id);
+        fs2.appendFileSync(this.fileFor(key), `${JSON.stringify(ev)}
+`, "utf8");
+        return ev;
+      }
+      readDay(key) {
+        const file = this.fileFor(key);
+        if (!fs2.existsSync(file)) {
+          return [];
+        }
+        const out = [];
+        for (const line of fs2.readFileSync(file, "utf8").split("\n")) {
+          if (!line.trim())
+            continue;
+          const ev = (0, schema_1.parseEventLine)(line);
+          if (ev === null) {
+            console.error(`[shiplogue] skipping corrupt event line in ${file}`);
+            continue;
+          }
+          out.push(ev);
+        }
+        return out.sort((a, b) => a.ts.localeCompare(b.ts));
+      }
+      readRange(since, until) {
+        const out = [];
+        const cursor = new Date(since);
+        cursor.setHours(0, 0, 0, 0);
+        while (cursor <= until) {
+          for (const ev of this.readDay(dayKey(cursor))) {
+            const t = new Date(ev.ts);
+            if (t >= since && t <= until) {
+              out.push(ev);
+            }
+          }
+          cursor.setDate(cursor.getDate() + 1);
+        }
+        return out;
+      }
+      countToday(now = /* @__PURE__ */ new Date()) {
+        return this.readDay(dayKey(now)).length;
+      }
+      /** Delete day files older than the retention window (0 = keep forever). */
+      pruneOld(retentionDays, now = /* @__PURE__ */ new Date()) {
+        if (retentionDays <= 0) {
+          return 0;
+        }
+        const cutoff = new Date(now);
+        cutoff.setDate(cutoff.getDate() - retentionDays);
+        const cutoffKey = dayKey(cutoff);
+        let removed = 0;
+        for (const f of fs2.readdirSync(this.dir)) {
+          const m = f.match(/^(\d{4}-\d{2}-\d{2})\.jsonl$/);
+          if (m && m[1] < cutoffKey) {
+            fs2.rmSync(path2.join(this.dir, f));
+            removed++;
+          }
+        }
+        return removed;
+      }
+    };
+    exports2.EventStore = EventStore;
+  }
+});
+
+// dist/agent/src/activity.js
+var require_activity2 = __commonJS({
+  "dist/agent/src/activity.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.dayKey = void 0;
+    exports2.gatherActivity = gatherActivity;
+    var path2 = __importStar2(require("path"));
+    var core_1 = require_core2();
+    var store_12 = require_store();
+    Object.defineProperty(exports2, "dayKey", { enumerable: true, get: function() {
+      return store_12.dayKey;
+    } });
+    var config_12 = require_config();
+    var dedupe_1 = require_dedupe();
+    function languageOf(file) {
+      const ext = path2.extname(file).slice(1);
+      return ext || "text";
+    }
+    function eventTouches(events, root) {
+      const project = path2.basename(root);
+      return events.filter((e) => (e.kind === "file_edit" || e.kind === "file_read") && e.file).map((e) => ({
+        ts: e.ts,
+        type: e.kind === "file_edit" ? "edit" : "save",
+        file: e.file ?? "",
+        lang: languageOf(e.file ?? ""),
+        project,
+        projectPath: root
+      }));
+    }
+    function promptEvents(events) {
+      return events.filter((e) => (e.kind === "prompt" || e.kind === "response") && e.text).map((e) => ({
+        ts: e.ts,
+        text: e.text ?? "",
+        source: e.source
+      }));
+    }
+    function tokenStats(events) {
+      const out = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0, costUsd: 0 };
+      for (const event of events) {
+        const meta = event.meta ?? {};
+        out.input += Number(meta.input_tokens ?? 0) || 0;
+        out.output += Number(meta.output_tokens ?? 0) || 0;
+        out.cacheRead += Number(meta.cache_read_tokens ?? 0) || 0;
+        out.cacheWrite += Number(meta.cache_write_tokens ?? 0) || 0;
+        out.total += Number(meta.total_tokens ?? 0) || 0;
+        out.costUsd += Number(meta.cost_usd ?? 0) || 0;
+      }
+      if (out.total === 0)
+        out.total = out.input + out.output;
+      return out;
+    }
+    function modelStats(events) {
+      const byModel = /* @__PURE__ */ new Map();
+      for (const event of events) {
+        const meta = event.meta ?? {};
+        const raw = meta.model ?? meta.model_id ?? meta.modelId;
+        const model = typeof raw === "string" ? raw.trim() : "";
+        if (!model)
+          continue;
+        let usage = byModel.get(model);
+        if (!usage) {
+          usage = {
+            model,
+            events: 0,
+            sessions: 0,
+            prompts: 0,
+            input: 0,
+            output: 0,
+            cacheRead: 0,
+            cacheWrite: 0,
+            total: 0,
+            costUsd: 0,
+            sessionIds: /* @__PURE__ */ new Set()
+          };
+          byModel.set(model, usage);
+        }
+        usage.events += 1;
+        if (event.kind === "prompt")
+          usage.prompts += 1;
+        if (event.sessionId)
+          usage.sessionIds.add(event.sessionId);
+        usage.input += Number(meta.input_tokens ?? 0) || 0;
+        usage.output += Number(meta.output_tokens ?? 0) || 0;
+        usage.cacheRead += Number(meta.cache_read_tokens ?? 0) || 0;
+        usage.cacheWrite += Number(meta.cache_write_tokens ?? 0) || 0;
+        usage.total += Number(meta.total_tokens ?? 0) || 0;
+        usage.costUsd += Number(meta.cost_usd ?? 0) || 0;
+      }
+      return [...byModel.values()].map(({ sessionIds, ...usage }) => ({
+        ...usage,
+        sessions: sessionIds.size,
+        total: usage.total || usage.input + usage.output
+      })).sort((a, b) => b.events - a.events || a.model.localeCompare(b.model));
+    }
+    function mergePrompts(agentPrompts, idePrompts) {
+      const seen = /* @__PURE__ */ new Set();
+      const out = [];
+      for (const prompt of [...agentPrompts, ...idePrompts]) {
+        const key = `${prompt.ts.slice(0, 16)}|${prompt.text}`;
+        if (seen.has(key))
+          continue;
+        seen.add(key);
+        out.push({ ...prompt, text: (0, core_1.sanitizeUntrusted)(prompt.text) });
+      }
+      return out.sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 80);
+    }
+    async function gatherActivity(options = {}) {
+      const config = (0, config_12.loadConfig)();
+      const root = path2.resolve(options.repoPath ?? process.cwd());
+      const folders = [{ name: path2.basename(root), path: root }];
+      const until = /* @__PURE__ */ new Date();
+      const since = new Date(until.getTime() - (options.lookbackHours ?? config.lookbackHours) * 36e5);
+      const store = new store_12.EventStore((0, config_12.eventsDir)());
+      const workspaceId = (0, dedupe_1.workspaceIdFor)(root);
+      const allEvents = store.readRange(since, until);
+      const events = allEvents.filter((event) => event.workspaceId === workspaceId || (0, core_1.normalizeFolderPath)(event.workspaceRoot) === (0, core_1.normalizeFolderPath)(root));
+      const [commits, uncommittedFiles, diff, idePrompts] = await Promise.all([
+        (0, core_1.collectCommits)(folders, since, until, options.signal),
+        (0, core_1.collectUncommittedFiles)(folders, options.signal),
+        (0, core_1.collectDiffStats)(folders, since, until, options.signal),
+        options.includeIdePrompts ?? process.env.SHIPLOGUE_IDE_PROMPTS !== "0" ? (0, core_1.collectAllPrompts)(since, until, [root], options.signal) : Promise.resolve([])
+      ]);
+      let github = [];
+      if (options.includeGitHub !== false && process.env.GITHUB_TOKEN) {
+        const repos = (process.env.SHIPLOGUE_GITHUB_REPOS ?? "").split(",").map((repo) => repo.trim()).filter(Boolean);
+        github = await (0, core_1.collectGitHub)(process.env.GITHUB_TOKEN, repos, since, options.signal, folders);
+      }
+      const prompts = mergePrompts(promptEvents(events), idePrompts);
+      const touches = (0, core_1.aggregateTouches)(eventTouches(events, root));
+      const context = (0, core_1.capActivity)({
+        since,
+        until,
+        commits: commits.map((commit) => ({
+          ...commit,
+          subject: (0, core_1.sanitizeUntrusted)(commit.subject),
+          body: (0, core_1.sanitizeUntrusted)(commit.body)
+        })),
+        touches,
+        github: github.map((item) => ({
+          ...item,
+          title: (0, core_1.sanitizeUntrusted)(item.title)
+        })),
+        cursorPrompts: prompts,
+        agentSessions: (0, core_1.summarizeAgentSessions)(prompts),
+        uncommittedFiles,
+        diffStats: diff
+      });
+      const bySource = {};
+      for (const event of events) {
+        bySource[event.source] = (bySource[event.source] ?? 0) + 1;
+      }
+      const sessions = new Set(events.map((event) => event.sessionId).filter((value) => Boolean(value)));
+      const stats = {
+        workspaceRoot: root,
+        since: since.toISOString(),
+        until: until.toISOString(),
+        events: events.length,
+        sessions: sessions.size,
+        prompts: prompts.length,
+        responses: events.filter((event) => event.kind === "response").length,
+        toolCalls: events.filter((event) => event.kind === "tool_call").length + events.filter((event) => event.kind === "tool_result").length,
+        shells: events.filter((event) => event.kind === "shell").length,
+        fileEdits: events.filter((event) => event.kind === "file_edit").length,
+        fileReads: events.filter((event) => event.kind === "file_read").length,
+        filesTouched: touches.length,
+        commits: commits.length,
+        commitFiles: new Set(commits.flatMap((commit) => commit.files)).size,
+        uncommittedFiles: uncommittedFiles.length,
+        diff,
+        github: {
+          prs: github.filter((item) => item.kind === "pr").length,
+          issues: github.filter((item) => item.kind === "issue").length
+        },
+        tokens: tokenStats(events),
+        bySource,
+        models: modelStats(events)
+      };
+      store.pruneOld(config.retentionDays);
+      return { context, stats, events };
+    }
+  }
+});
+
+// dist/agent/src/drafts/store.js
+var require_store2 = __commonJS({
+  "dist/agent/src/drafts/store.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.draftPath = draftPath;
+    exports2.metadataPath = metadataPath;
+    exports2.finalizeDraft = finalizeDraft;
+    exports2.saveDraft = saveDraft;
+    exports2.loadDraft = loadDraft;
+    exports2.latestDraftDate = latestDraftDate;
+    exports2.listDrafts = listDrafts;
+    exports2.reviseSection = reviseSection;
+    var fs2 = __importStar2(require("fs"));
+    var path2 = __importStar2(require("path"));
+    var core_1 = require_core2();
+    var config_12 = require_config();
+    var store_12 = require_store();
+    function draftPath(date) {
+      return path2.join((0, config_12.draftsDir)(), `${date}.md`);
+    }
+    function metadataPath(date) {
+      return path2.join((0, config_12.draftsDir)(), `${date}.json`);
+    }
+    function readMetadata(date) {
+      try {
+        const parsed = JSON.parse(fs2.readFileSync(metadataPath(date), "utf8"));
+        return parsed && typeof parsed === "object" ? parsed : void 0;
+      } catch {
+        return void 0;
+      }
+    }
+    function writeAtomic(file, text) {
+      fs2.mkdirSync(path2.dirname(file), { recursive: true });
+      const tmp = `${file}.tmp`;
+      fs2.writeFileSync(tmp, text, { mode: 384 });
+      fs2.renameSync(tmp, file);
+    }
+    function finalizeDraft(input, ctx) {
+      const formatted = (0, core_1.enforceSublists)(input);
+      const verification = (0, core_1.verifyClaims)(formatted, ctx);
+      const document = (0, core_1.parseStandupDocument)(verification.cleanDraft);
+      const quality = document ? (0, core_1.scoreStandupDocument)(document, ctx) : {
+        score: 0,
+        issues: ["Use the required theme format: ### Theme title [tag] under Today."]
+      };
+      const yesterdayLabel = (0, core_1.getFormatSections)().find((section) => section.key === "yesterday")?.label ?? "Yesterday";
+      const body = document ? (0, core_1.renderStandupDocument)(document) : (0, core_1.limitSectionBullets)((0, core_1.normalizeSectionHeadings)(verification.cleanDraft), [yesterdayLabel], 4);
+      const references = (0, core_1.buildReferences)(ctx);
+      const markdown = references ? `${body}
+${references}` : body;
+      const warnings = [];
+      if (verification.removed.length > 0) {
+        warnings.push(`\u26A0 Removed ${verification.removed.length} unverifiable mention(s): ${[
+          ...new Set(verification.removed)
+        ].join(", ")}`);
+      }
+      const unsupported = verification.violations.filter((violation) => violation.kind === "completion").length;
+      if (verification.needsReview && unsupported > 0) {
+        warnings.push(`\u26A0 ${unsupported} completion claim(s) need review before sending`);
+      }
+      return {
+        markdown,
+        plainText: (0, core_1.toPlainText)(markdown),
+        document,
+        quality,
+        verification,
+        warnings
+      };
+    }
+    function saveDraft(markdown, options = {}) {
+      const date = options.date ?? (0, store_12.dayKey)(/* @__PURE__ */ new Date());
+      const previous = readMetadata(date);
+      const revision = (previous?.revision ?? 0) + 1;
+      const updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+      const plainText = options.plainText ?? (0, core_1.toPlainText)(markdown);
+      writeAtomic(draftPath(date), markdown.endsWith("\n") ? markdown : `${markdown}
+`);
+      const metadata = {
+        date,
+        revision,
+        updatedAt,
+        source: options.source ?? "agent",
+        ...options.backend ? { backend: options.backend } : {},
+        ...options.warnings?.length ? { warnings: options.warnings } : {},
+        ...options.quality ? { quality: options.quality } : {},
+        ...options.stats ? { stats: options.stats } : {},
+        ...options.workspaceRoot ?? options.stats?.workspaceRoot ?? previous?.workspaceRoot ? {
+          workspaceRoot: options.workspaceRoot ?? options.stats?.workspaceRoot ?? previous?.workspaceRoot
+        } : {}
+      };
+      writeAtomic(metadataPath(date), `${JSON.stringify(metadata, null, 2)}
+`);
+      return { ...metadata, markdown, plainText };
+    }
+    function loadDraft(date) {
+      const key = date ?? latestDraftDate();
+      if (!key)
+        return void 0;
+      try {
+        const markdown = fs2.readFileSync(draftPath(key), "utf8");
+        const metadata = readMetadata(key) ?? {
+          date: key,
+          revision: 1,
+          updatedAt: fs2.statSync(draftPath(key)).mtime.toISOString(),
+          source: "agent"
+        };
+        return { ...metadata, markdown, plainText: (0, core_1.toPlainText)(markdown) };
+      } catch {
+        return void 0;
+      }
+    }
+    function latestDraftDate() {
+      try {
+        const dates = fs2.readdirSync((0, config_12.draftsDir)()).filter((file) => /^\d{4}-\d{2}-\d{2}\.md$/.test(file)).map((file) => file.slice(0, 10)).sort().reverse();
+        return dates[0];
+      } catch {
+        return void 0;
+      }
+    }
+    function listDrafts(limit = 14) {
+      let files = [];
+      try {
+        files = fs2.readdirSync((0, config_12.draftsDir)()).filter((file) => /^\d{4}-\d{2}-\d{2}\.md$/.test(file)).sort().reverse().slice(0, limit);
+      } catch {
+        return [];
+      }
+      return files.map((file) => loadDraft(file.slice(0, 10))).filter((draft) => Boolean(draft));
+    }
+    function reviseSection(markdown, section, text, mode = "replace") {
+      const label = (0, core_1.getFormatSections)().find((item) => item.key === section)?.label ?? section.charAt(0).toUpperCase() + section.slice(1);
+      const normalized = (0, core_1.normalizeSectionHeadings)(markdown);
+      const lines = normalized.split("\n");
+      const heading = `**${label}**`;
+      const start = lines.findIndex((line) => line.trim() === heading);
+      if (start < 0) {
+        return `${normalized.trimEnd()}
+
+${heading}
+${text.trim()}
+`;
+      }
+      let end = lines.length;
+      for (let i = start + 1; i < lines.length; i++) {
+        if (/^\*\*.+\*\*$/.test(lines[i].trim())) {
+          end = i;
+          break;
+        }
+      }
+      const existing = lines.slice(start + 1, end);
+      const next = mode === "append" ? [...existing.filter((line) => line.trim()), ...text.split("\n")] : text.split("\n");
+      return [
+        ...lines.slice(0, start + 1),
+        ...next,
+        ...lines.slice(end)
+      ].join("\n");
+    }
+  }
+});
+
+// dist/agent/src/version.js
+var require_version = __commonJS({
+  "dist/agent/src/version.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.agentVersion = agentVersion;
+    var path2 = __importStar2(require("path"));
+    function agentVersion() {
+      let dir = __dirname;
+      for (let i = 0; i < 8; i++) {
+        try {
+          const pj = require(path2.join(dir, "package.json"));
+          if (pj.name === "@phenzic/shiplogue-agent") {
+            return pj.version ?? "0.0.0-dev";
+          }
+        } catch {
+        }
+        dir = path2.dirname(dir);
+      }
+      return "0.0.0-dev";
+    }
+  }
+});
+
+// dist/agent/src/cloud.js
+var require_cloud = __commonJS({
+  "dist/agent/src/cloud.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.projectKey = projectKey;
+    exports2.cloudUrl = cloudUrl;
+    exports2.cloudStatus = cloudStatus;
+    exports2.syncAgentDraft = syncAgentDraft;
+    exports2.syncStandup = syncStandup;
+    exports2.compileAgentDraft = compileAgentDraft;
+    exports2.postAgentDraft = postAgentDraft;
+    exports2.syncAgentActivity = syncAgentActivity;
+    var config_12 = require_config();
+    var activity_1 = require_activity2();
+    var store_12 = require_store2();
+    var store_2 = require_store();
+    var config_2 = require_config();
+    var version_12 = require_version();
+    var standupDocument_1 = require_standupDocument();
+    var DEFAULT_URL = "https://shiplogue.dev";
+    function projectKey() {
+      const envKey = process.env.SHIPLOGUE_PROJECT_KEY || process.env.SHIPLOGUE_CLOUD_TOKEN;
+      const key = envKey || (0, config_12.loadConfig)().projectKey;
+      return key?.trim() || void 0;
+    }
+    function cloudUrl() {
+      return (process.env.SHIPLOGUE_CLOUD_URL || DEFAULT_URL).replace(/\/+$/, "");
+    }
+    function headers() {
+      const key = projectKey();
+      if (!key)
+        throw new Error("SHIPLOGUE_PROJECT_KEY is not configured.");
+      return {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "X-Shiplogue-Agent-Version": (0, version_12.agentVersion)(),
+        "X-Shiplogue-Schema-Version": "1"
+      };
+    }
+    async function request(path2, init2 = {}) {
+      const response = await fetch(`${cloudUrl()}/api/v1${path2}`, {
+        ...init2,
+        headers: { ...headers(), ...init2.headers ?? {} },
+        signal: AbortSignal.timeout(3e4)
+      });
+      const text = await response.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = text;
+      }
+      if (!response.ok) {
+        const message = data && typeof data === "object" && "error" in data ? String(data.error) : text.slice(0, 300);
+        throw new Error(`Shiplogue Cloud ${response.status}: ${message || "request failed"}`);
+      }
+      return data;
+    }
+    async function cloudStatus() {
+      return request("/agent/status");
+    }
+    function reportFromDraft(draft, stats) {
+      const document = (0, standupDocument_1.parseStandupDocument)(draft.markdown);
+      return {
+        date: draft.date,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        revision: draft.revision,
+        source: draft.source || "agent",
+        model: draft.backend,
+        agentVersion: (0, version_12.agentVersion)(),
+        schemaVersion: 1,
+        markdown: draft.markdown,
+        plainText: draft.plainText,
+        ...document ? {
+          headline: document.headline,
+          labels: document.labels,
+          yesterday: document.yesterday,
+          themes: document.today.map((theme) => ({
+            title: theme.title,
+            tag: theme.tag,
+            summary: theme.summary,
+            details: theme.details,
+            files: theme.files.map((file) => file.replace(/\\/g, "/").split("/").pop() || file)
+          })),
+          next: document.next,
+          blockers: document.blockers
+        } : {},
+        ...draft.quality ? { quality: draft.quality } : {},
+        sources: Object.keys(stats.bySource),
+        stats: {
+          events: stats.events,
+          sessions: stats.sessions,
+          prompts: stats.prompts,
+          responses: stats.responses,
+          toolCalls: stats.toolCalls,
+          shells: stats.shells,
+          fileEdits: stats.fileEdits,
+          fileReads: stats.fileReads,
+          filesTouched: stats.filesTouched,
+          commits: stats.commits,
+          commitFiles: stats.commitFiles,
+          uncommittedFiles: stats.uncommittedFiles,
+          diff: stats.diff,
+          github: stats.github,
+          tokens: stats.tokens,
+          bySource: stats.bySource
+        },
+        warnings: draft.warnings ?? []
+      };
+    }
+    async function syncAgentDraft(date) {
+      const draft = (0, store_12.loadDraft)(date);
+      if (!draft)
+        throw new Error("No local draft found. Save a stand-up first.");
+      const activity2 = await (0, activity_1.gatherActivity)();
+      const report = reportFromDraft(draft, activity2.stats);
+      const result = await request("/agent/reports", {
+        method: "POST",
+        body: JSON.stringify(report)
+      });
+      return result.report;
+    }
+    async function syncStandup(date) {
+      const activity2 = await syncAgentActivity(date);
+      let draft = null;
+      try {
+        draft = await syncAgentDraft(date);
+      } catch (error) {
+        draft = { skipped: error.message };
+      }
+      return { activity: activity2, draft };
+    }
+    async function compileAgentDraft(date) {
+      return request(`/agent/reports/${encodeURIComponent(date)}/compile`, {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+    }
+    async function postAgentDraft(date) {
+      const draft = (0, store_12.loadDraft)(date);
+      if (!draft)
+        throw new Error("No local draft found. Save a stand-up first.");
+      await syncAgentDraft(date);
+      await compileAgentDraft(date);
+      return request(`/agent/reports/${encodeURIComponent(date)}/post`, {
+        method: "POST",
+        body: JSON.stringify({ confirm: true }),
+        headers: { "Idempotency-Key": `agent:${date}:${draft.revision}` }
+      });
+    }
+    async function syncAgentActivity(date = (0, store_2.dayKey)(/* @__PURE__ */ new Date())) {
+      const store = new store_2.EventStore((0, config_2.eventsDir)());
+      const events = store.readRange(/* @__PURE__ */ new Date(`${date}T00:00:00`), /* @__PURE__ */ new Date(`${date}T23:59:59.999`));
+      if (!events.length)
+        return { accepted: 0, duplicates: 0 };
+      const payload = events.filter((event) => event.kind !== "prompt" && event.kind !== "response").map((event) => ({
+        id: event.id,
+        source: event.source,
+        type: event.kind,
+        occurredAt: event.ts,
+        title: event.kind === "commit" ? event.meta?.subject ?? "Commit" : event.kind,
+        summary: event.file ?? event.command ?? void 0,
+        project: event.repo,
+        localWorkspaceId: event.workspaceId,
+        files: event.file ? [{ path: event.file, ...event.diff ? { additions: event.diff.added, deletions: event.diff.removed } : {} }] : [],
+        producer: event.source,
+        aiAssisted: event.actor === "agent",
+        tokens: event.meta ? {
+          ...Number(event.meta.input_tokens) ? { input: Number(event.meta.input_tokens) } : {},
+          ...Number(event.meta.output_tokens) ? { output: Number(event.meta.output_tokens) } : {},
+          ...Number(event.meta.cost_usd) ? { costUsd: Number(event.meta.cost_usd) } : {}
+        } : void 0,
+        metadata: Object.fromEntries(Object.entries(event.meta ?? {}).filter(([key]) => !key.includes("text") && !key.includes("prompt")))
+      }));
+      const result = await request("/events", {
+        method: "POST",
+        body: JSON.stringify({ events: payload })
+      });
+      return result;
+    }
+  }
+});
+
+// dist/agent/src/usage.js
+var require_usage = __commonJS({
+  "dist/agent/src/usage.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.usageSurface = usageSurface;
+    exports2.usageMethod = usageMethod;
+    exports2.reportGenerated = reportGenerated;
+    exports2.reportFailed = reportFailed;
+    exports2.reportConsent = reportConsent;
+    var fs2 = __importStar2(require("fs"));
+    var path2 = __importStar2(require("path"));
+    var crypto_1 = require("crypto");
+    var config_12 = require_config();
+    var cloud_12 = require_cloud();
+    var version_12 = require_version();
+    var METHODS = /* @__PURE__ */ new Set(["local", "byok", "host", "cloud", "unknown"]);
+    var SURFACES = /* @__PURE__ */ new Set([
+      "agent",
+      "claude",
+      "claude-lite",
+      "antigravity",
+      "cursor",
+      "unknown"
+    ]);
+    var REASONS = /* @__PURE__ */ new Set([
+      "no_activity",
+      "timeout",
+      "cancelled",
+      "provider_error",
+      "rate_limit",
+      "model_error",
+      "unknown"
+    ]);
+    function installationId() {
+      const file = path2.join((0, config_12.agentDir)(), "usage-install-id");
+      try {
+        const existing = fs2.readFileSync(file, "utf8").trim();
+        if (existing.length >= 8)
+          return existing;
+      } catch {
+      }
+      const id = (0, crypto_1.randomUUID)();
+      try {
+        fs2.mkdirSync((0, config_12.agentDir)(), { recursive: true });
+        fs2.writeFileSync(file, id, { mode: 384 });
+      } catch {
+      }
+      return id;
+    }
+    function usageSurface(source) {
+      const override = process.env.SHIPLOGUE_SURFACE?.trim().toLowerCase();
+      const candidate = override || source?.trim().toLowerCase() || "agent";
+      return SURFACES.has(candidate) ? candidate : "agent";
+    }
+    function usageMethod() {
+      const override = process.env.SHIPLOGUE_METHOD?.trim().toLowerCase();
+      return override && METHODS.has(override) ? override : "host";
+    }
+    async function send(event, method, surface, reason, force = false) {
+      if (process.argv.includes("--test"))
+        return;
+      if (!force && !(0, config_12.loadConfig)().anonymousUsage)
+        return;
+      try {
+        const occurredAt = (/* @__PURE__ */ new Date()).toISOString();
+        const id = installationId();
+        await fetch(`${(0, cloud_12.cloudUrl)().replace(/\/+$/, "")}/api/v1/usage/events`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            events: [
+              {
+                event,
+                installationId: id,
+                method,
+                surface,
+                extensionVersion: (0, version_12.agentVersion)(),
+                ...reason ? { reason } : {},
+                occurredAt,
+                dedupeKey: `${id}:${event}:${occurredAt}:${Math.random().toString(36).slice(2, 10)}`
+              }
+            ]
+          }),
+          signal: AbortSignal.timeout(4e3)
+        });
+      } catch {
+      }
+    }
+    function reportGenerated(source) {
+      void send("standup.generated", usageMethod(), usageSurface(source));
+    }
+    function reportFailed(reason, source) {
+      const safe = REASONS.has(reason) ? reason : "unknown";
+      void send("standup.failed", usageMethod(), usageSurface(source), safe);
+    }
+    function reportConsent(enabled) {
+      void send("consent.changed", "unknown", "agent", enabled ? "opted_in" : "opted_out", true);
+    }
+  }
+});
+
+// dist/agent/src/config.js
+var require_config = __commonJS({
+  "dist/agent/src/config.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.DEFAULTS = void 0;
+    exports2.shiplogueHome = shiplogueHome;
+    exports2.configPath = configPath;
+    exports2.agentDir = agentDir;
+    exports2.eventsDir = eventsDir;
+    exports2.statePath = statePath;
+    exports2.logsDir = logsDir;
+    exports2.draftsDir = draftsDir;
+    exports2.loadConfig = loadConfig;
+    exports2.writeConfig = writeConfig;
+    var fs2 = __importStar2(require("fs"));
+    var os = __importStar2(require("os"));
+    var path2 = __importStar2(require("path"));
+    exports2.DEFAULTS = {
+      capturePrompts: true,
+      captureFileReads: false,
+      retentionDays: 14,
+      lookbackHours: 24,
+      autoSync: false,
+      anonymousUsage: true
+    };
+    function shiplogueHome() {
+      return process.env.SHIPLOGUE_HOME ? path2.resolve(process.env.SHIPLOGUE_HOME) : path2.join(os.homedir(), ".shiplogue");
+    }
+    function configPath() {
+      return path2.join(shiplogueHome(), "config.json");
+    }
+    function agentDir() {
+      return path2.join(shiplogueHome(), "agent");
+    }
+    function eventsDir() {
+      return path2.join(agentDir(), "events");
+    }
+    function statePath() {
+      return path2.join(agentDir(), "state.json");
+    }
+    function logsDir() {
+      return path2.join(agentDir(), "logs");
+    }
+    function draftsDir() {
+      return path2.join(agentDir(), "drafts");
+    }
+    function readFileConfig() {
+      try {
+        const raw = fs2.readFileSync(configPath(), "utf8");
+        const parsed = JSON.parse(raw);
+        return typeof parsed === "object" && parsed ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+    function bool(v) {
+      if (v === void 0)
+        return void 0;
+      return v === "1" || v === "true";
+    }
+    function num(v) {
+      if (v === void 0)
+        return void 0;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : void 0;
+    }
+    function loadConfig(env = process.env) {
+      const file = readFileConfig();
+      return {
+        capturePrompts: bool(env.SHIPLOGUE_CAPTURE_PROMPTS) ?? file.capturePrompts ?? exports2.DEFAULTS.capturePrompts,
+        captureFileReads: bool(env.SHIPLOGUE_CAPTURE_READS) ?? file.captureFileReads ?? exports2.DEFAULTS.captureFileReads,
+        retentionDays: num(env.SHIPLOGUE_RETENTION_DAYS) ?? file.retentionDays ?? exports2.DEFAULTS.retentionDays,
+        lookbackHours: num(env.SHIPLOGUE_LOOKBACK_HOURS) ?? file.lookbackHours ?? exports2.DEFAULTS.lookbackHours,
+        autoSync: bool(env.SHIPLOGUE_AUTO_SYNC) ?? file.autoSync ?? exports2.DEFAULTS.autoSync,
+        anonymousUsage: bool(env.SHIPLOGUE_ANONYMOUS_USAGE) ?? file.anonymousUsage ?? exports2.DEFAULTS.anonymousUsage,
+        ...(env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey)?.trim() ? { projectKey: (env.SHIPLOGUE_PROJECT_KEY ?? file.projectKey).trim() } : {}
+      };
+    }
+    function writeConfig(update) {
+      fs2.mkdirSync(shiplogueHome(), { recursive: true });
+      const previous = readFileConfig();
+      const next = { ...previous, ...update };
+      const tmp = `${configPath()}.tmp`;
+      fs2.writeFileSync(tmp, JSON.stringify(next, null, 2), { mode: 384 });
+      fs2.renameSync(tmp, configPath());
+      try {
+        fs2.chmodSync(configPath(), 384);
+      } catch {
+      }
+      const before = previous.anonymousUsage ?? exports2.DEFAULTS.anonymousUsage;
+      const after = next.anonymousUsage ?? exports2.DEFAULTS.anonymousUsage;
+      if (before !== after) {
+        void Promise.resolve().then(() => __importStar2(require_usage())).then((usage) => usage.reportConsent(after)).catch(() => {
+        });
+      }
+      return loadConfig();
+    }
+  }
+});
+
+// dist/agent/src/state.js
+var require_state = __commonJS({
+  "dist/agent/src/state.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.STATE_SCHEMA_VERSION = void 0;
+    exports2.loadState = loadState;
+    exports2.saveState = saveState;
+    var crypto2 = __importStar2(require("crypto"));
+    var fs2 = __importStar2(require("fs"));
+    var path2 = __importStar2(require("path"));
+    var config_12 = require_config();
+    exports2.STATE_SCHEMA_VERSION = 1;
+    function loadState(agentVersion, file = (0, config_12.statePath)()) {
+      let existing = {};
+      try {
+        const parsed = JSON.parse(fs2.readFileSync(file, "utf8"));
+        if (parsed && typeof parsed === "object") {
+          existing = parsed;
+        }
+      } catch {
+      }
+      return {
+        schemaVersion: existing.schemaVersion ?? exports2.STATE_SCHEMA_VERSION,
+        agentVersion,
+        deviceId: existing.deviceId ?? crypto2.randomUUID(),
+        cursors: existing.cursors ?? {},
+        lastSync: existing.lastSync
+      };
+    }
+    function saveState(state, file = (0, config_12.statePath)()) {
+      fs2.mkdirSync(path2.dirname(file), { recursive: true });
+      const tmp = `${file}.tmp`;
+      fs2.writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 384 });
+      fs2.renameSync(tmp, file);
+    }
+  }
+});
+
+// dist/agent/src/git.js
+var require_git2 = __commonJS({
+  "dist/agent/src/git.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.countCommitsSince = countCommitsSince;
+    var child_process_1 = require("child_process");
+    var util_1 = require("util");
+    var pexec = (0, util_1.promisify)(child_process_1.execFile);
+    async function git(cwd, args, signal) {
+      const { stdout } = await pexec("git", args, {
+        cwd,
+        maxBuffer: 10 * 1024 * 1024,
+        signal
+      });
+      return stdout;
+    }
+    async function isRepo(cwd, signal) {
+      try {
+        const out = await git(cwd, ["rev-parse", "--is-inside-work-tree"], signal);
+        return out.trim() === "true";
+      } catch {
+        return false;
+      }
+    }
+    async function countCommitsSince(folders, since, signal) {
+      let total = 0;
+      for (const cwd of folders) {
+        if (!await isRepo(cwd, signal))
+          continue;
+        let author = "";
+        try {
+          author = (await git(cwd, ["config", "user.email"], signal)).trim();
+        } catch {
+        }
+        const args = ["rev-list", "--count", `--since=${since.toISOString()}`];
+        if (author)
+          args.push(`--author=${author}`);
+        args.push("HEAD");
+        try {
+          const out = await git(cwd, args, signal);
+          const n = Number(out.trim());
+          if (Number.isFinite(n))
+            total += n;
+        } catch {
+        }
+      }
+      return total;
+    }
   }
 });
 
@@ -4032,264 +4843,6 @@ var require_install = __commonJS({
   }
 });
 
-// dist/agent/src/version.js
-var require_version = __commonJS({
-  "dist/agent/src/version.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.agentVersion = agentVersion;
-    var path2 = __importStar2(require("path"));
-    function agentVersion() {
-      let dir = __dirname;
-      for (let i = 0; i < 8; i++) {
-        try {
-          const pj = require(path2.join(dir, "package.json"));
-          if (pj.name === "@phenzic/shiplogue-agent") {
-            return pj.version ?? "0.0.0-dev";
-          }
-        } catch {
-        }
-        dir = path2.dirname(dir);
-      }
-      return "0.0.0-dev";
-    }
-  }
-});
-
-// dist/agent/src/drafts/store.js
-var require_store2 = __commonJS({
-  "dist/agent/src/drafts/store.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.draftPath = draftPath;
-    exports2.metadataPath = metadataPath;
-    exports2.finalizeDraft = finalizeDraft;
-    exports2.saveDraft = saveDraft;
-    exports2.loadDraft = loadDraft;
-    exports2.latestDraftDate = latestDraftDate;
-    exports2.listDrafts = listDrafts;
-    exports2.reviseSection = reviseSection;
-    var fs2 = __importStar2(require("fs"));
-    var path2 = __importStar2(require("path"));
-    var core_1 = require_core2();
-    var config_12 = require_config();
-    var store_12 = require_store();
-    function draftPath(date) {
-      return path2.join((0, config_12.draftsDir)(), `${date}.md`);
-    }
-    function metadataPath(date) {
-      return path2.join((0, config_12.draftsDir)(), `${date}.json`);
-    }
-    function readMetadata(date) {
-      try {
-        const parsed = JSON.parse(fs2.readFileSync(metadataPath(date), "utf8"));
-        return parsed && typeof parsed === "object" ? parsed : void 0;
-      } catch {
-        return void 0;
-      }
-    }
-    function writeAtomic(file, text) {
-      fs2.mkdirSync(path2.dirname(file), { recursive: true });
-      const tmp = `${file}.tmp`;
-      fs2.writeFileSync(tmp, text, { mode: 384 });
-      fs2.renameSync(tmp, file);
-    }
-    function finalizeDraft(input, ctx) {
-      const formatted = (0, core_1.enforceSublists)(input);
-      const verification = (0, core_1.verifyClaims)(formatted, ctx);
-      const document = (0, core_1.parseStandupDocument)(verification.cleanDraft);
-      const quality = document ? (0, core_1.scoreStandupDocument)(document, ctx) : {
-        score: 0,
-        issues: ["Use the required theme format: ### Theme title [tag] under Today."]
-      };
-      const yesterdayLabel = (0, core_1.getFormatSections)().find((section) => section.key === "yesterday")?.label ?? "Yesterday";
-      const body = document ? (0, core_1.renderStandupDocument)(document) : (0, core_1.limitSectionBullets)((0, core_1.normalizeSectionHeadings)(verification.cleanDraft), [yesterdayLabel], 4);
-      const references = (0, core_1.buildReferences)(ctx);
-      const markdown = references ? `${body}
-${references}` : body;
-      const warnings = [];
-      if (verification.removed.length > 0) {
-        warnings.push(`\u26A0 Removed ${verification.removed.length} unverifiable mention(s): ${[
-          ...new Set(verification.removed)
-        ].join(", ")}`);
-      }
-      const unsupported = verification.violations.filter((violation) => violation.kind === "completion").length;
-      if (verification.needsReview && unsupported > 0) {
-        warnings.push(`\u26A0 ${unsupported} completion claim(s) need review before sending`);
-      }
-      return {
-        markdown,
-        plainText: (0, core_1.toPlainText)(markdown),
-        document,
-        quality,
-        verification,
-        warnings
-      };
-    }
-    function saveDraft(markdown, options = {}) {
-      const date = options.date ?? (0, store_12.dayKey)(/* @__PURE__ */ new Date());
-      const previous = readMetadata(date);
-      const revision = (previous?.revision ?? 0) + 1;
-      const updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-      const plainText = options.plainText ?? (0, core_1.toPlainText)(markdown);
-      writeAtomic(draftPath(date), markdown.endsWith("\n") ? markdown : `${markdown}
-`);
-      const metadata = {
-        date,
-        revision,
-        updatedAt,
-        source: options.source ?? "agent",
-        ...options.backend ? { backend: options.backend } : {},
-        ...options.warnings?.length ? { warnings: options.warnings } : {},
-        ...options.quality ? { quality: options.quality } : {},
-        ...options.stats ? { stats: options.stats } : {},
-        ...options.workspaceRoot ?? options.stats?.workspaceRoot ?? previous?.workspaceRoot ? {
-          workspaceRoot: options.workspaceRoot ?? options.stats?.workspaceRoot ?? previous?.workspaceRoot
-        } : {}
-      };
-      writeAtomic(metadataPath(date), `${JSON.stringify(metadata, null, 2)}
-`);
-      return { ...metadata, markdown, plainText };
-    }
-    function loadDraft(date) {
-      const key = date ?? latestDraftDate();
-      if (!key)
-        return void 0;
-      try {
-        const markdown = fs2.readFileSync(draftPath(key), "utf8");
-        const metadata = readMetadata(key) ?? {
-          date: key,
-          revision: 1,
-          updatedAt: fs2.statSync(draftPath(key)).mtime.toISOString(),
-          source: "agent"
-        };
-        return { ...metadata, markdown, plainText: (0, core_1.toPlainText)(markdown) };
-      } catch {
-        return void 0;
-      }
-    }
-    function latestDraftDate() {
-      try {
-        const dates = fs2.readdirSync((0, config_12.draftsDir)()).filter((file) => /^\d{4}-\d{2}-\d{2}\.md$/.test(file)).map((file) => file.slice(0, 10)).sort().reverse();
-        return dates[0];
-      } catch {
-        return void 0;
-      }
-    }
-    function listDrafts(limit = 14) {
-      let files = [];
-      try {
-        files = fs2.readdirSync((0, config_12.draftsDir)()).filter((file) => /^\d{4}-\d{2}-\d{2}\.md$/.test(file)).sort().reverse().slice(0, limit);
-      } catch {
-        return [];
-      }
-      return files.map((file) => loadDraft(file.slice(0, 10))).filter((draft) => Boolean(draft));
-    }
-    function reviseSection(markdown, section, text, mode = "replace") {
-      const label = (0, core_1.getFormatSections)().find((item) => item.key === section)?.label ?? section.charAt(0).toUpperCase() + section.slice(1);
-      const normalized = (0, core_1.normalizeSectionHeadings)(markdown);
-      const lines = normalized.split("\n");
-      const heading = `**${label}**`;
-      const start = lines.findIndex((line) => line.trim() === heading);
-      if (start < 0) {
-        return `${normalized.trimEnd()}
-
-${heading}
-${text.trim()}
-`;
-      }
-      let end = lines.length;
-      for (let i = start + 1; i < lines.length; i++) {
-        if (/^\*\*.+\*\*$/.test(lines[i].trim())) {
-          end = i;
-          break;
-        }
-      }
-      const existing = lines.slice(start + 1, end);
-      const next = mode === "append" ? [...existing.filter((line) => line.trim()), ...text.split("\n")] : text.split("\n");
-      return [
-        ...lines.slice(0, start + 1),
-        ...next,
-        ...lines.slice(end)
-      ].join("\n");
-    }
-  }
-});
-
 // dist/agent/src/status.js
 var require_status = __commonJS({
   "dist/agent/src/status.js"(exports2) {
@@ -4399,411 +4952,6 @@ var require_status = __commonJS({
   }
 });
 
-// dist/agent/src/activity.js
-var require_activity2 = __commonJS({
-  "dist/agent/src/activity.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.dayKey = void 0;
-    exports2.gatherActivity = gatherActivity;
-    var path2 = __importStar2(require("path"));
-    var core_1 = require_core2();
-    var store_12 = require_store();
-    Object.defineProperty(exports2, "dayKey", { enumerable: true, get: function() {
-      return store_12.dayKey;
-    } });
-    var config_12 = require_config();
-    var dedupe_1 = require_dedupe();
-    function languageOf(file) {
-      const ext = path2.extname(file).slice(1);
-      return ext || "text";
-    }
-    function eventTouches(events, root) {
-      const project = path2.basename(root);
-      return events.filter((e) => (e.kind === "file_edit" || e.kind === "file_read") && e.file).map((e) => ({
-        ts: e.ts,
-        type: e.kind === "file_edit" ? "edit" : "save",
-        file: e.file ?? "",
-        lang: languageOf(e.file ?? ""),
-        project,
-        projectPath: root
-      }));
-    }
-    function promptEvents(events) {
-      return events.filter((e) => (e.kind === "prompt" || e.kind === "response") && e.text).map((e) => ({
-        ts: e.ts,
-        text: e.text ?? "",
-        source: e.source
-      }));
-    }
-    function tokenStats(events) {
-      const out = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0, costUsd: 0 };
-      for (const event of events) {
-        const meta = event.meta ?? {};
-        out.input += Number(meta.input_tokens ?? 0) || 0;
-        out.output += Number(meta.output_tokens ?? 0) || 0;
-        out.cacheRead += Number(meta.cache_read_tokens ?? 0) || 0;
-        out.cacheWrite += Number(meta.cache_write_tokens ?? 0) || 0;
-        out.total += Number(meta.total_tokens ?? 0) || 0;
-        out.costUsd += Number(meta.cost_usd ?? 0) || 0;
-      }
-      if (out.total === 0)
-        out.total = out.input + out.output;
-      return out;
-    }
-    function modelStats(events) {
-      const byModel = /* @__PURE__ */ new Map();
-      for (const event of events) {
-        const meta = event.meta ?? {};
-        const raw = meta.model ?? meta.model_id ?? meta.modelId;
-        const model = typeof raw === "string" ? raw.trim() : "";
-        if (!model)
-          continue;
-        let usage = byModel.get(model);
-        if (!usage) {
-          usage = {
-            model,
-            events: 0,
-            sessions: 0,
-            prompts: 0,
-            input: 0,
-            output: 0,
-            cacheRead: 0,
-            cacheWrite: 0,
-            total: 0,
-            costUsd: 0,
-            sessionIds: /* @__PURE__ */ new Set()
-          };
-          byModel.set(model, usage);
-        }
-        usage.events += 1;
-        if (event.kind === "prompt")
-          usage.prompts += 1;
-        if (event.sessionId)
-          usage.sessionIds.add(event.sessionId);
-        usage.input += Number(meta.input_tokens ?? 0) || 0;
-        usage.output += Number(meta.output_tokens ?? 0) || 0;
-        usage.cacheRead += Number(meta.cache_read_tokens ?? 0) || 0;
-        usage.cacheWrite += Number(meta.cache_write_tokens ?? 0) || 0;
-        usage.total += Number(meta.total_tokens ?? 0) || 0;
-        usage.costUsd += Number(meta.cost_usd ?? 0) || 0;
-      }
-      return [...byModel.values()].map(({ sessionIds, ...usage }) => ({
-        ...usage,
-        sessions: sessionIds.size,
-        total: usage.total || usage.input + usage.output
-      })).sort((a, b) => b.events - a.events || a.model.localeCompare(b.model));
-    }
-    function mergePrompts(agentPrompts, idePrompts) {
-      const seen = /* @__PURE__ */ new Set();
-      const out = [];
-      for (const prompt of [...agentPrompts, ...idePrompts]) {
-        const key = `${prompt.ts.slice(0, 16)}|${prompt.text}`;
-        if (seen.has(key))
-          continue;
-        seen.add(key);
-        out.push({ ...prompt, text: (0, core_1.sanitizeUntrusted)(prompt.text) });
-      }
-      return out.sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 80);
-    }
-    async function gatherActivity(options = {}) {
-      const config = (0, config_12.loadConfig)();
-      const root = path2.resolve(options.repoPath ?? process.cwd());
-      const folders = [{ name: path2.basename(root), path: root }];
-      const until = /* @__PURE__ */ new Date();
-      const since = new Date(until.getTime() - (options.lookbackHours ?? config.lookbackHours) * 36e5);
-      const store = new store_12.EventStore((0, config_12.eventsDir)());
-      const workspaceId = (0, dedupe_1.workspaceIdFor)(root);
-      const allEvents = store.readRange(since, until);
-      const events = allEvents.filter((event) => event.workspaceId === workspaceId || (0, core_1.normalizeFolderPath)(event.workspaceRoot) === (0, core_1.normalizeFolderPath)(root));
-      const [commits, uncommittedFiles, diff, idePrompts] = await Promise.all([
-        (0, core_1.collectCommits)(folders, since, until, options.signal),
-        (0, core_1.collectUncommittedFiles)(folders, options.signal),
-        (0, core_1.collectDiffStats)(folders, since, until, options.signal),
-        options.includeIdePrompts ?? process.env.SHIPLOGUE_IDE_PROMPTS !== "0" ? (0, core_1.collectAllPrompts)(since, until, [root], options.signal) : Promise.resolve([])
-      ]);
-      let github = [];
-      if (options.includeGitHub !== false && process.env.GITHUB_TOKEN) {
-        const repos = (process.env.SHIPLOGUE_GITHUB_REPOS ?? "").split(",").map((repo) => repo.trim()).filter(Boolean);
-        github = await (0, core_1.collectGitHub)(process.env.GITHUB_TOKEN, repos, since, options.signal, folders);
-      }
-      const prompts = mergePrompts(promptEvents(events), idePrompts);
-      const touches = (0, core_1.aggregateTouches)(eventTouches(events, root));
-      const context = (0, core_1.capActivity)({
-        since,
-        until,
-        commits: commits.map((commit) => ({
-          ...commit,
-          subject: (0, core_1.sanitizeUntrusted)(commit.subject),
-          body: (0, core_1.sanitizeUntrusted)(commit.body)
-        })),
-        touches,
-        github: github.map((item) => ({
-          ...item,
-          title: (0, core_1.sanitizeUntrusted)(item.title)
-        })),
-        cursorPrompts: prompts,
-        agentSessions: (0, core_1.summarizeAgentSessions)(prompts),
-        uncommittedFiles,
-        diffStats: diff
-      });
-      const bySource = {};
-      for (const event of events) {
-        bySource[event.source] = (bySource[event.source] ?? 0) + 1;
-      }
-      const sessions = new Set(events.map((event) => event.sessionId).filter((value) => Boolean(value)));
-      const stats = {
-        workspaceRoot: root,
-        since: since.toISOString(),
-        until: until.toISOString(),
-        events: events.length,
-        sessions: sessions.size,
-        prompts: prompts.length,
-        responses: events.filter((event) => event.kind === "response").length,
-        toolCalls: events.filter((event) => event.kind === "tool_call").length + events.filter((event) => event.kind === "tool_result").length,
-        shells: events.filter((event) => event.kind === "shell").length,
-        fileEdits: events.filter((event) => event.kind === "file_edit").length,
-        fileReads: events.filter((event) => event.kind === "file_read").length,
-        filesTouched: touches.length,
-        commits: commits.length,
-        commitFiles: new Set(commits.flatMap((commit) => commit.files)).size,
-        uncommittedFiles: uncommittedFiles.length,
-        diff,
-        github: {
-          prs: github.filter((item) => item.kind === "pr").length,
-          issues: github.filter((item) => item.kind === "issue").length
-        },
-        tokens: tokenStats(events),
-        bySource,
-        models: modelStats(events)
-      };
-      store.pruneOld(config.retentionDays);
-      return { context, stats, events };
-    }
-  }
-});
-
-// dist/agent/src/cloud.js
-var require_cloud = __commonJS({
-  "dist/agent/src/cloud.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.projectKey = projectKey;
-    exports2.cloudUrl = cloudUrl;
-    exports2.cloudStatus = cloudStatus;
-    exports2.syncAgentDraft = syncAgentDraft;
-    exports2.syncStandup = syncStandup;
-    exports2.compileAgentDraft = compileAgentDraft;
-    exports2.postAgentDraft = postAgentDraft;
-    exports2.syncAgentActivity = syncAgentActivity;
-    var config_12 = require_config();
-    var activity_1 = require_activity2();
-    var store_12 = require_store2();
-    var store_2 = require_store();
-    var config_2 = require_config();
-    var version_12 = require_version();
-    var standupDocument_1 = require_standupDocument();
-    var DEFAULT_URL = "https://shiplogue.dev";
-    function projectKey() {
-      const envKey = process.env.SHIPLOGUE_PROJECT_KEY || process.env.SHIPLOGUE_CLOUD_TOKEN;
-      const key = envKey || (0, config_12.loadConfig)().projectKey;
-      return key?.trim() || void 0;
-    }
-    function cloudUrl() {
-      return (process.env.SHIPLOGUE_CLOUD_URL || DEFAULT_URL).replace(/\/+$/, "");
-    }
-    function headers() {
-      const key = projectKey();
-      if (!key)
-        throw new Error("SHIPLOGUE_PROJECT_KEY is not configured.");
-      return {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        "X-Shiplogue-Agent-Version": (0, version_12.agentVersion)(),
-        "X-Shiplogue-Schema-Version": "1"
-      };
-    }
-    async function request(path2, init2 = {}) {
-      const response = await fetch(`${cloudUrl()}/api/v1${path2}`, {
-        ...init2,
-        headers: { ...headers(), ...init2.headers ?? {} },
-        signal: AbortSignal.timeout(3e4)
-      });
-      const text = await response.text();
-      let data = null;
-      try {
-        data = text ? JSON.parse(text) : null;
-      } catch {
-        data = text;
-      }
-      if (!response.ok) {
-        const message = data && typeof data === "object" && "error" in data ? String(data.error) : text.slice(0, 300);
-        throw new Error(`Shiplogue Cloud ${response.status}: ${message || "request failed"}`);
-      }
-      return data;
-    }
-    async function cloudStatus() {
-      return request("/agent/status");
-    }
-    function reportFromDraft(draft, stats) {
-      const document = (0, standupDocument_1.parseStandupDocument)(draft.markdown);
-      return {
-        date: draft.date,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        revision: draft.revision,
-        source: draft.source || "agent",
-        model: draft.backend,
-        agentVersion: (0, version_12.agentVersion)(),
-        schemaVersion: 1,
-        markdown: draft.markdown,
-        plainText: draft.plainText,
-        ...document ? {
-          headline: document.headline,
-          labels: document.labels,
-          yesterday: document.yesterday,
-          themes: document.today.map((theme) => ({
-            title: theme.title,
-            tag: theme.tag,
-            summary: theme.summary,
-            details: theme.details,
-            files: theme.files.map((file) => file.replace(/\\/g, "/").split("/").pop() || file)
-          })),
-          next: document.next,
-          blockers: document.blockers
-        } : {},
-        ...draft.quality ? { quality: draft.quality } : {},
-        sources: Object.keys(stats.bySource),
-        stats: {
-          events: stats.events,
-          sessions: stats.sessions,
-          prompts: stats.prompts,
-          responses: stats.responses,
-          toolCalls: stats.toolCalls,
-          shells: stats.shells,
-          fileEdits: stats.fileEdits,
-          fileReads: stats.fileReads,
-          filesTouched: stats.filesTouched,
-          commits: stats.commits,
-          commitFiles: stats.commitFiles,
-          uncommittedFiles: stats.uncommittedFiles,
-          diff: stats.diff,
-          github: stats.github,
-          tokens: stats.tokens,
-          bySource: stats.bySource
-        },
-        warnings: draft.warnings ?? []
-      };
-    }
-    async function syncAgentDraft(date) {
-      const draft = (0, store_12.loadDraft)(date);
-      if (!draft)
-        throw new Error("No local draft found. Save a stand-up first.");
-      const activity2 = await (0, activity_1.gatherActivity)();
-      const report = reportFromDraft(draft, activity2.stats);
-      const result = await request("/agent/reports", {
-        method: "POST",
-        body: JSON.stringify(report)
-      });
-      return result.report;
-    }
-    async function syncStandup(date) {
-      const activity2 = await syncAgentActivity(date);
-      let draft = null;
-      try {
-        draft = await syncAgentDraft(date);
-      } catch (error) {
-        draft = { skipped: error.message };
-      }
-      return { activity: activity2, draft };
-    }
-    async function compileAgentDraft(date) {
-      return request(`/agent/reports/${encodeURIComponent(date)}/compile`, {
-        method: "POST",
-        body: JSON.stringify({})
-      });
-    }
-    async function postAgentDraft(date) {
-      const draft = (0, store_12.loadDraft)(date);
-      if (!draft)
-        throw new Error("No local draft found. Save a stand-up first.");
-      await syncAgentDraft(date);
-      await compileAgentDraft(date);
-      return request(`/agent/reports/${encodeURIComponent(date)}/post`, {
-        method: "POST",
-        body: JSON.stringify({ confirm: true }),
-        headers: { "Idempotency-Key": `agent:${date}:${draft.revision}` }
-      });
-    }
-    async function syncAgentActivity(date = (0, store_2.dayKey)(/* @__PURE__ */ new Date())) {
-      const store = new store_2.EventStore((0, config_2.eventsDir)());
-      const events = store.readRange(/* @__PURE__ */ new Date(`${date}T00:00:00`), /* @__PURE__ */ new Date(`${date}T23:59:59.999`));
-      if (!events.length)
-        return { accepted: 0, duplicates: 0 };
-      const payload = events.filter((event) => event.kind !== "prompt" && event.kind !== "response").map((event) => ({
-        id: event.id,
-        source: event.source,
-        type: event.kind,
-        occurredAt: event.ts,
-        title: event.kind === "commit" ? event.meta?.subject ?? "Commit" : event.kind,
-        summary: event.file ?? event.command ?? void 0,
-        project: event.repo,
-        localWorkspaceId: event.workspaceId,
-        files: event.file ? [{ path: event.file, ...event.diff ? { additions: event.diff.added, deletions: event.diff.removed } : {} }] : [],
-        producer: event.source,
-        aiAssisted: event.actor === "agent",
-        tokens: event.meta ? {
-          ...Number(event.meta.input_tokens) ? { input: Number(event.meta.input_tokens) } : {},
-          ...Number(event.meta.output_tokens) ? { output: Number(event.meta.output_tokens) } : {},
-          ...Number(event.meta.cost_usd) ? { costUsd: Number(event.meta.cost_usd) } : {}
-        } : void 0,
-        metadata: Object.fromEntries(Object.entries(event.meta ?? {}).filter(([key]) => !key.includes("text") && !key.includes("prompt")))
-      }));
-      const result = await request("/events", {
-        method: "POST",
-        body: JSON.stringify({ events: payload })
-      });
-      return result;
-    }
-  }
-});
-
 // dist/agent/src/mcp/tools.js
 var require_tools = __commonJS({
   "dist/agent/src/mcp/tools.js"(exports2) {
@@ -4884,6 +5032,7 @@ var require_tools = __commonJS({
     var store_2 = require_store();
     var config_12 = require_config();
     var cloud_12 = require_cloud();
+    var usage_1 = require_usage();
     function sanitizeDate(value) {
       return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : void 0;
     }
@@ -4925,6 +5074,14 @@ var require_tools = __commonJS({
       return { text, stats: result.stats, context: result.context };
     }
     async function saveStandup(input) {
+      try {
+        return await saveStandupImpl(input);
+      } catch (error) {
+        (0, usage_1.reportFailed)("unknown", input.source);
+        throw error;
+      }
+    }
+    async function saveStandupImpl(input) {
       if (!input.markdown || !input.markdown.trim()) {
         throw new Error("save_standup requires markdown");
       }
@@ -4959,6 +5116,7 @@ var require_tools = __commonJS({
         }
       }
       const cloudNote = cloudAttempted ? cloudError ? `Cloud auto-sync failed: ${cloudError}. The local draft is saved.` : `Cloud auto-sync: synced ${date}.` : (0, cloud_12.projectKey)() ? "Cloud key configured; manual sync is available." : "Cloud sync is optional; no project key is configured.";
+      (0, usage_1.reportGenerated)(input.source);
       const text = [
         `Saved Shiplogue draft for ${date} (revision ${draft.revision}); ${final.quality.score}/100 editorial score.`,
         draft.markdown,
@@ -48941,7 +49099,7 @@ var fs = __importStar(require("fs"));
 var path = __importStar(require("path"));
 var config_1 = require_config();
 var state_1 = require_state();
-var git_1 = require_git();
+var git_1 = require_git2();
 var command_1 = require_command();
 var install_1 = require_install();
 var version_1 = require_version();
@@ -49113,7 +49271,7 @@ async function save(args, json) {
   const result = await (0, tools_1.saveStandup)({
     markdown,
     date: flag(args, "--date"),
-    source: flag(args, "--source") ?? "cli",
+    source: flag(args, "--source") ?? process.env.SHIPLOGUE_SURFACE ?? "cli",
     repoPath: flag(args, "--repo") ?? flag(args, "--repo-path"),
     lookbackHours: Number.isFinite(lookback) ? lookback : 24
   });
