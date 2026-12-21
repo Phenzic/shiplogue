@@ -11,12 +11,7 @@ import { dirname, join } from "node:path";
 const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
 const skills = [
-  { name: "daily", path: join(here, "..", "..", "plugins", "shiplogue", "skills", "daily", "SKILL.md"), extra: `
-## Panel
-
-After save_standup, call open_shiplogue_panel so the user can review the draft,
-set the Shiplogue Cloud key, and sync.
-` },
+  { name: "daily", path: join(here, "..", "..", "plugins", "shiplogue", "skills", "daily", "SKILL.md") },
   { name: "shiplogue-daily", path: join(here, "..", "..", "plugins", "shiplogue-antigravity", "skills", "shiplogue-daily", "SKILL.md"), extra: `
 ## Panel
 
@@ -34,6 +29,7 @@ set the Shiplogue Cloud key, and sync.
 `,
   },
 ];
+
 const { buildInstructions } = require("../dist/extension/src/core/prompt.js");
 
 const frontmatter = (name) => `---

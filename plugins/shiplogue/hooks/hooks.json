@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event SessionStart",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event SessionStart",
             "timeout": 10
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event UserPromptSubmit",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event UserPromptSubmit",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event PreToolUse",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event PreToolUse",
             "timeout": 10
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event PostToolUse",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event PostToolUse",
             "timeout": 10
           }
         ]
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event PostToolUseFailure",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event PostToolUseFailure",
             "timeout": 10
           }
         ]
@@ -61,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event Stop",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event Stop",
             "timeout": 10
           }
         ]
@@ -72,7 +72,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event SubagentStop",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event SubagentStop",
             "timeout": 10
           }
         ]
@@ -83,7 +83,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y @phenzic/shiplogue-agent@0.3.5 hook claude --event SessionEnd",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs hook claude --event SessionEnd",
             "timeout": 10
           }
         ]
