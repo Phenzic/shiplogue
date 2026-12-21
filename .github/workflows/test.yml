@@ -33,7 +33,23 @@ jobs:
       - run: npm test
         # Gated suites (SHIPLOGUE_E2E, CURSOR_REAL_DB) skip automatically without
         # a local Ollama / Cursor install.
-
+  claude-plugin:
+    name: claude-plugin
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent/package-lock.json
+      - run: npm ci
+      - name: Test and verify bundled Claude plugin runtime
+        run: npm test
+        
   payload-guard:
     name: payload-guard
     runs-on: ubuntu-latest
