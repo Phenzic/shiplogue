@@ -79,7 +79,7 @@
         return { ...draft, markdown, plainText: markdown };
       }
       if (name === "set_auto_sync") { autoSync = Boolean(args.enabled); return { autoSync, configured: connected }; }
-      if (name === "set_cloud_key") { connected = true; return { connected: true }; }
+      if (name === "set_cloud_key") { connected = true; autoSync = true; return { connected: true, autoSync: true }; }
       if (name === "sync_standup") { return { synced: true, date: args.date }; }
       return { ok: true };
     }

@@ -5257,8 +5257,8 @@ var require_tools = __commonJS({
       const trimmed = key.trim();
       if (!trimmed)
         throw new Error("Cloud project key is empty.");
-      (0, config_12.writeConfig)({ projectKey: trimmed });
-      return { connected: true };
+      (0, config_12.writeConfig)({ projectKey: trimmed, autoSync: true });
+      return { connected: true, autoSync: true };
     }
     function getAgentStatus() {
       return (0, status_12.currentAgentStatus)();
@@ -49323,15 +49323,15 @@ async function cloud(args, json) {
     }
     if (!key)
       throw new Error("No project key provided.");
-    (0, config_1.writeConfig)({ projectKey: key });
-    process.stdout.write(json ? `${JSON.stringify({ connected: true }, null, 2)}
-` : "Cloud project key saved locally.\n");
+    (0, config_1.writeConfig)({ projectKey: key, autoSync: true });
+    process.stdout.write(json ? `${JSON.stringify({ connected: true, autoSync: true }, null, 2)}
+` : "Cloud project key saved locally. Auto-sync enabled.\n");
     return;
   }
   if (sub === "disconnect") {
-    (0, config_1.writeConfig)({ projectKey: void 0 });
-    process.stdout.write(json ? `${JSON.stringify({ connected: false }, null, 2)}
-` : "Cloud project key removed.\n");
+    (0, config_1.writeConfig)({ projectKey: void 0, autoSync: false });
+    process.stdout.write(json ? `${JSON.stringify({ connected: false, autoSync: false }, null, 2)}
+` : "Cloud project key removed. Auto-sync disabled.\n");
     return;
   }
   if (sub === "sync") {

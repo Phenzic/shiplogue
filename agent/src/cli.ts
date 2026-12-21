@@ -284,13 +284,13 @@ async function cloud(args: string[], json: boolean): Promise<void> {
       rl.close();
     }
     if (!key) throw new Error("No project key provided.");
-    writeConfig({ projectKey: key });
-    process.stdout.write(json ? `${JSON.stringify({ connected: true }, null, 2)}\n` : "Cloud project key saved locally.\n");
+    writeConfig({ projectKey: key, autoSync: true });
+    process.stdout.write(json ? `${JSON.stringify({ connected: true, autoSync: true }, null, 2)}\n` : "Cloud project key saved locally. Auto-sync enabled.\n");
     return;
   }
   if (sub === "disconnect") {
-    writeConfig({ projectKey: undefined });
-    process.stdout.write(json ? `${JSON.stringify({ connected: false }, null, 2)}\n` : "Cloud project key removed.\n");
+    writeConfig({ projectKey: undefined, autoSync: false });
+    process.stdout.write(json ? `${JSON.stringify({ connected: false, autoSync: false }, null, 2)}\n` : "Cloud project key removed. Auto-sync disabled.\n");
     return;
   }
   if (sub === "sync") {
