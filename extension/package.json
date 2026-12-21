@@ -401,7 +401,7 @@
         },
         "shiplogue.cloud.enabled": {
           "type": "boolean",
-          "default": true,
+          "default": false,
           "markdownDescription": "Sync generated stand-ups to the connected Shiplogue workspace. Cloud sync is inactive until you run **Shiplogue: Connect Cloud**; turn this off to keep drafts local only."
         },
         "shiplogue.cloud.estimatedMinutesSaved": {
