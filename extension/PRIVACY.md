@@ -61,7 +61,7 @@ Shiplogue is **local-first**. Here is exactly what happens to your data.
   can appear on your private dashboard. When activity sync is enabled for the
   workspace, the extension also uploads normalized, redacted activity metadata:
   paths, event type, project, timestamp, and source. File contents, prompts,
-  terminal output, and stand-up text are **not** uploaded by this build.
+  terminal output, and stand-up text are **not** uploaded by activity sync.
   Disconnect the connector or turn off `shiplogue.cloud.enabled` to keep drafts
   entirely local.
 - This build does **not** post anywhere. The final draft leaves your machine only
