@@ -1,131 +1,42 @@
-# Shiplogue plugin
+# Shiplogue for Claude Code
 
-Write today's stand-up from your local Claude Code, Cursor Agent, or Codex
-activity. The stand-up is written by the **agent's own model**; no model API key,
-BYOK key, or local model is required. A Shiplogue Cloud project key is only
-needed for cloud sync/posting.
+Write today's stand-up from local Claude Code activity using the model already
+running in your session. Shiplogue captures local commits, file activity, and
+Claude Code sessions, then saves an evidence-checked draft.
 
-## Installation
+The plugin bundles its own runtime. It does not download or launch an npm
+package at runtime, and it does not include an MCP App panel in the Claude Code
+bundle.
 
-**Claude Code and Antigravity** use `npx` and need **no global install** and no
-manual build. The plugin config runs
-`npx -y @phenzic/shiplogue-agent@0.3.5 mcp`, so the agent is fetched on first use.
+## Use
 
-**Cursor/Codex hooks** need the CLI on `PATH`:
-
-```bash
-npm install -g @phenzic/shiplogue-agent@0.3.5
-shiplogue status
-```
-
-The MCP server is local stdio. **No server hosting is required.**
-
-## Claude Code
-
-```bash
-claude plugin marketplace add Phenzic/shiplogue
-claude plugin install shiplogue@shiplogue
-```
-
-Then in Claude Code:
-
-```
+```text
 /shiplogue:daily
+```
+
+The flow:
+
+1. Shiplogue reads local activity.
+2. Claude writes the stand-up.
+3. Shiplogue saves the draft locally.
+4. Cloud sync is optional and uses a Shiplogue project key, never a model key.
+
+Set a Cloud key through the bundled CLI:
+
+```text
 /shiplogue:cloud-connect
 ```
 
-The plugin ships:
+## What is included
 
-- MCP tools `get_activity`, `save_standup`, `render_standup`,
-  `revise_standup`, `get_agent_status`
-- the `shiplogue-daily` prompt
-- the `daily` skill and `/shiplogue:daily` command
-- the `cloud-connect` command for the panel or CLI key setup
-- Claude Code hooks in `hooks/hooks.json` (run through `npx`)
-
-If a hook command fails, it exits 0 and logs under
-`~/.shiplogue/agent/logs/agent.log`; it never blocks Claude.
-
-## Cursor Agent
-
-```bash
-shiplogue hooks install --agent cursor
-```
-
-This writes `~/.cursor/hooks.json` (backup kept). Add the MCP server to Cursor's
-MCP config:
-
-```json
-{
-  "mcpServers": {
-    "shiplogue": { "command": "shiplogue", "args": ["mcp"] }
-  }
-}
-```
-
-Then ask Cursor's agent to run the Shiplogue daily flow. Cursor hooks capture
-session starts/ends, prompts, tools, file edits, shell commands, and responses.
-
-## Codex CLI
-
-```bash
-shiplogue hooks install --agent codex
-```
-
-Or use Codex's notify hook:
-
-```toml
-# ~/.codex/config.toml
-notify = ["shiplogue", "hook", "codex", "--notify"]
-```
-
-Add the MCP server:
-
-```toml
-[mcp_servers.shiplogue]
-command = "shiplogue"
-args = ["mcp"]
-```
-
-Codex hooks may require review in `/hooks`; project-level hooks must be trusted.
-
-## Antigravity
-
-The Antigravity plugin lives in [`../shiplogue-antigravity`](../shiplogue-antigravity).
-
-```bash
-agy plugin validate ./plugins/shiplogue-antigravity
-agy plugin install ./plugins/shiplogue-antigravity
-agy plugin list
-```
-
-Then in Antigravity:
-
-```text
-/shiplogue-daily
-```
-
-The Antigravity plugin ships the same MCP server, skill instructions, and rules.
-It currently relies on the extension/IDE prompt capture plus git for activity;
-native Antigravity lifecycle hooks are not installed yet.
-
-## What gets stored
-
-```
-~/.shiplogue/agent/
-  events/YYYY-MM-DD.jsonl
-  drafts/YYYY-MM-DD.md
-  drafts/YYYY-MM-DD.json
-  state.json
-  logs/agent.log
-```
-
-Events are redacted and capped at write time; sensitive paths (`.env*`, keys,
-certs, binaries, `node_modules`, `.git`, build output) are skipped. Raw events
-never sync to Shiplogue Cloud. Drafts do, when a project key is configured.
+- Bundled MCP server and Claude Code hooks
+- The `daily` skill and `/shiplogue:daily` command
+- Local git, file, and Claude Code session capture
+- Local draft storage and optional Cloud sync
+- No UI panel in the Claude Code host; Claude Code renders the draft as text
 
 ## Privacy
 
-- Local-first; no network for capture or agent-authored drafts.
-- GitHub activity is read only when `GITHUB_TOKEN` is set.
-- Cloud sync/posting requires an explicit Shiplogue project key and opt-in.
+Shiplogue is local-first. File contents, prompts, terminal output, and keys are
+not sent through anonymous telemetry. Cloud sync is explicit and requires a
+project key. See the repository privacy policy for details.

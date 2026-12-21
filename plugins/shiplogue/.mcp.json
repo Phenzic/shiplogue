@@ -1,12 +1,14 @@
 {
   "mcpServers": {
     "shiplogue": {
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "@phenzic/shiplogue-agent@0.3.5",
+        "${CLAUDE_PLUGIN_ROOT}/vendor/shiplogue-agent/cli.cjs",
         "mcp"
-      ]
+      ],
+      "env": {
+        "SHIPLOGUE_UI": "0"
+      }
     }
   }
 }

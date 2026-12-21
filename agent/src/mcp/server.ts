@@ -35,28 +35,31 @@ export function createServer(version = agentVersion()): McpServer {
   );
 
   const panelUri = "ui://shiplogue/panel.html";
+  const uiEnabled = process.env.SHIPLOGUE_UI !== "0";
+  if (uiEnabled) {
+    server.registerTool(
+      "open_shiplogue_panel",
+      {
+        title: "Open Shiplogue panel",
+        description: "Open the Shiplogue draft preview, history, Cloud key, and Cloud sync panel.",
+        inputSchema: z.object({}),
+        _meta: { ui: { resourceUri: panelUri } },
+      },
+      async () => text("Opened the Shiplogue panel."),
+    );
 
-  server.registerTool(
-    "open_shiplogue_panel",
-    {
-      title: "Open Shiplogue panel",
-      description: "Open the Shiplogue draft preview, history, Cloud key, and Cloud sync panel.",
-      inputSchema: z.object({}),
-      _meta: { ui: { resourceUri: panelUri } },
-    },
-    async () => text("Opened the Shiplogue panel."),
-  );
+    server.registerTool(
+      "set_cloud_key",
+      {
+        title: "Set Shiplogue Cloud key",
+        description: "UI-only: store a Shiplogue project key locally. Never call this from the model.",
+        inputSchema: z.object({ key: z.string().min(1) }),
+        _meta: { ui: { visibility: ["app"] } },
+      },
+      async ({ key }) => text(JSON.stringify(setCloudKey(key))),
+    );
 
-  server.registerTool(
-    "set_cloud_key",
-    {
-      title: "Set Shiplogue Cloud key",
-      description: "UI-only: store a Shiplogue project key locally. Never call this from the model.",
-      inputSchema: z.object({ key: z.string().min(1) }),
-      _meta: { ui: { visibility: ["app"] } },
-    },
-    async ({ key }) => text(JSON.stringify(setCloudKey(key))),
-  );
+  }
 
   server.registerTool(
     "get_activity",
@@ -268,16 +271,19 @@ export function createServer(version = agentVersion()): McpServer {
     }),
   );
 
-  server.registerResource("shiplogue-panel", panelUri,
-    { title: "Shiplogue panel", mimeType: "text/html;profile=mcp-app" },
-    async () => ({
-      contents: [{
-        uri: panelUri,
-        mimeType: "text/html;profile=mcp-app",
-        text: fs.readFileSync(path.join(__dirname, "panel.html"), "utf8"),
-      }],
-    }),
-  );
+  if (uiEnabled) {
+    server.registerResource("shiplogue-panel", panelUri,
+      { title: "Shiplogue panel", mimeType: "text/html;profile=mcp-app" },
+      async () => ({
+        contents: [{
+          uri: panelUri,
+          mimeType: "text/html;profile=mcp-app",
+          text: fs.readFileSync(path.join(__dirname, "panel.html"), "utf8"),
+        }],
+      }),
+    );
+
+  }
 
   server.registerPrompt(
     "shiplogue-daily",

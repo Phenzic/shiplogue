@@ -80,8 +80,3 @@ Output only the stand-up, nothing else.
 - Activity comes from the local store; do not read or print secrets.
 - Cloud sync/posting requires a Shiplogue project key. If it is not configured,
   keep the draft local and say so. Do not ask for a model key.
-
-## Panel
-
-After save_standup, call open_shiplogue_panel so the user can review the draft,
-set the Shiplogue Cloud key, and sync.
