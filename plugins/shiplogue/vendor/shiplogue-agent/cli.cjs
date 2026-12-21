@@ -5257,8 +5257,8 @@ var require_tools = __commonJS({
       const trimmed = key.trim();
       if (!trimmed)
         throw new Error("Cloud project key is empty.");
-      (0, config_12.writeConfig)({ projectKey: trimmed });
-      return { connected: true };
+      (0, config_12.writeConfig)({ projectKey: trimmed, autoSync: true });
+      return { connected: true, autoSync: true };
     }
     function getAgentStatus() {
       return (0, status_12.currentAgentStatus)();
@@ -49056,6 +49056,164 @@ var require_run = __commonJS({
   }
 });
 
+// dist/agent/src/setup.js
+var require_setup = __commonJS({
+  "dist/agent/src/setup.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
+        }
+        __setModuleDefault2(result, mod);
+        return result;
+      };
+    })();
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.defaultDesktopConfigPath = defaultDesktopConfigPath;
+    exports2.setupClaudeDesktop = setupClaudeDesktop;
+    var fs2 = __importStar2(require("fs"));
+    var os = __importStar2(require("os"));
+    var path2 = __importStar2(require("path"));
+    var install_12 = require_install();
+    function isRecord(value) {
+      return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+    }
+    function defaultDesktopConfigPath(platform = process.platform, home = os.homedir(), env = process.env) {
+      if (platform === "darwin") {
+        return path2.join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json");
+      }
+      if (platform === "win32") {
+        return path2.join(env.APPDATA ?? path2.join(home, "AppData", "Roaming"), "Claude", "claude_desktop_config.json");
+      }
+      return path2.join(env.XDG_CONFIG_HOME ?? path2.join(home, ".config"), "Claude", "claude_desktop_config.json");
+    }
+    function looksLikeShiplogue(entry, serverName = "") {
+      if (!isRecord(entry))
+        return false;
+      const args = Array.isArray(entry.args) ? entry.args : [];
+      const command = [entry.command, ...args].filter((part) => typeof part === "string").join(" ").toLowerCase();
+      if (command.includes("shiplogue-agent") || command.includes("shiplogue"))
+        return true;
+      return serverName === "shiplogue-local" && args.includes("mcp");
+    }
+    function localServerEntry() {
+      const cli = process.argv[1] && fs2.existsSync(process.argv[1]) ? fs2.realpathSync(process.argv[1]) : void 0;
+      if (cli) {
+        return { command: process.execPath, args: [cli, "mcp"], env: {}, type: "stdio" };
+      }
+      return { command: "shiplogue", args: ["mcp"], env: {}, type: "stdio" };
+    }
+    function readConfig(file) {
+      if (!fs2.existsSync(file))
+        return {};
+      const raw = fs2.readFileSync(file, "utf8");
+      if (!raw.trim())
+        return {};
+      const parsed = JSON.parse(raw);
+      if (!isRecord(parsed))
+        throw new Error("Claude Desktop config must be a JSON object.");
+      return parsed;
+    }
+    function backupFile(file) {
+      if (!fs2.existsSync(file))
+        return void 0;
+      const dest = `${file}.shiplogue-backup-${Date.now()}`;
+      fs2.copyFileSync(file, dest);
+      return dest;
+    }
+    function atomicWrite(file, value) {
+      fs2.mkdirSync(path2.dirname(file), { recursive: true });
+      const tmp = `${file}.shiplogue-tmp-${process.pid}`;
+      fs2.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}
+`, { mode: 384 });
+      fs2.renameSync(tmp, file);
+      try {
+        fs2.chmodSync(file, 384);
+      } catch {
+      }
+    }
+    function setupClaudeDesktop(options = {}) {
+      const configPath = options.configPath ?? defaultDesktopConfigPath();
+      const serverName = options.serverName ?? "shiplogue-local";
+      const existing = readConfig(configPath);
+      const servers = isRecord(existing.mcpServers) ? { ...existing.mcpServers } : {};
+      const before = JSON.stringify(existing);
+      const hooks2 = [];
+      if (options.remove) {
+        if (servers[serverName])
+          delete servers[serverName];
+        if (servers.shiplogue && looksLikeShiplogue(servers.shiplogue, "shiplogue"))
+          delete servers.shiplogue;
+      } else {
+        if (serverName === "shiplogue" && servers.shiplogue) {
+          throw new Error("Use shiplogue-local for the local MCP; shiplogue is reserved for the hosted connector.");
+        }
+        if (servers.shiplogue && looksLikeShiplogue(servers.shiplogue, "shiplogue")) {
+          if (!servers[serverName])
+            servers[serverName] = servers.shiplogue;
+          delete servers.shiplogue;
+        }
+        if (servers[serverName] && !looksLikeShiplogue(servers[serverName], serverName)) {
+          throw new Error(`Claude Desktop already has a different server named ${serverName}.`);
+        }
+        servers[serverName] = localServerEntry();
+      }
+      const next = { ...existing, mcpServers: servers };
+      const changed = JSON.stringify(next) !== before;
+      const backup = changed && !options.dryRun ? backupFile(configPath) : void 0;
+      if (changed && !options.dryRun)
+        atomicWrite(configPath, next);
+      if (options.hooks?.length && !options.remove && !options.dryRun) {
+        for (const agent of options.hooks) {
+          const result = (0, install_12.installHooks)(agent);
+          hooks2.push({ agent, changed: result.changed, file: result.file });
+        }
+      }
+      return {
+        configPath,
+        serverName,
+        changed,
+        backup,
+        hooks: hooks2,
+        next: options.remove ? ["Restart Claude Desktop to remove the local Shiplogue server."] : [
+          "Restart Claude Desktop.",
+          "Run `shiplogue cloud connect` if you want Cloud sync (optional for local-only use).",
+          "Add the hosted Shiplogue connector later if you want one-click Claude Desktop installation."
+        ]
+      };
+    }
+  }
+});
+
 // dist/agent/src/cli.js
 var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
   if (k2 === void 0) k2 = k;
@@ -49109,6 +49267,7 @@ var tools_1 = require_tools();
 var store_1 = require_store2();
 var run_1 = require_run();
 var cloud_1 = require_cloud();
+var setup_1 = require_setup();
 var VERSION = (0, version_1.agentVersion)();
 var HOOK_AGENTS = ["claude", "cursor", "codex"];
 function flag(args, name) {
@@ -49323,15 +49482,15 @@ async function cloud(args, json) {
     }
     if (!key)
       throw new Error("No project key provided.");
-    (0, config_1.writeConfig)({ projectKey: key });
-    process.stdout.write(json ? `${JSON.stringify({ connected: true }, null, 2)}
-` : "Cloud project key saved locally.\n");
+    (0, config_1.writeConfig)({ projectKey: key, autoSync: true });
+    process.stdout.write(json ? `${JSON.stringify({ connected: true, autoSync: true }, null, 2)}
+` : "Cloud project key saved locally. Auto-sync enabled.\n");
     return;
   }
   if (sub === "disconnect") {
-    (0, config_1.writeConfig)({ projectKey: void 0 });
-    process.stdout.write(json ? `${JSON.stringify({ connected: false }, null, 2)}
-` : "Cloud project key removed.\n");
+    (0, config_1.writeConfig)({ projectKey: void 0, autoSync: false });
+    process.stdout.write(json ? `${JSON.stringify({ connected: false, autoSync: false }, null, 2)}
+` : "Cloud project key removed. Auto-sync disabled.\n");
     return;
   }
   if (sub === "sync") {
@@ -49358,6 +49517,40 @@ Draft: ${result.draft && typeof result.draft === "object" && "revision" in resul
 ` : `Project: ${status2.project.name} (${status2.plan})
 Targets: ${status2.targets.length}
 `);
+}
+async function setup(args, json) {
+  if (!args.includes("desktop")) {
+    process.stderr.write("Usage: shiplogue setup desktop [--dry-run] [--remove] [--hooks] [--config <path>] [--key <project-key>]\n");
+    process.exitCode = 1;
+    return;
+  }
+  const key = flag(args, "--key");
+  if (key !== void 0 && !key.trim())
+    throw new Error("Cloud project key is empty.");
+  const result = (0, setup_1.setupClaudeDesktop)({
+    configPath: flag(args, "--config"),
+    dryRun: args.includes("--dry-run"),
+    remove: args.includes("--remove"),
+    hooks: args.includes("--hooks") ? [...HOOK_AGENTS] : []
+  });
+  let cloudKeyConfigured = Boolean((0, config_1.loadConfig)().projectKey);
+  if (key?.trim() && !args.includes("--dry-run") && !args.includes("--remove")) {
+    (0, config_1.writeConfig)({ projectKey: key.trim(), autoSync: true });
+    cloudKeyConfigured = true;
+  }
+  const output = { ...result, cloudKeyConfigured };
+  if (json) {
+    process.stdout.write(`${JSON.stringify(output, null, 2)}
+`);
+    return;
+  }
+  process.stdout.write([
+    `Claude Desktop config: ${result.configPath}`,
+    `Local MCP server: ${result.serverName} (${result.changed ? "updated" : "already current"})`,
+    ...result.backup ? [`Backup: ${result.backup}`] : [],
+    `Cloud key: ${cloudKeyConfigured ? "configured" : "not configured (optional)"}`,
+    ...result.next
+  ].join("\n") + "\n");
 }
 async function main() {
   const args = process.argv.slice(2);
@@ -49396,9 +49589,12 @@ async function main() {
       case "init":
         init(args, json);
         break;
+      case "setup":
+        await setup(args, json);
+        break;
       default:
         process.stderr.write(`Unknown command: ${cmd}
-Available: status, init, hook, hooks install|uninstall, mcp, activity, save, render, drafts, cloud
+Available: status, init, setup desktop, hook, hooks install|uninstall, mcp, activity, save, render, drafts, cloud
 `);
         process.exitCode = 1;
     }

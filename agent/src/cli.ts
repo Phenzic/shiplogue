@@ -25,6 +25,7 @@ import { getActivity, renderStandup, saveStandup } from "./mcp/tools";
 import { latestDraftDate, listDrafts } from "./drafts/store";
 import { runMcp } from "./mcp/run";
 import { cloudStatus, postAgentDraft, syncStandup } from "./cloud";
+import { setupClaudeDesktop } from "./setup";
 
 const VERSION = agentVersion();
 const HOOK_AGENTS: HookAgent[] = ["claude", "cursor", "codex"];
@@ -284,13 +285,13 @@ async function cloud(args: string[], json: boolean): Promise<void> {
       rl.close();
     }
     if (!key) throw new Error("No project key provided.");
-    writeConfig({ projectKey: key });
-    process.stdout.write(json ? `${JSON.stringify({ connected: true }, null, 2)}\n` : "Cloud project key saved locally.\n");
+    writeConfig({ projectKey: key, autoSync: true });
+    process.stdout.write(json ? `${JSON.stringify({ connected: true, autoSync: true }, null, 2)}\n` : "Cloud project key saved locally. Auto-sync enabled.\n");
     return;
   }
   if (sub === "disconnect") {
-    writeConfig({ projectKey: undefined });
-    process.stdout.write(json ? `${JSON.stringify({ connected: false }, null, 2)}\n` : "Cloud project key removed.\n");
+    writeConfig({ projectKey: undefined, autoSync: false });
+    process.stdout.write(json ? `${JSON.stringify({ connected: false, autoSync: false }, null, 2)}\n` : "Cloud project key removed. Auto-sync disabled.\n");
     return;
   }
   if (sub === "sync") {
@@ -308,6 +309,41 @@ async function cloud(args: string[], json: boolean): Promise<void> {
   }
   const status = await cloudStatus()
   process.stdout.write(json ? `${JSON.stringify(status, null, 2)}\n` : `Project: ${status.project.name} (${status.plan})\nTargets: ${status.targets.length}\n`)
+}
+
+async function setup(args: string[], json: boolean): Promise<void> {
+  if (!args.includes("desktop")) {
+    process.stderr.write("Usage: shiplogue setup desktop [--dry-run] [--remove] [--hooks] [--config <path>] [--key <project-key>]\n");
+    process.exitCode = 1;
+    return;
+  }
+  const key = flag(args, "--key");
+  if (key !== undefined && !key.trim()) throw new Error("Cloud project key is empty.");
+  const result = setupClaudeDesktop({
+    configPath: flag(args, "--config"),
+    dryRun: args.includes("--dry-run"),
+    remove: args.includes("--remove"),
+    hooks: args.includes("--hooks") ? [...HOOK_AGENTS] : [],
+  });
+  let cloudKeyConfigured = Boolean(loadConfig().projectKey);
+  if (key?.trim() && !args.includes("--dry-run") && !args.includes("--remove")) {
+    writeConfig({ projectKey: key.trim(), autoSync: true });
+    cloudKeyConfigured = true;
+  }
+  const output = { ...result, cloudKeyConfigured };
+  if (json) {
+    process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);
+    return;
+  }
+  process.stdout.write(
+    [
+      `Claude Desktop config: ${result.configPath}`,
+      `Local MCP server: ${result.serverName} (${result.changed ? "updated" : "already current"})`,
+      ...(result.backup ? [`Backup: ${result.backup}`] : []),
+      `Cloud key: ${cloudKeyConfigured ? "configured" : "not configured (optional)"}`,
+      ...result.next,
+    ].join("\n") + "\n",
+  );
 }
 
 async function main(): Promise<void> {
@@ -347,10 +383,13 @@ async function main(): Promise<void> {
       case "init":
         init(args, json);
         break;
+      case "setup":
+        await setup(args, json);
+        break;
       default:
         process.stderr.write(
           `Unknown command: ${cmd}\n` +
-            "Available: status, init, hook, hooks install|uninstall, mcp, activity, save, render, drafts, cloud\n",
+            "Available: status, init, setup desktop, hook, hooks install|uninstall, mcp, activity, save, render, drafts, cloud\n",
         );
         process.exitCode = 1;
     }

@@ -333,8 +333,8 @@ export function setAutoSync(enabled: boolean) {
 export function setCloudKey(key: string) {
   const trimmed = key.trim();
   if (!trimmed) throw new Error("Cloud project key is empty.");
-  writeConfig({ projectKey: trimmed });
-  return { connected: true };
+  writeConfig({ projectKey: trimmed, autoSync: true });
+  return { connected: true, autoSync: true };
 }
 
 export function getAgentStatus() {

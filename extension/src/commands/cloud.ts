@@ -51,6 +51,9 @@ export async function connectCloud(): Promise<void> {
 
   try {
     const me = await client.connect(key);
+    await vscode.workspace
+      .getConfiguration("shiplogue")
+      .update("cloud.enabled", true, vscode.ConfigurationTarget.Global);
     if (me.workspace.features?.history) {
       setDraftSync(new CloudDraftSync(client));
     }

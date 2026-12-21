@@ -91,10 +91,12 @@ test("cloud connect stores the key and disconnect removes it", () => {
   assert.doesNotMatch(res.stdout, /test_key/);
   res = run(["status", "--json", "--workspace", home], { SHIPLOGUE_HOME: home });
   assert.equal(JSON.parse(res.stdout).cloud.configured, true);
+  assert.equal(JSON.parse(res.stdout).cloud.autoSync, true);
   res = run(["cloud", "disconnect"], { SHIPLOGUE_HOME: home });
   assert.equal(res.status, 0, res.stderr);
   res = run(["status", "--json", "--workspace", home], { SHIPLOGUE_HOME: home });
   assert.equal(JSON.parse(res.stdout).cloud.configured, false);
+  assert.equal(JSON.parse(res.stdout).cloud.autoSync, false);
 });
 
 test("unknown commands exit non-zero with the available command list", () => {
