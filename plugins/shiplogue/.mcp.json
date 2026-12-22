@@ -8,7 +8,8 @@
       ],
       "env": {
         "SHIPLOGUE_SURFACE": "claude",
-        "SHIPLOGUE_METHOD": "host"
+        "SHIPLOGUE_METHOD": "host",
+        "SHIPLOGUE_CHANNEL": "github-marketplace"
       }
     }
   }
