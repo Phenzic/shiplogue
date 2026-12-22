@@ -79,8 +79,9 @@ drafts work without an account.
 
 Anonymous generation counters are on by default (`anonymousUsage` in config, or
 `SHIPLOGUE_ANONYMOUS_USAGE=0`). They send a random installation ID, surface,
-method, version, success/failure category, and a consent-change ping only. They
-never include prompts, paths, repository names, account data, or raw errors.
+channel, method, version, a one-time install/activation event, success/failure
+category, and a consent-change ping only. They never include prompts, paths,
+repository names, account data, or raw errors.
 
 ## Store layout
 
