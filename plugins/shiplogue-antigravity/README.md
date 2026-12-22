@@ -11,7 +11,8 @@ agy plugin install shiplogue
 agy plugin install ./plugins/shiplogue-antigravity
 ```
 
-Then use `/shiplogue-daily` in an Antigravity conversation.
+Then use `/shiplogue-daily` in an Antigravity conversation. The plugin pins agent
+`0.3.9`.
 
 ## What it includes
 

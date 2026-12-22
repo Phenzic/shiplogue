@@ -15,8 +15,8 @@ mkdir -p ~/.cursor/plugins/local
 cp -R plugins/shiplogue-cursor ~/.cursor/plugins/local/shiplogue
 ```
 
-Hooks use `npx` and the MCP server is local stdio. Cursor asks before running
-Bash commands.
+Hooks use `npx` and the plugin pins agent `0.3.9`; the MCP server is local
+stdio. Cursor asks before running Bash commands.
 
 ## Use
 

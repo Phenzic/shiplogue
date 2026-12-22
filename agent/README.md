@@ -14,7 +14,7 @@ daily stand-up. Local by default. Cloud sync optional.
 ## Install
 
 ```bash
-npm install -g @phenzic/shiplogue-agent
+npm install -g @phenzic/shiplogue-agent@0.3.9
 ```
 
 ## What it does

@@ -90,7 +90,7 @@ Then open the slash menu and run `/shiplogue-daily`. Use `/cloud-connect` to set
 The local agent CLI powers the plugins and hooks:
 
 ```bash
-npm install -g @phenzic/shiplogue-agent
+npm install -g @phenzic/shiplogue-agent@0.3.9
 shiplogue status
 ```
 
