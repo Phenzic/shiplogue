@@ -19,6 +19,12 @@ Shiplogue is **local-first**. Here is exactly what happens to your data.
   never in `settings.json` or logs. **Shiplogue: Disconnect Cloud** deletes it.
   The key is only sent to the cloud origin configured in `shiplogue.cloud.url`
   (default `https://shiplogue.dev`) as an `Authorization` header.
+- **An optional manual GitHub token** is stored only with VS Code SecretStorage,
+  never in `settings.json`, activity logs, output channels, or error messages.
+  **Shiplogue: Set GitHub Token** stores it and **Shiplogue: Clear GitHub Token**
+  deletes it. Existing plaintext `shiplogue.github.token` values are migrated
+  once on activation and removed from settings. Built-in GitHub sign-in remains
+  the default and preferred path.
 
 ## What is never read
 
@@ -34,7 +40,7 @@ Shiplogue is **local-first**. Here is exactly what happens to your data.
 - `git log` for your workspace repos (your own commits only).
 - The GitHub search API (merged PRs you authored, closed issues assigned to
   you), authenticated with the editor's built-in GitHub sign-in or an optional
-  PAT you provide.
+  PAT stored in the OS keychain.
 - Local chat stores for **Cursor, VS Code Copilot and Antigravity**, **read-only**,
   to include the AI prompts you gave your assistant. Cursor uses `state.vscdb`
   (`sqlite3 -readonly`, immutable); VS Code-family hosts use their local

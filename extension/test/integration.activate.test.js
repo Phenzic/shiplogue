@@ -44,7 +44,6 @@ function baseConfig(overrides) {
     "shiplogue.lookbackHours": 24,
     "shiplogue.ollama.model": "test-model",
     "shiplogue.github.repos": ["acme/demo"],
-    "shiplogue.github.token": "",
     "shiplogue.github.useBuiltInAuth": false,
     "shiplogue.cursor.enabled": false,
     "shiplogue.reminder.enabled": false,
@@ -116,7 +115,8 @@ test("happy path: save → commit + GitHub + Ollama → draft panel with referen
   await withActivation(t, {
     repoDir: dir,
     storage,
-    config: baseConfig({ "shiplogue.ollama.url": ollama.url, "shiplogue.github.token": "gh-token" }),
+    config: baseConfig({ "shiplogue.ollama.url": ollama.url }),
+    secrets: { "shiplogue.github.manualToken": "gh-token" },
     lastReminder: ymd(),
   });
 
@@ -125,6 +125,7 @@ test("happy path: save → commit + GitHub + Ollama → draft panel with referen
     [...stub.commandRegistry.keys()].sort(),
     [
       "shiplogue.checkUpdate",
+      "shiplogue.clearGitHubToken",
       "shiplogue.clearProviderKey",
       "shiplogue.cloudStatus",
       "shiplogue.configureShortcut",
@@ -136,6 +137,7 @@ test("happy path: save → commit + GitHub + Ollama → draft panel with referen
       "shiplogue.generate",
       "shiplogue.generateWeeklyRecap",
       "shiplogue.rate",
+      "shiplogue.setGitHubToken",
       "shiplogue.setProviderKey",
       "shiplogue.setReminderTime",
       "shiplogue.showActivity",

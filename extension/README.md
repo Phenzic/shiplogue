@@ -128,6 +128,19 @@ and never includes stand-up content. Settings:
 | `shiplogue.cloud.estimatedMinutesSaved` | `10` | Estimate recorded with each synced draft; set `0` to report none. |
 | `shiplogue.telemetry.enabled` | `false` | Opt in to anonymous usage metadata for the admin dashboard. Never includes stand-up text, prompts, paths, repositories, or error messages. |
 
+## GitHub access
+
+Shiplogue prefers the editor's built-in GitHub sign-in. For headless setups, a
+manual personal access token can be stored in the OS keychain:
+
+- **Shiplogue: Set GitHub Token** — paste a token; it is stored in SecretStorage,
+  never in settings or logs.
+- **Shiplogue: Clear GitHub Token** — remove the stored token.
+
+An old plaintext `shiplogue.github.token` value is migrated once on activation,
+moved to SecretStorage, and removed from settings. Manual tokens are never
+written to `settings.json` and cannot be overridden by a workspace.
+
 ## Models and privacy
 
 | Backend | Setup | Where activity goes |

@@ -63,3 +63,27 @@ export async function deleteProviderKey(type: ActiveProviderType): Promise<void>
   await secrets?.delete(providerKeyName(type));
   await secrets?.delete(providerEndpointName(type));
 }
+
+// Manual GitHub PATs follow the same rule: SecretStorage only. The legacy
+// `shiplogue.github.token` setting is read once by migrateLegacyGitHubToken()
+// and then removed from settings.
+export const GITHUB_TOKEN_SECRET = "shiplogue.github.manualToken";
+
+export async function getManualGitHubToken(): Promise<string | undefined> {
+  if (!secrets) {
+    return undefined;
+  }
+  const value = await secrets.get(GITHUB_TOKEN_SECRET);
+  return value && value.trim() ? value.trim() : undefined;
+}
+
+export async function storeManualGitHubToken(token: string): Promise<void> {
+  if (!secrets) {
+    throw new Error("Secret storage is unavailable in this host.");
+  }
+  await secrets.store(GITHUB_TOKEN_SECRET, token.trim());
+}
+
+export async function deleteManualGitHubToken(): Promise<void> {
+  await secrets?.delete(GITHUB_TOKEN_SECRET);
+}

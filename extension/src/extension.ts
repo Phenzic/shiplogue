@@ -8,7 +8,7 @@ import { Reminder } from "./reminder";
 import { cfg, setDetailGetter, setToneGetter } from "./config";
 import { gatherContext, contextToText } from "./gather";
 import { generateStandup } from "./summarize";
-import { githubToken } from "./github";
+import { githubToken, migrateLegacyGitHubToken } from "./github";
 import { buildReferences, extractSection } from "./format";
 import { getFormatSections } from "./formatProfile";
 import { ShiploguePanel } from "./shiploguePanel";
@@ -29,6 +29,7 @@ import { loadProviderConfig, providerDisplayName } from "./model/registry";
 import { BackendMeta } from "./model/types";
 import { clearProviderKey, setProviderKey, testProvider } from "./commands/providerKeys";
 import { configureShortcut } from "./commands/shortcuts";
+import { clearGitHubToken, setGitHubToken } from "./commands/githubToken";
 import { cloudStatus, connectCloud, disconnectCloud, initCloud } from "./commands/cloud";
 import { localDateKey, type CloudClient } from "./cloud";
 import { Analytics, initAnalytics } from "./analytics";
@@ -95,6 +96,7 @@ export function activate(context: vscode.ExtensionContext) {
   if (context.secrets) {
     setSecretStorage(context.secrets);
   }
+  void migrateLegacyGitHubToken();
   store.pruneOld(cfg().storeRetentionDays);
 
   // Migrate a previously saved workspace setting into globalState once.
@@ -201,6 +203,8 @@ export function activate(context: vscode.ExtensionContext) {
         token ? "GitHub connected — issues & PRs will be included." : "GitHub sign-in was cancelled.",
       );
     }),
+    vscode.commands.registerCommand("shiplogue.setGitHubToken", () => setGitHubToken()),
+    vscode.commands.registerCommand("shiplogue.clearGitHubToken", () => clearGitHubToken()),
   );
 }
 

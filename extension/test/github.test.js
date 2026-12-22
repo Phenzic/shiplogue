@@ -1,12 +1,33 @@
 "use strict";
-const { test } = require("node:test");
+const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { installVscodeStub, tmpDir, makeGitRepo, interceptGithub, ghResponse } = require("./helpers");
 
 const { stub } = installVscodeStub();
 const { collectGitHub, githubToken } = require("../out/github");
+const { setSecretStorage } = require("../out/model/secrets");
 
 const SINCE = new Date("2026-05-10T12:00:00.000Z");
+
+function memorySecrets() {
+  const values = new Map();
+  return {
+    values,
+    get: (key) => Promise.resolve(values.get(key)),
+    store: (key, value) => {
+      values.set(key, value);
+      return Promise.resolve();
+    },
+    delete: (key) => {
+      values.delete(key);
+      return Promise.resolve();
+    },
+  };
+}
+
+beforeEach(() => {
+  setSecretStorage(memorySecrets());
+});
 
 function prItem(number, title) {
   return {
@@ -109,12 +130,22 @@ test("GitHub failures degrade to an empty list instead of breaking the stand-up"
   }
 });
 
-test("githubToken prefers an explicit PAT", async () => {
+test("githubToken prefers a manual PAT stored in SecretStorage", async () => {
   stub.reset();
-  stub.setConfig({ "shiplogue.github.token": "pat-123", "shiplogue.github.useBuiltInAuth": true });
+  const secrets = memorySecrets();
+  setSecretStorage(secrets);
+  await secrets.store("shiplogue.github.manualToken", "pat-123");
+  stub.setConfig({ "shiplogue.github.useBuiltInAuth": true });
   stub.sessions.github = "editor-token";
   assert.equal(await githubToken(false), "pat-123");
   assert.equal(stub.authCalls.length, 0, "built-in auth not consulted when a PAT is set");
+});
+
+test("githubToken ignores a legacy plaintext settings token", async () => {
+  stub.reset();
+  stub.setConfig({ "shiplogue.github.token": "legacy-pat", "shiplogue.github.useBuiltInAuth": false });
+  assert.equal(await githubToken(false), "");
+  assert.equal(stub.authCalls.length, 0);
 });
 
 test("githubToken uses the editor's built-in session silently", async () => {
