@@ -74,7 +74,6 @@ export class UsageCounters {
               installationId,
               method,
               surface: "extension",
-              channel: "local",
               extensionVersion: version,
               ...(reason ? { reason } : {}),
               occurredAt,

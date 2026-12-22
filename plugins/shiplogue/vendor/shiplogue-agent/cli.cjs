@@ -3696,9 +3696,7 @@ var require_usage = __commonJS({
     })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.usageSurface = usageSurface;
-    exports2.usageChannel = usageChannel;
     exports2.usageMethod = usageMethod;
-    exports2.reportInstall = reportInstall;
     exports2.reportGenerated = reportGenerated;
     exports2.reportFailed = reportFailed;
     exports2.reportConsent = reportConsent;
@@ -3709,14 +3707,6 @@ var require_usage = __commonJS({
     var cloud_12 = require_cloud();
     var version_12 = require_version();
     var METHODS = /* @__PURE__ */ new Set(["local", "byok", "host", "cloud", "unknown"]);
-    var CHANNELS = /* @__PURE__ */ new Set([
-      "local",
-      "github-marketplace",
-      "claude-directory",
-      "cursor",
-      "antigravity",
-      "unknown"
-    ]);
     var SURFACES = /* @__PURE__ */ new Set([
       "agent",
       "claude",
@@ -3755,24 +3745,11 @@ var require_usage = __commonJS({
       const candidate = override || source?.trim().toLowerCase() || "agent";
       return SURFACES.has(candidate) ? candidate : "agent";
     }
-    function usageChannel(source) {
-      const override = process.env.SHIPLOGUE_CHANNEL?.trim().toLowerCase();
-      if (override && CHANNELS.has(override))
-        return override;
-      const surface = usageSurface(source);
-      if (surface === "claude" || surface === "claude-lite")
-        return "github-marketplace";
-      if (surface === "cursor")
-        return "cursor";
-      if (surface === "antigravity")
-        return "antigravity";
-      return "local";
-    }
     function usageMethod() {
       const override = process.env.SHIPLOGUE_METHOD?.trim().toLowerCase();
       return override && METHODS.has(override) ? override : "host";
     }
-    async function send(event, method, surface, reason, force = false, channel) {
+    async function send(event, method, surface, reason, force = false) {
       if (process.argv.includes("--test"))
         return;
       if (!force && !(0, config_12.loadConfig)().anonymousUsage)
@@ -3790,7 +3767,6 @@ var require_usage = __commonJS({
                 installationId: id,
                 method,
                 surface,
-                channel: channel ?? usageChannel(),
                 extensionVersion: (0, version_12.agentVersion)(),
                 ...reason ? { reason } : {},
                 occurredAt,
@@ -3802,23 +3778,6 @@ var require_usage = __commonJS({
         });
       } catch {
       }
-    }
-    function reportInstall(source) {
-      if (process.argv.includes("--test"))
-        return;
-      if (!(0, config_12.loadConfig)().anonymousUsage)
-        return;
-      const surface = usageSurface(source);
-      const marker = path2.join((0, config_12.agentDir)(), `usage-install-reported-${surface}`);
-      try {
-        if (fs2.existsSync(marker))
-          return;
-        fs2.mkdirSync((0, config_12.agentDir)(), { recursive: true });
-        fs2.writeFileSync(marker, (/* @__PURE__ */ new Date()).toISOString(), { mode: 384 });
-      } catch {
-        return;
-      }
-      void send("install", "unknown", surface, void 0, true, usageChannel(source));
     }
     function reportGenerated(source) {
       void send("standup.generated", usageMethod(), usageSurface(source));
@@ -5163,7 +5122,6 @@ var require_tools = __commonJS({
         }
       }
       const cloudNote = cloudAttempted ? cloudError ? `Cloud auto-sync failed: ${cloudError}. The local draft is saved.` : `Cloud auto-sync: synced ${date}.` : (0, cloud_12.projectKey)() ? "Cloud key configured; manual sync is available." : "Cloud sync is optional; no project key is configured.";
-      (0, usage_1.reportInstall)(input.source);
       (0, usage_1.reportGenerated)(input.source);
       const text = [
         `Saved Shiplogue draft for ${date} (revision ${draft.revision}); ${final.quality.score}/100 editorial score.`,

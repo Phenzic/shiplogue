@@ -8,7 +8,6 @@ import { cloudUrl } from "./cloud";
 import { agentVersion } from "./version";
 
 export type UsageMethod = "local" | "byok" | "host" | "cloud" | "unknown";
-export type UsageChannel = "local" | "github-marketplace" | "claude-directory" | "cursor" | "antigravity" | "unknown";
 export type UsageFailureReason =
   | "no_activity"
   | "timeout"
@@ -19,14 +18,6 @@ export type UsageFailureReason =
   | "unknown";
 
 const METHODS = new Set<UsageMethod>(["local", "byok", "host", "cloud", "unknown"]);
-const CHANNELS = new Set<UsageChannel>([
-  "local",
-  "github-marketplace",
-  "claude-directory",
-  "cursor",
-  "antigravity",
-  "unknown",
-]);
 const SURFACES = new Set([
   "agent",
   "claude",
@@ -69,16 +60,6 @@ export function usageSurface(source?: string): string {
   return SURFACES.has(candidate) ? candidate : "agent";
 }
 
-export function usageChannel(source?: string): UsageChannel {
-  const override = process.env.SHIPLOGUE_CHANNEL?.trim().toLowerCase();
-  if (override && CHANNELS.has(override as UsageChannel)) return override as UsageChannel;
-  const surface = usageSurface(source);
-  if (surface === "claude" || surface === "claude-lite") return "github-marketplace";
-  if (surface === "cursor") return "cursor";
-  if (surface === "antigravity") return "antigravity";
-  return "local";
-}
-
 export function usageMethod(): UsageMethod {
   const override = process.env.SHIPLOGUE_METHOD?.trim().toLowerCase();
   return override && METHODS.has(override as UsageMethod)
@@ -87,12 +68,11 @@ export function usageMethod(): UsageMethod {
 }
 
 async function send(
-  event: "standup.generated" | "standup.failed" | "install" | "consent.changed",
+  event: "standup.generated" | "standup.failed" | "consent.changed",
   method: UsageMethod,
   surface: string,
   reason?: string,
   force = false,
-  channel?: UsageChannel,
 ): Promise<void> {
   // Node's test runner should never perform network telemetry in unit tests.
   if (process.argv.includes("--test")) return;
@@ -110,7 +90,6 @@ async function send(
             installationId: id,
             method,
             surface,
-            channel: channel ?? usageChannel(),
             extensionVersion: agentVersion(),
             ...(reason ? { reason } : {}),
             occurredAt,
@@ -123,21 +102,6 @@ async function send(
   } catch {
     // Telemetry must never break saves or CLI commands.
   }
-}
-
-export function reportInstall(source?: string): void {
-  if (process.argv.includes("--test")) return;
-  if (!loadConfig().anonymousUsage) return;
-  const surface = usageSurface(source);
-  const marker = path.join(agentDir(), `usage-install-reported-${surface}`);
-  try {
-    if (fs.existsSync(marker)) return;
-    fs.mkdirSync(agentDir(), { recursive: true });
-    fs.writeFileSync(marker, new Date().toISOString(), { mode: 0o600 });
-  } catch {
-    return;
-  }
-  void send("install", "unknown", surface, undefined, true, usageChannel(source));
 }
 
 export function reportGenerated(source?: string): void {
