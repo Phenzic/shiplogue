@@ -4,12 +4,13 @@
       "command": "npx",
       "args": [
         "-y",
-        "@phenzic/shiplogue-agent@0.3.5",
+        "@phenzic/shiplogue-agent@0.3.9",
         "mcp"
       ],
       "env": {
         "SHIPLOGUE_SURFACE": "antigravity",
-        "SHIPLOGUE_METHOD": "host"
+        "SHIPLOGUE_METHOD": "host",
+        "SHIPLOGUE_CHANNEL": "github-marketplace"
       }
     }
   }

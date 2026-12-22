@@ -1,17 +1,17 @@
 # Status
 
-**Updated:** 2026-12-20
+**Updated:** 2026-12-22
 
 ## Current releases
 
 | Surface | Version | Status |
 |---|---|---|
 | VS Code / Cursor extension | 0.1.16 | Published on VS Code Marketplace, Open VSX, and GitHub |
-| Shiplogue Agent | 0.3.4 | Published on npm and GitHub |
-| Claude Code plugin (full) | 0.3.4 | GitHub-hosted marketplace |
+| Shiplogue Agent | 0.3.9 | Published on npm and GitHub |
+| Claude Code plugin (full) | 0.3.9 | GitHub-hosted marketplace |
 | Claude Code plugin (lite) | 0.3.3 | Claude Directory submission pending |
-| Antigravity plugin | 0.3.4 | Local install; marketplace submission pending |
-| Cursor plugin | 0.3.4 | Local install; marketplace submission pending |
+| Antigravity plugin | 0.3.9 | Local install; marketplace submission pending |
+| Cursor plugin | 0.3.9 | Local install; marketplace submission pending |
 
 ## Verified
 
@@ -30,7 +30,7 @@ table above.
 
 ## Next release
 
-Agent **0.3.5** is prepared with the MCP App panel fix and updated Cursor/Claude full/Antigravity pins. Publish it before using those pins.
+Agent **0.3.9** is published with the panel/runtime updates, Desktop setup, auto-sync, telemetry, and event batching. Cursor and Antigravity plugins are aligned to it.
 
 ## Current limitations
 
