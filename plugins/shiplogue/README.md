@@ -27,6 +27,22 @@ Set a Cloud key through the bundled CLI:
 /shiplogue:cloud-connect
 ```
 
+## Schedule the daily stand-up
+
+```text
+/shiplogue:schedule 09:00
+```
+
+This asks Claude Code Desktop to create a **local Scheduled task** named
+`shiplogue-daily` that runs the `daily` skill every day at that local time.
+It only runs while Claude Code Desktop is open and the computer is awake.
+Use Claude Code's **Cloud scheduled task** option if it must run with the
+laptop closed; that is a separate feature.
+
+The schedule is managed by Claude Code, not by Shiplogue Cloud. Shiplogue
+Cloud's scheduled posting setting controls delivery of an existing stand-up,
+not generation.
+
 ## What is included
 
 - Bundled MCP server and Claude Code hooks
