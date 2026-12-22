@@ -116,7 +116,8 @@ test("happy path: save → commit + GitHub + Ollama → draft panel with referen
   await withActivation(t, {
     repoDir: dir,
     storage,
-    config: baseConfig({ "shiplogue.ollama.url": ollama.url, "shiplogue.github.token": "gh-token" }),
+    config: baseConfig({ "shiplogue.ollama.url": ollama.url }),
+    secrets: { "shiplogue.github.token": "gh-token" },
     lastReminder: ymd(),
   });
 
@@ -125,6 +126,7 @@ test("happy path: save → commit + GitHub + Ollama → draft panel with referen
     [...stub.commandRegistry.keys()].sort(),
     [
       "shiplogue.checkUpdate",
+      "shiplogue.clearGitHubToken",
       "shiplogue.clearProviderKey",
       "shiplogue.cloudStatus",
       "shiplogue.configureShortcut",
@@ -136,6 +138,7 @@ test("happy path: save → commit + GitHub + Ollama → draft panel with referen
       "shiplogue.generate",
       "shiplogue.generateWeeklyRecap",
       "shiplogue.rate",
+      "shiplogue.setGitHubToken",
       "shiplogue.setProviderKey",
       "shiplogue.setReminderTime",
       "shiplogue.showActivity",

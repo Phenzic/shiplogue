@@ -28,6 +28,11 @@ import { setSecretStorage } from "./model/secrets";
 import { loadProviderConfig, providerDisplayName } from "./model/registry";
 import { BackendMeta } from "./model/types";
 import { clearProviderKey, setProviderKey, testProvider } from "./commands/providerKeys";
+import {
+  clearGitHubToken,
+  migrateLegacyGitHubToken,
+  setGitHubToken,
+} from "./commands/githubToken";
 import { configureShortcut } from "./commands/shortcuts";
 import { cloudStatus, connectCloud, disconnectCloud, initCloud } from "./commands/cloud";
 import { localDateKey, type CloudClient } from "./cloud";
@@ -95,6 +100,7 @@ export function activate(context: vscode.ExtensionContext) {
   if (context.secrets) {
     setSecretStorage(context.secrets);
   }
+  void migrateLegacyGitHubToken();
   store.pruneOld(cfg().storeRetentionDays);
 
   // Migrate a previously saved workspace setting into globalState once.
@@ -201,6 +207,8 @@ export function activate(context: vscode.ExtensionContext) {
         token ? "GitHub connected — issues & PRs will be included." : "GitHub sign-in was cancelled.",
       );
     }),
+    vscode.commands.registerCommand("shiplogue.setGitHubToken", () => setGitHubToken()),
+    vscode.commands.registerCommand("shiplogue.clearGitHubToken", () => clearGitHubToken()),
   );
 }
 
