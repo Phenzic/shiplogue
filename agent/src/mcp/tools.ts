@@ -31,7 +31,7 @@ import {
 import { dayKey } from "../events/store";
 import { loadConfig, writeConfig } from "../config";
 import { projectKey, cloudStatus as fetchCloudStatus, syncStandup } from "../cloud";
-import { reportFailed, reportGenerated } from "../usage";
+import { reportFailed, reportGenerated, reportInstall } from "../usage";
 
 export interface GetActivityInput {
   lookbackHours?: number;
@@ -165,6 +165,7 @@ async function saveStandupImpl(input: SaveStandupInput) {
     : projectKey()
       ? "Cloud key configured; manual sync is available."
       : "Cloud sync is optional; no project key is configured.";
+  reportInstall(input.source);
   reportGenerated(input.source);
   const text = [
     `Saved Shiplogue draft for ${date} (revision ${draft.revision}); ${final.quality.score}/100 editorial score.`,

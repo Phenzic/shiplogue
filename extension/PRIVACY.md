@@ -87,7 +87,7 @@ On by default, with an opt-out at `shiplogue.anonymousUsage.enabled`. When a
 stand-up generation starts or finishes, Shiplogue sends:
 
 - a random installation ID
-- surface, extension version, and method (`local`, `byok`, `host`, or `unknown`)
+- surface, channel (`local`), extension version, and method (`local`, `byok`, `host`, or `unknown`)
 - event (`standup.generated` / `standup.failed`) and a coarse failure category
 - a one-time consent-change ping when you opt out or back in
 

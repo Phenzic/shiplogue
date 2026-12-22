@@ -10,7 +10,6 @@
 ## Fixed
 
 - Cloud activity sync now batches at 100 events per request, so busy days no longer fail with `400 Invalid event payload`.
-- Manual GitHub tokens are stored in SecretStorage only; legacy plaintext settings migrate and are removed.
 
 ## Changed
 

@@ -4,7 +4,7 @@ Write today's stand-up from local Claude Code activity using the model already
 running in your session. Shiplogue captures local commits, file activity, and
 Claude Code sessions, then saves an evidence-checked draft.
 
-The plugin bundles agent 0.3.9 as its own runtime. It does not download or launch
+The plugin bundles agent 0.3.10 as its own runtime. It does not download or launch
 an npm package at runtime. The bundled MCP includes the Shiplogue panel; Claude Code
 Desktop's Code tab can render MCP Apps, while terminal Claude Code shows the
 draft as text.

@@ -12,7 +12,7 @@ agy plugin install ./plugins/shiplogue-antigravity
 ```
 
 Then use `/shiplogue-daily` in an Antigravity conversation. The plugin pins agent
-`0.3.9`.
+`0.3.10`.
 
 ## What it includes
 
