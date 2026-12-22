@@ -34,7 +34,7 @@ Shiplogue is **local-first**. Here is exactly what happens to your data.
 - `git log` for your workspace repos (your own commits only).
 - The GitHub search API (merged PRs you authored, closed issues assigned to
   you), authenticated with the editor's built-in GitHub sign-in or an optional
-  PAT you provide.
+  manual PAT stored in the OS keychain (VS Code SecretStorage).
 - Local chat stores for **Cursor, VS Code Copilot and Antigravity**, **read-only**,
   to include the AI prompts you gave your assistant. Cursor uses `state.vscdb`
   (`sqlite3 -readonly`, immutable); VS Code-family hosts use their local

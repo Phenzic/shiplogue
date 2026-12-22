@@ -265,6 +265,7 @@ The open-source core is free forever. [Shiplogue Cloud](https://shiplogue.dev) a
 - Only the draft and activity metadata sync to Shiplogue Cloud when you enable it
 - The local capture and verification core is open source under MIT — read it,
   audit it, fork it
+- Provider API keys and optional manual GitHub tokens are stored in the OS keychain, not settings
 - Cloud history can be deleted at any time
 
 ---

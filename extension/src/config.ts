@@ -28,7 +28,6 @@ export function cfg() {
     // Reasoning-model control: "auto" sends nothing and only disables thinking
     // on the empty-response retry; "off"/"on" are sent as think:false/true.
     ollamaThink: c.get<"auto" | "on" | "off">("ollama.think", "auto"),
-    githubToken: c.get<string>("github.token", "").trim(),
     githubUseBuiltInAuth: c.get<boolean>("github.useBuiltInAuth", true),
     githubRepos: c.get<string[]>("github.repos", []),
     trackEnabled: c.get<boolean>("track.enabled", true),

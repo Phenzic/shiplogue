@@ -5,6 +5,12 @@ All notable changes to this project will be documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Manual GitHub tokens are now stored in VS Code SecretStorage (the OS keychain)
+  instead of plaintext settings. **Shiplogue: Set GitHub Token** and **Clear
+  GitHub Token** manage them, and an existing setting is migrated on activation.
+
 ## [0.1.17] — 2026-12-21
 
 ### Added
