@@ -6,7 +6,7 @@
 
 | Surface | Version | Status |
 |---|---|---|
-| VS Code / Cursor extension | 0.1.16 | Published on VS Code Marketplace, Open VSX, and GitHub |
+| VS Code / Cursor extension | 0.1.18 | Ready to publish |
 | Shiplogue Agent | 0.3.10 | Prepared — not published yet |
 | Claude Code plugin (full) | 0.3.10 | Prepared — not published yet |
 | Claude Code plugin (lite) | 0.3.3 | Claude Directory submission pending |
