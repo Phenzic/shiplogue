@@ -1,10 +1,11 @@
 "use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { installVscodeStub, tmpDir, makeGitRepo, interceptGithub, ghResponse } = require("./helpers");
+const { installVscodeStub, tmpDir, makeGitRepo, makeContext, interceptGithub, ghResponse } = require("./helpers");
 
 const { stub } = installVscodeStub();
 const { collectGitHub, githubToken } = require("../out/github");
+const { setSecretStorage } = require("../out/model/secrets");
 
 const SINCE = new Date("2026-05-10T12:00:00.000Z");
 
@@ -109,17 +110,31 @@ test("GitHub failures degrade to an empty list instead of breaking the stand-up"
   }
 });
 
-test("githubToken prefers an explicit PAT", async () => {
+test("githubToken prefers a manual token stored in SecretStorage", async () => {
   stub.reset();
-  stub.setConfig({ "shiplogue.github.token": "pat-123", "shiplogue.github.useBuiltInAuth": true });
+  const ctx = makeContext(tmpDir());
+  setSecretStorage(ctx.secrets);
+  await ctx.secrets.store("shiplogue.github.token", "secret-pat");
+  stub.setConfig({ "shiplogue.github.token": "legacy-setting-pat", "shiplogue.github.useBuiltInAuth": true });
   stub.sessions.github = "editor-token";
-  assert.equal(await githubToken(false), "pat-123");
-  assert.equal(stub.authCalls.length, 0, "built-in auth not consulted when a PAT is set");
+  assert.equal(await githubToken(false), "secret-pat");
+  assert.equal(stub.authCalls.length, 0, "built-in auth not consulted when a manual token is set");
+});
+
+test("githubToken ignores a plaintext token setting", async () => {
+  stub.reset();
+  const ctx = makeContext(tmpDir());
+  setSecretStorage(ctx.secrets);
+  stub.setConfig({ "shiplogue.github.token": "legacy-setting-pat", "shiplogue.github.useBuiltInAuth": true });
+  stub.sessions.github = "editor-token";
+  assert.equal(await githubToken(false), "editor-token");
 });
 
 test("githubToken uses the editor's built-in session silently", async () => {
   stub.reset();
-  stub.setConfig({ "shiplogue.github.token": "", "shiplogue.github.useBuiltInAuth": true });
+  const ctx = makeContext(tmpDir());
+  setSecretStorage(ctx.secrets);
+  stub.setConfig({ "shiplogue.github.useBuiltInAuth": true });
   stub.sessions.github = "editor-token";
   assert.equal(await githubToken(false), "editor-token");
   assert.equal(stub.authCalls[0].options.silent, true);
@@ -128,12 +143,16 @@ test("githubToken uses the editor's built-in session silently", async () => {
 
 test("githubToken returns empty when sign-in is cancelled or disabled", async () => {
   stub.reset();
-  stub.setConfig({ "shiplogue.github.token": "", "shiplogue.github.useBuiltInAuth": true });
+  const ctx = makeContext(tmpDir());
+  setSecretStorage(ctx.secrets);
+  stub.setConfig({ "shiplogue.github.useBuiltInAuth": true });
   assert.equal(await githubToken(true), "");
   assert.equal(stub.authCalls[0].options.createIfNone, true);
 
   stub.reset();
-  stub.setConfig({ "shiplogue.github.token": "", "shiplogue.github.useBuiltInAuth": false });
+  const ctx2 = makeContext(tmpDir());
+  setSecretStorage(ctx2.secrets);
+  stub.setConfig({ "shiplogue.github.useBuiltInAuth": false });
   assert.equal(await githubToken(false), "");
   assert.equal(stub.authCalls.length, 0);
 });

@@ -3,19 +3,22 @@
 import * as vscode from "vscode";
 import { GitHubItem } from "./types";
 import { cfg } from "./config";
+import { getManualGitHubToken } from "./model/secrets";
 import {
   collectGitHub as coreCollectGitHub,
 } from "./core/gather/github";
 import { FolderRef } from "./core/gather/git";
 
-// Resolves a GitHub token WITHOUT requiring a manual PAT: prefers an explicit
-// token if the user set one, otherwise uses the editor's built-in GitHub
-// sign-in (VS Code / Cursor). Pass interactive=true to trigger the login UI.
+// Resolves a GitHub token WITHOUT requiring a manual PAT: prefers a token
+// stored in SecretStorage if the user set one, otherwise uses the editor's
+// built-in GitHub sign-in (VS Code / Cursor). Pass interactive=true to trigger
+// the login UI. Plaintext settings are never read here.
 export async function githubToken(interactive = false): Promise<string> {
-  const c = cfg();
-  if (c.githubToken) {
-    return c.githubToken;
+  const manual = await getManualGitHubToken();
+  if (manual) {
+    return manual;
   }
+  const c = cfg();
   if (!c.githubUseBuiltInAuth) {
     return "";
   }

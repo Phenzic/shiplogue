@@ -51,8 +51,9 @@ Then type `Shiplogue:` to see every command.
 - **Uses your evidence.** Git commits and changed files, saved files, merged PRs,
   closed issues, and AI prompts from Cursor, Copilot or Antigravity where available.
 - **Keeps you in control.** Review, edit and copy the draft. Nothing posts unless you choose **Send via Shiplogue Cloud** or enable scheduled posting.
-- **Keeps your data local by default.** Ollama runs on your machine; API keys live
-  in the OS keychain; private and `.gitignore`d paths are never recorded.
+- **Keeps your data local by default.** Ollama runs on your machine; API keys and
+  manual GitHub tokens live in the OS keychain; private and `.gitignore`d paths
+  are never recorded.
 
 ## Features
 

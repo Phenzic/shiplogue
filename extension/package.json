@@ -91,6 +91,14 @@
         "title": "Shiplogue: Connect GitHub"
       },
       {
+        "command": "shiplogue.setGitHubToken",
+        "title": "Shiplogue: Set GitHub Token"
+      },
+      {
+        "command": "shiplogue.clearGitHubToken",
+        "title": "Shiplogue: Clear GitHub Token"
+      },
+      {
         "command": "shiplogue.feedback",
         "title": "Shiplogue: Share Feedback"
       },
@@ -230,13 +238,7 @@
         "shiplogue.github.useBuiltInAuth": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Use the editor's built-in GitHub sign-in instead of a manual token. No PAT needed — run 'Shiplogue: Connect GitHub' once. Ignored if `shiplogue.github.token` is set."
-        },
-        "shiplogue.github.token": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "Optional GitHub personal access token. Only needed if you prefer NOT to use built-in sign-in (e.g. headless use). Leave empty to use built-in auth.",
-          "scope": "machine"
+          "markdownDescription": "Use the editor's built-in GitHub sign-in instead of a manual token. No PAT needed — run 'Shiplogue: Connect GitHub' once. A manual token set with **Set GitHub Token** is stored in the OS keychain and takes precedence."
         },
         "shiplogue.github.repos": {
           "type": "array",

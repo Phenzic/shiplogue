@@ -62,7 +62,7 @@ Agent **0.3.5** is prepared with the MCP App panel fix and updated Cursor/Claude
 - [ ] Cloud sync/post with a real project key, conflict handling, retry, and multiple repositories.
 - [ ] Redaction of shell command metadata before cloud event sync.
 - [ ] Windows hook installation (the `npx.cmd` path).
-- [ ] Migrate `shiplogue.github.token` from plaintext settings to SecretStorage.
+- [x] Migrate `shiplogue.github.token` from plaintext settings to SecretStorage.
 - [ ] Remove MCP-only `save_standup` wording from `shiplogue activity` output.
 
 ### Build
