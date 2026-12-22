@@ -169,9 +169,17 @@ export async function syncAgentActivity(date = dayKey(new Date())) {
       } : undefined,
       metadata: Object.fromEntries(Object.entries(event.meta ?? {}).filter(([key]) => !key.includes("text") && !key.includes("prompt"))),
     }))
-  const result = await request<{ accepted: number; duplicates: number }>("/events", {
-    method: "POST",
-    body: JSON.stringify({ events: payload }),
-  })
-  return result
+  let accepted = 0
+  let duplicates = 0
+  // Cloud accepts at most 100 events per request. Sync in batches so a busy
+  // day does not fail the whole sync with a 400.
+  for (let i = 0; i < payload.length; i += 100) {
+    const result = await request<{ accepted: number; duplicates: number }>("/events", {
+      method: "POST",
+      body: JSON.stringify({ events: payload.slice(i, i + 100) }),
+    })
+    accepted += result.accepted
+    duplicates += result.duplicates
+  }
+  return { accepted, duplicates }
 }

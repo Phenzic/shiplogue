@@ -3638,11 +3638,17 @@ var require_cloud = __commonJS({
         } : void 0,
         metadata: Object.fromEntries(Object.entries(event.meta ?? {}).filter(([key]) => !key.includes("text") && !key.includes("prompt")))
       }));
-      const result = await request("/events", {
-        method: "POST",
-        body: JSON.stringify({ events: payload })
-      });
-      return result;
+      let accepted = 0;
+      let duplicates = 0;
+      for (let i = 0; i < payload.length; i += 100) {
+        const result = await request("/events", {
+          method: "POST",
+          body: JSON.stringify({ events: payload.slice(i, i + 100) })
+        });
+        accepted += result.accepted;
+        duplicates += result.duplicates;
+      }
+      return { accepted, duplicates };
     }
   }
 });
