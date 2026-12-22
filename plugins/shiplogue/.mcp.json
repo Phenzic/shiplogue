@@ -7,7 +7,6 @@
         "mcp"
       ],
       "env": {
-        "SHIPLOGUE_UI": "0",
         "SHIPLOGUE_SURFACE": "claude",
         "SHIPLOGUE_METHOD": "host"
       }
