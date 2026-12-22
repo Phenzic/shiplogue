@@ -7,11 +7,11 @@
 | Surface | Version | Status |
 |---|---|---|
 | VS Code / Cursor extension | 0.1.16 | Published on VS Code Marketplace, Open VSX, and GitHub |
-| Shiplogue Agent | 0.3.9 | Published on npm and GitHub |
-| Claude Code plugin (full) | 0.3.9 | GitHub-hosted marketplace |
+| Shiplogue Agent | 0.3.10 | Prepared — not published yet |
+| Claude Code plugin (full) | 0.3.10 | Prepared — not published yet |
 | Claude Code plugin (lite) | 0.3.3 | Claude Directory submission pending |
-| Antigravity plugin | 0.3.9 | Local install; marketplace submission pending |
-| Cursor plugin | 0.3.9 | Local install; marketplace submission pending |
+| Antigravity plugin | 0.3.10 | Prepared — not published yet |
+| Cursor plugin | 0.3.10 | Prepared — not published yet |
 
 ## Verified
 
@@ -30,7 +30,7 @@ table above.
 
 ## Next release
 
-Agent **0.3.9** is published with the panel/runtime updates, Desktop setup, auto-sync, telemetry, and event batching. Cursor and Antigravity plugins are aligned to it.
+Agent **0.3.10** is prepared with plugin activation/channel telemetry. Cursor and Antigravity plugins are aligned to it. Hold publication until the next release window.
 
 ## Current limitations
 

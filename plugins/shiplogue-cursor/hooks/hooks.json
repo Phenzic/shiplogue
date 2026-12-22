@@ -2,62 +2,62 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event sessionStart"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event sessionStart"
       }
     ],
     "sessionEnd": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event sessionEnd"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event sessionEnd"
       }
     ],
     "beforeSubmitPrompt": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event beforeSubmitPrompt"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event beforeSubmitPrompt"
       }
     ],
     "postToolUse": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event postToolUse"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event postToolUse"
       }
     ],
     "postToolUseFailure": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event postToolUseFailure"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event postToolUseFailure"
       }
     ],
     "afterFileEdit": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event afterFileEdit"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event afterFileEdit"
       }
     ],
     "afterAgentResponse": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event afterAgentResponse"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event afterAgentResponse"
       }
     ],
     "afterAgentThought": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event afterAgentThought"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event afterAgentThought"
       }
     ],
     "afterShellExecution": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event afterShellExecution"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event afterShellExecution"
       }
     ],
     "stop": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event stop"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event stop"
       }
     ],
     "subagentStart": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event subagentStart"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event subagentStart"
       }
     ],
     "subagentStop": [
       {
-        "command": "npx -y @phenzic/shiplogue-agent@0.3.9 hook cursor --event subagentStop"
+        "command": "npx -y @phenzic/shiplogue-agent@0.3.10 hook cursor --event subagentStop"
       }
     ]
   }
