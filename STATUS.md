@@ -57,12 +57,12 @@ Agent and non-lite plugins are aligned at **0.3.10**. The next extension cut is 
 
 ### Verify
 
-- [ ] Extension 0.1.18 in a clean real host (VS Code, Cursor, and Windows); `extension/MANUAL_QA.md` predates 0.1.18.
-- [ ] Ollama E2E suite (`SHIPLOGUE_E2E=1`).
-- [ ] Cursor real-database suite (`CURSOR_REAL_DB=1`).
+- [ ] Extension 0.1.18 in a clean real host (VS Code, Cursor, and Windows); clean VSCodium VSIX install confirmed, Cursor/Windows runtime still pending. `extension/MANUAL_QA.md` predates 0.1.18.
+- [ ] Ollama E2E suite (`SHIPLOGUE_E2E=1`); 5/8 pass, 3 output-format assertions fail with `llama3.2:latest`.
+- [x] Cursor real-database suite (`CURSOR_REAL_DB=1`) — 2/2 pass against the local 2.8 GB Cursor DB.
 - [ ] Full Claude plugin 0.3.10 in a clean profile.
 - [ ] Lite plugin 0.3.3 after Claude Directory approval.
-- [ ] Antigravity plugin 0.3.10 install and runtime.
+- [ ] Antigravity plugin 0.3.10 install and runtime; 0.3.10 local install confirmed, conversation runtime pending.
 - [ ] Cloud sync/post with a real project key, conflict handling, retry, and multiple repositories.
 - [ ] Redaction of shell command metadata before cloud event sync.
 - [ ] Windows hook installation (the `npx.cmd` path).
