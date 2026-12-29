@@ -3,13 +3,24 @@
 All notable changes to this project will be documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.1.18] — 2026-12-22
+
+### Added
+
+- **Shiplogue: Set GitHub Token** and **Shiplogue: Clear GitHub Token** commands.
+- Anonymous usage events now include `channel: local` for the extension surface.
+
+### Changed
+
+- Cloud sync defaults to off until a project key is connected.
+- Connecting Cloud enables sync; disconnecting leaves local generation unaffected.
 
 ### Fixed
 
 - Manual GitHub tokens are now stored in VS Code SecretStorage (the OS keychain)
-  instead of plaintext settings. **Shiplogue: Set GitHub Token** and **Clear
-  GitHub Token** manage them, and an existing setting is migrated on activation.
+  instead of plaintext settings. Existing `shiplogue.github.token` values are
+  migrated to SecretStorage, removed from settings, and reported with a one-time
+  notice.
 
 ## [0.1.17] — 2026-12-21
 
