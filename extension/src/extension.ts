@@ -842,13 +842,20 @@ async function checkOllamaHealth(): Promise<void> {
     }
     let models: string[];
     try {
-      const res = await fetch(`${c.ollamaUrl}/api/tags`, { signal: AbortSignal.timeout(2000) });
+      // Generous on purpose: Ollama can take a few seconds to answer after the
+      // machine wakes or while the editor starts, and nothing waits on this.
+      const res = await fetch(`${c.ollamaUrl}/api/tags`, { signal: AbortSignal.timeout(10_000) });
       if (!res.ok) {
         throw new Error(`status ${res.status}`);
       }
       const data = (await res.json()) as { models?: { name: string }[] };
       models = (data.models ?? []).map((m) => m.name);
-    } catch {
+    } catch (e: any) {
+      // Slow is not the same as stopped: a stopped server refuses the
+      // connection at once. Don't suggest reinstalling Ollama over a timeout.
+      if (e?.name === "TimeoutError") {
+        return;
+      }
       const pick = await vscode.window.showWarningMessage(
         "Shiplogue: Ollama isn't running — stand-ups can't be generated until it is.",
         "How to install",

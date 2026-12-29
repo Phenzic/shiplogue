@@ -3,6 +3,13 @@
 All notable changes to this project will be documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- The startup check no longer says Ollama isn't running, or suggests installing
+  it, when Ollama is only slow to respond.
+
 ## [0.1.18] — 2026-12-22
 
 ### Added
@@ -30,7 +37,6 @@ All notable changes to this project will be documented here. Format follows
   success or failure category, extension version, and random installation ID.
   On by default with an opt-out at `shiplogue.anonymousUsage.enabled`. No
   prompts, paths, repository names, account data, or raw errors.
-- Public usage stats at `shiplogue.dev/stats`.
 - **Shiplogue: Set API Key** now offers endpoint presets for OpenAI-compatible
   providers (OpenRouter, Groq, LM Studio, or a custom URL). Picking one pre-fills
   the base URL, and hosted presets require a key.
