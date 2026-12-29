@@ -308,6 +308,45 @@ test("health check: unreachable Ollama warns, and 'How to install' opens ollama.
   assert.deepEqual(stub.openedUrls, ["https://ollama.com"]);
 });
 
+test("health check: a slow but running Ollama does not warn", async (t) => {
+  const dir = tmpDir("standup-plain-");
+  const storage = tmpDir();
+  const tags = await startServer(async () => {
+    await new Promise((r) => setTimeout(r, 2500));
+    return { body: { models: [{ name: "test-model:latest" }] } };
+  });
+  t.after(() => tags.close());
+  await withActivation(t, {
+    repoDir: dir,
+    storage,
+    config: baseConfig({ "shiplogue.ollama.url": tags.url }),
+    lastReminder: ymd(),
+  });
+  await ext.healthCheckDone;
+  assert.ok(tags.requests.some((r) => r.url === "/api/tags"), "the health check actually ran");
+  assert.equal(stub.notifications.filter((n) => n.warning).length, 0);
+});
+
+test("health check: a timeout is not reported as Ollama being stopped", async (t) => {
+  const dir = tmpDir("standup-plain-");
+  const storage = tmpDir();
+  const tags = await startServer(async () => {
+    await new Promise((r) => setTimeout(r, 300));
+    return { body: { models: [] } };
+  });
+  t.after(() => tags.close());
+  const realTimeout = AbortSignal.timeout;
+  t.mock.method(AbortSignal, "timeout", () => realTimeout.call(AbortSignal, 50));
+  await withActivation(t, {
+    repoDir: dir,
+    storage,
+    config: baseConfig({ "shiplogue.ollama.url": tags.url }),
+    lastReminder: ymd(),
+  });
+  await ext.healthCheckDone;
+  assert.equal(stub.notifications.filter((n) => n.warning).length, 0);
+});
+
 test("health check: a configured provider skips the Ollama probe entirely", async (t) => {
   const dir = tmpDir("standup-plain-");
   const storage = tmpDir();
